@@ -12,7 +12,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- 2. the Python app
-FROM python:3.13-slim-bookworm
+FROM python:3.15-slim-bookworm
 RUN pip install --no-cache-dir uv==0.11.32
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/app/backend/.venv
