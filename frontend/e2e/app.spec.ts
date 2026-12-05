@@ -81,6 +81,7 @@ test('a program is refused with a clear reason', async ({ page }) => {
 test('keyboard shortcuts: g then d opens the DCF, ? shows the list', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Welcome back/ })).toBeVisible();
+  await page.waitForLoadState('networkidle'); // the page finishes its first render before anyone could type
   await page.keyboard.press('g');
   await page.keyboard.press('d');
   await expect(page).toHaveURL(/\/dcf/);
@@ -335,7 +336,7 @@ test('the glossary searches and the self-check agrees with the textbook', async 
   await expect(page.getByRole('link', { name: /See it in DCF Valuation/ })).toBeVisible();
   await page.goto('/self-check');
   await page.getByRole('button', { name: 'Run the checks' }).click();
-  await expect(page.getByText('7 of 7 agree')).toBeVisible();
+  await expect(page.getByText('10 of 10 agree')).toBeVisible();
 });
 
 test('a pinned page is still pinned after a reload', async ({ page }) => {
@@ -344,4 +345,85 @@ test('a pinned page is still pinned after a reload', async ({ page }) => {
   await page.reload();
   await expect(page.locator('.nav').getByText('Pinned', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Unpin/ }).click();
+});
+
+test('the advisory toolkit works out DSCR, valuation, unit economics and a bank reconciliation', async ({ page }) => {
+  await page.goto('/advisory');
+  await expect(page.getByRole('heading', { name: 'Advisory Toolkit' })).toBeVisible();
+  await expect(page.getByText('Average DSCR')).toBeVisible();
+  await page.getByRole('tab', { name: 'Working-capital limit' }).click();
+  await expect(page.getByText('Second method of lending').first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Startup valuation' }).click();
+  await expect(page.getByText('Post-money value')).toBeVisible();
+  await page.getByRole('tab', { name: 'Cap table' }).click();
+  await expect(page.getByText('After Seed')).toBeVisible();
+  await page.getByRole('tab', { name: 'Unit economics' }).click();
+  await expect(page.getByText('Lifetime value', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Currency exposure' }).click();
+  await expect(page.getByText('If the rupee weakens')).toBeVisible();
+  await page.getByRole('tab', { name: 'Bank reconciliation' }).click();
+  await expect(page.getByRole('cell', { name: 'Bank charges' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Deposit not yet credited' })).toBeVisible();
+});
+
+test('the overview asks your role once and shows matching starting points', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('fis.role'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Founder or business owner' }).click();
+  await expect(page.getByText('Picked for you: Founder or business owner')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Startup valuation/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Change' }).click();
+  await expect(page.getByText('What best describes you?')).toBeVisible();
+});
+
+test('a reading can be downloaded as a picture and the firm name appears on printouts', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByLabel('Firm or business name').fill('Test & Co');
+  await page.goto('/investment');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download this reading as an image to share' }).first().click();
+  expect((await download).suggestedFilename()).toBe('finlight-insight.png');
+  await expect(page.locator('.print-brand')).toContainText('Test & Co');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.print-brand')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  await page.goto('/settings');
+  await page.getByLabel('Firm or business name').fill('');
+});
+
+test('investing tools: XIRR, retirement, bond yield and comparables', async ({ page }) => {
+  await page.goto('/investing');
+  await expect(page.getByRole('heading', { name: 'Investing Tools' })).toBeVisible();
+  await expect(page.getByText('XIRR (a year)')).toBeVisible();
+  for (const [tab, text] of [['Retirement', 'Fund needed at retirement'], ['Rent or buy a home', 'Buyer owns'], ['Real return', 'Real return a year'], ['Life cover needed', 'Extra cover to consider'],
+    ['Bond price & yield', 'Yield to maturity'], ['Dividend discount', 'Value per share'], ['Comparable companies', 'Median EV/EBITDA']] as const) {
+    await page.getByRole('tab', { name: tab }).click();
+    await expect(page.getByText(text).first()).toBeVisible();
+  }
+});
+
+test("accountant's toolkit: cash flow ties, trial balance, sample size", async ({ page }) => {
+  await page.goto('/accountant');
+  await expect(page.getByText('It ties')).toBeVisible();
+  await page.getByRole('tab', { name: 'Journal & trial balance' }).click();
+  await expect(page.getByText('Debits equal credits')).toBeVisible();
+  await page.getByRole('tab', { name: 'Audit sample size' }).click();
+  await expect(page.getByText('59', { exact: true })).toBeVisible();
+  for (const [tab, text] of [['Payables ageing', 'Pay in this order'], ['Inventory: FIFO & average', 'Closing stock: FIFO'], ['Materiality', 'Performance materiality'], ['Cost variances', 'Total cost variance']] as const) {
+    await page.getByRole('tab', { name: tab }).click();
+    await expect(page.getByText(text).first()).toBeVisible();
+  }
+});
+
+test('the project report shows a DSCR grid and the largest loan the project can carry', async ({ page }) => {
+  await page.goto('/advisory');
+  await page.getByRole('tab', { name: 'Project report & DSCR' }).click();
+  await expect(page.getByText('Lowest DSCR if things change')).toBeVisible();
+  await expect(page.getByText('Largest loan this project can carry at 1.25x')).toBeVisible();
+});
+
+test('the overview teaches a term of the day', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText(/Term of the day:/)).toBeVisible();
 });

@@ -1,8 +1,9 @@
-import { AlertTriangle, ChevronDown, Copy, GraduationCap, HelpCircle, Info, CheckCircle2, XCircle, Construction } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Copy, GraduationCap, HelpCircle, ImageDown, Info, CheckCircle2, XCircle, Construction } from 'lucide-react';
 import { cloneElement, isValidElement, memo, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { problemLog } from '../lib/api';
 import { glossify } from '../lib/glossary';
+import { downloadReadingCard } from '../lib/shareCard';
 import { LEVEL_LABEL, type Reading } from '../lib/readings';
 import { isNum, parseInputNumber } from '../lib/format';
 import { useSettings } from '../lib/settings';
@@ -258,10 +259,15 @@ const READING_TONE = { strong: 'pos', good: 'accent', watch: 'warn', concern: 'n
 
 /** "In plain English": what a page's result means, wording only: the numbers come from the engines. */
 export function ReadingCard({ reading, title = 'In plain English', showNext = true }: { reading: Reading | null | undefined; title?: string; showNext?: boolean }) {
+  const { settings } = useSettings();
   if (!reading) return null;
   return (
     <Card title={title} subtitle="A reading of the figures below, using stated rules of thumb"
-      actions={<Badge tone={READING_TONE[reading.level]}>{LEVEL_LABEL[reading.level]}</Badge>}>
+      actions={<span className="row" style={{ gap: 6 }}>
+        <button type="button" className="btn sm ghost no-print" aria-label="Download this reading as an image to share" title="Download as an image to share"
+          onClick={() => downloadReadingCard(reading, title, LEVEL_LABEL[reading.level], settings.firmName.trim() || undefined)}><ImageDown size={14} /></button>
+        <Badge tone={READING_TONE[reading.level]}>{LEVEL_LABEL[reading.level]}</Badge>
+      </span>}>
       <div className={`insight ${reading.level}`} style={{ marginTop: 0 }}>
         <b style={{ fontSize: 14 }}><Glossed text={reading.headline} /></b>
         <ul className="summary-list">{reading.points.map((p) => <li key={p}><Glossed text={p} /></li>)}</ul>

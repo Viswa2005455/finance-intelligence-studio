@@ -4,6 +4,7 @@ import { Badge, Callout, Card, PageHeader } from '../components/ui';
 import { api } from '../lib/api';
 import { breakEven, emiFor, monthlySavingFor, priceFor } from '../lib/quickCalcs';
 import { depreciation, leaseVsBuy } from '../lib/quickCalcs2';
+import { projectReport, unitEconomics, vcMethod } from '../lib/proTools';
 
 interface Check { name: string; expected: string; run: () => Promise<number> | number; want: number; tol: number }
 interface Outcome { name: string; expected: string; got: string; ok: boolean }
@@ -16,6 +17,9 @@ const CHECKS: Check[] = [
   { name: 'Pricing: cost 60, 25% margin, no discount or fee, list price', expected: '80', want: 80, tol: 1e-9, run: () => priceFor({ unitCost: 60, targetMarginPct: 25, discountPct: 0, feePct: 0, gstPct: 0 })!.listPrice },
   { name: 'Depreciation: 1,00,000 less 10,000 scrap over 5 years, yearly charge', expected: '18,000', want: 18000, tol: 1e-9, run: () => depreciation(100_000, 10_000, 5, 'straight', 0)[0].charge },
   { name: 'Lease or buy at 0%: cost of buying', expected: '950', want: 950, tol: 1e-9, run: () => leaseVsBuy({ price: 1000, resale: 200, years: 3, maintenancePerYear: 50, leasePerYear: 300, discountPct: 0 }).buy },
+  { name: 'DSCR: PAT 90, depreciation 50, interest 30, principal 100', expected: '1.31', want: 170 / 130, tol: 1e-9, run: () => projectReport({ revenue1: 1000, growthPct: 0, ebitdaMarginPct: 20, depreciation: 50, taxPct: 25, loan: 300, ratePct: 10, years: 3 }).rows[0].dscr! },
+  { name: 'Unit economics: 1,000 a month at 80% margin, 5% churn, lifetime value', expected: '16,000', want: 16000, tol: 1e-6, run: () => unitEconomics(1000, 80, 5, 4000).ltv! },
+  { name: 'VC method: exit 10 crore, 100% a year for 3 years, post-money', expected: '12,500,000', want: 12_500_000, tol: 1e-6, run: () => vcMethod(100_000_000, 100, 3, 2_500_000).postMoney },
   {
     name: 'Server: NPV of -1,000 then 500, 500, 500 at 10%', expected: '243.43', want: 243.43, tol: 0.01,
     run: async () => (await api.post<{ npv: number }>('/api/finance/appraisal', { cash_flows: [-1000, 500, 500, 500], discount_rate: 0.1 })).npv,

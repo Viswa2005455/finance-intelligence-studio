@@ -42,6 +42,10 @@ const GST = lazy(() => import('./pages/GST').then((m) => ({ default: m.GST })));
 const Markets = lazy(() => import('./pages/Markets').then((m) => ({ default: m.Markets })));
 const Glossary = lazy(() => import('./pages/Glossary').then((m) => ({ default: m.Glossary })));
 const SelfCheck = lazy(() => import('./pages/SelfCheck').then((m) => ({ default: m.SelfCheck })));
+const Investing = lazy(() => import('./pages/Investing').then((m) => ({ default: m.Investing })));
+const AccountantToolkit = lazy(() => import('./pages/AccountantToolkit').then((m) => ({ default: m.AccountantToolkit })));
+const Accessibility = lazy(() => import('./pages/Accessibility').then((m) => ({ default: m.Accessibility })));
+const Advisory = lazy(() => import('./pages/Advisory').then((m) => ({ default: m.Advisory })));
 const Calculators = lazy(() => import('./pages/Calculators').then((m) => ({ default: m.Calculators })));
 const Calendar = lazy(() => import('./pages/Calendar').then((m) => ({ default: m.Calendar })));
 const CloseChecklist = lazy(() => import('./pages/CloseChecklist').then((m) => ({ default: m.CloseChecklist })));
@@ -49,12 +53,17 @@ const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.R
 const ServicesList = lazy(() => import('./pages/Services').then((m) => ({ default: m.ServicesList })));
 const ServiceDetail = lazy(() => import('./pages/Services').then((m) => ({ default: m.ServiceDetail })));
 const ServiceThankYou = lazy(() => import('./pages/Services').then((m) => ({ default: m.ServiceThankYou })));
+const Privacy = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.Privacy })));
+const Status = lazy(() => import('./pages/Status').then((m) => ({ default: m.Status })));
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })));
 
 export function App() {
   // The methodology and what's-new pages are public too: anyone can read how the numbers are calculated.
   if (window.location.pathname === '/methodology') return <SettingsProvider><Methodology /></SettingsProvider>;
   if (window.location.pathname === '/whats-new') return <SettingsProvider><WhatsNew /></SettingsProvider>;
+  if (window.location.pathname === '/privacy') return <SettingsProvider><Suspense fallback={null}><Privacy /></Suspense></SettingsProvider>;
+  if (window.location.pathname === '/accessibility') return <SettingsProvider><Suspense fallback={null}><Accessibility /></Suspense></SettingsProvider>;
+  if (window.location.pathname === '/status') return <SettingsProvider><Suspense fallback={null}><Status /></Suspense></SettingsProvider>;
   // The services catalogue is public: visitors see it without an account.
   if (window.location.pathname === '/services' || window.location.pathname.startsWith('/services/')) {
     return (
@@ -110,6 +119,9 @@ function Gate() {
                 <Route path="close" element={<CloseChecklist />} />
                 <Route path="calendar" element={<Calendar />} />
                 <Route path="calculators" element={<Calculators />} />
+                <Route path="advisory" element={<Advisory />} />
+                <Route path="investing" element={<Investing />} />
+                <Route path="accountant" element={<AccountantToolkit />} />
                 <Route path="glossary" element={<Glossary />} />
                 <Route path="self-check" element={<SelfCheck />} />
                 <Route path="accounting" element={<Accounting />} />

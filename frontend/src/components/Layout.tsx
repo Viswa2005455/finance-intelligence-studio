@@ -1,5 +1,5 @@
 import { Menu, Moon, Sun, Activity, LogOut, Pin, PinOff, Printer, Search } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { NAV } from '../nav';
 import { CURRENCIES, type Currency } from '../lib/format';
@@ -33,22 +33,25 @@ export function Layout() {
   const togglePin = (to: string) => setPins((p) => { const next = p.includes(to) ? p.filter((x) => x !== to) : [...p, to]; save('fis.pins', next); return next; });
   const pinned = pins.map((to) => NAV.find((n) => n.to === to)).filter((n): n is (typeof NAV)[number] => !!n);
   const [help, setHelp] = useState(false);
+  // Kept in refs so the listener is added once: re-adding it when the router updates would forget a "g" pressed a moment earlier.
+  const navRef = useRef(navigate);
+  navRef.current = navigate;
+  const gAt = useRef(0); // when "g" was pressed: the next key (within a second) picks the page
   useEffect(() => {
-    let g = 0;  // when "g" was pressed: the next key (within a second) picks the page
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((p) => !p); return; }
       if (isTyping(e.target) || e.defaultPrevented || document.querySelector('dialog[open]')) return;
-      const act = interpretKey(e.key, Date.now() - g < 1000, { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
-      g = 0;
+      const act = interpretKey(e.key, Date.now() - gAt.current < 1000, { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
+      gAt.current = 0;
       if (!act) return;
-      if (act.type === 'wait-g') g = Date.now();
-      else if (act.type === 'go') navigate(act.to);
+      if (act.type === 'wait-g') gAt.current = Date.now();
+      else if (act.type === 'go') navRef.current(act.to);
       else if (act.type === 'help') setHelp(true);
       else if (act.type === 'search') { e.preventDefault(); setPalette(true); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate]);
+  }, []);
 
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { if (loc.pathname === '/upload') guide.dismiss('nav-upload'); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -153,6 +156,7 @@ export function Layout() {
           </div>
         </header>
         <main className="content" id="main" tabIndex={-1}>
+          {settings.firmName.trim() && <div className="print-brand" aria-hidden="true"><b>{settings.firmName.trim()}</b><span>{current?.label ?? ''} · printed {new Date().toLocaleDateString(undefined, { dateStyle: 'medium' })}</span></div>}
           {settings.periodFrom > settings.periodTo && (
             <div className="callout error" style={{ marginBottom: 16 }}>The reporting period start is after its end. Please correct the date range.</div>
           )}

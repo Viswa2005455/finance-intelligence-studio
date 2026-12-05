@@ -21,7 +21,7 @@ export function PublicShell({ title, children }: { title: string; children: Reac
       <main className="landing-main" aria-label={title}>{children}</main>
       <footer className="landing-foot faint">
         <span>Educational and analytical tool, not investment advice.</span>
-        <span><a href="/methodology">Methodology</a> · <a href="/whats-new">What's new</a></span>
+        <span><a href="/methodology">Methodology</a> · <a href="/whats-new">What's new</a> · <a href="/privacy">Privacy</a> · <a href="/accessibility">Accessibility</a> · <a href="/status">Status</a></span>
       </footer>
     </div>
   );

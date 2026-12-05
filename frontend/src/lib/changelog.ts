@@ -3,6 +3,14 @@ export interface ChangeEntry { date: string; title: string; items: string[] }
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-02', title: 'Advisory Toolkit and a start page that knows who you are',
+    items: [
+      'Advisory Toolkit: project reports for term loans with year-by-year DSCR, working-capital limits by the turnover method and the second method of lending, startup valuation (VC method, scorecard, Berkus), a cap table with dilution, unit economics, currency exposure and bank reconciliation.',
+      'The Overview asks once whether you are a student, accountant, finance professional or founder, and puts your four most useful tools first.',
+      'Self-check now runs ten textbook problems, including DSCR, lifetime value and the VC method.',
+    ],
+  },
+  {
     date: '2026-11-29', title: 'More calculators, a glossary and a self-check',
     items: [
       'Calculators: compare two loan offers, depreciation schedules, lease or buy, customer concentration, and "why does my number differ?", which tests the usual causes such as mid-year discounting and units. Break-even now has a chart.',

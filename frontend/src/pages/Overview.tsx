@@ -12,6 +12,8 @@ import { useAuth } from '../lib/auth';
 import { useProjects } from '../lib/project';
 import { useState } from 'react';
 import { DueSoonBanner } from '../components/DueSoonBanner';
+import { RoleQuickStart } from '../components/RoleQuickStart';
+import { TermOfDay } from '../components/TermOfDay';
 import { CompanyDashboard } from '../components/CompanyDashboard';
 import { GetStarted } from '../components/Guide';
 import { RecentPages } from '../components/RecentPages';
@@ -65,6 +67,8 @@ function SampleOverview({ hasCompanies, onBack }: { hasCompanies: boolean; onBac
 
       {!hasCompanies && <GetStarted />}
       <DueSoonBanner />
+      <RoleQuickStart />
+      <TermOfDay />
       <div style={{ marginBottom: 16 }}><RecentPages /></div>
 
       {dash.error && <ErrorBox error={dash.error} onRetry={dash.reload} />}
@@ -218,6 +222,8 @@ export function Overview() {
           <Link to="/statements" className="btn primary"><FileUp size={16} />Import a company</Link>
         </>} />
       <DueSoonBanner />
+      <RoleQuickStart />
+      <TermOfDay />
       <div style={{ marginBottom: 16 }}><RecentPages /></div>
       <CompanyDashboard sources={real} initialId={real.some((s) => s.id === initial) ? initial : real[0].id} />
     </div>

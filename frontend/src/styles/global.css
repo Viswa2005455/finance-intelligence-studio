@@ -1288,3 +1288,7 @@ dialog.palette::backdrop { background: rgba(2, 6, 15, .45); }
 /* The background can be made plain in Settings; high contrast turns it off too. */
 :root[data-backdrop='off'] .app-bg > *, :root[data-contrast='high'] .app-bg > * { display: none; }
 :root[data-backdrop='off'] .app-bg, :root[data-contrast='high'] .app-bg { background: var(--bg); }
+
+/* Firm name at the top of printed pages (Settings, Firm or business name) */
+.print-brand { display: none; }
+@media print { .print-brand { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #0B1B4D; padding-bottom: 6px; margin-bottom: 14px; color: #0B1B4D !important; font-size: 13px; } .print-brand b { font-size: 16px; } }

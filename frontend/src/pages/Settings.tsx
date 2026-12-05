@@ -26,11 +26,14 @@ export function SettingsPage() {
           <div className="stack">
             <Field label="Theme">
               <Tabs label="Theme" value={settings.theme} onChange={(v: ThemePref) => update({ theme: v })}
-                options={[{ value: 'system', label: 'System' }, { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} />
+                options={[{ value: 'system', label: 'System' }, { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'time', label: 'By time of day' }]} />
             </Field>
             <Field label="Background" hint="The slowly moving 3D scene behind the pages. Choose Plain on an older computer or if movement distracts you.">
               <Tabs label="Background" value={settings.backdrop} onChange={(v: 'scene' | 'off') => update({ backdrop: v })}
                 options={[{ value: 'scene', label: '3D scene' }, { value: 'off', label: 'Plain' }]} />
+            </Field>
+            <Field label="Firm or business name" hint="Printed at the top of every page you print, and on insight cards you share. Leave blank for none.">
+              <input className="input" value={settings.firmName} maxLength={80} onChange={(e) => update({ firmName: e.target.value })} placeholder="e.g. Sharma & Associates, Chartered Accountants" />
             </Field>
             <Field label="Text size" hint="Scales the whole interface. Your browser's own zoom (Ctrl and +) works too.">
               <Tabs label="Text size" value={settings.textSize} onChange={(v: 'normal' | 'large' | 'larger') => update({ textSize: v })}

@@ -2,7 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { setNumberStyle, type Currency, type NumberStyle, type UnitScale } from './format';
 import { load, save } from './storage';
 
-export type ThemePref = 'system' | 'dark' | 'light';
+export type ThemePref = 'system' | 'dark' | 'light' | 'time';
+/** Dark from 7 pm to 7 am, light otherwise. */
+export const darkByClock = (d: Date) => d.getHours() >= 19 || d.getHours() < 7;
 export interface Settings {
   theme: ThemePref;
   currency: Currency;
@@ -18,13 +20,15 @@ export interface Settings {
   numberStyle: NumberStyle;
   /** Page text size: the whole interface is scaled. */
   textSize: 'normal' | 'large' | 'larger';
+  /** Your firm or business name, printed at the top of every page you print and on shared insight cards. */
+  firmName: string;
   /** Stronger text and borders, and no moving background. */
   contrast: 'normal' | 'high';
 }
 
 const DEFAULTS: Settings = {
   theme: 'system', currency: 'INR', units: 'lakhs', reduceMotion: false, backdrop: 'scene', bgv: 4, learningMode: true,
-  periodFrom: '2025-11', periodTo: '2026-10', numberStyle: 'auto', textSize: 'normal', contrast: 'normal',
+  periodFrom: '2025-11', periodTo: '2026-10', numberStyle: 'auto', textSize: 'normal', contrast: 'normal', firmName: '',
 };
 
 interface Ctx { settings: Settings; update: (p: Partial<Settings>) => void; resolvedTheme: 'dark' | 'light' }
@@ -43,6 +47,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return s;
   });
   const [sysDark, setSysDark] = useState(systemDark);
+  const [nightNow, setNightNow] = useState(() => darkByClock(new Date()));
+  useEffect(() => { const t = setInterval(() => setNightNow(darkByClock(new Date())), 60_000); return () => clearInterval(t); }, []);
 
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
@@ -51,7 +57,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return () => mq?.removeEventListener('change', on);
   }, []);
 
-  const resolvedTheme = settings.theme === 'system' ? (sysDark ? 'dark' : 'light') : settings.theme;
+  const resolvedTheme = settings.theme === 'system' ? (sysDark ? 'dark' : 'light') : settings.theme === 'time' ? (nightNow ? 'dark' : 'light') : settings.theme;
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;

@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, FolderKanban, Wallet, TrendingUp, GitCompareArrows, FileSpreadsheet, Percent, Layers, SlidersHorizontal,
-  Calculator, Landmark, Droplets, UploadCloud, Code2, Bot, FileText, GraduationCap, Settings as SettingsIcon, ShieldAlert, Users, FileSearch, Factory, BookOpenCheck, LineChart, ChartCandlestick, Receipt, ReceiptIndianRupee, Activity, ListChecks, CalendarClock, Calculator as CalcIcon,
+  Calculator, Landmark, Droplets, UploadCloud, Code2, Bot, FileText, GraduationCap, Settings as SettingsIcon, ShieldAlert, Users, FileSearch, Factory, BookOpenCheck, LineChart, ChartCandlestick, Receipt, ReceiptIndianRupee, Activity, ListChecks, CalendarClock, Calculator as CalcIcon, Briefcase, PiggyBank, NotebookPen,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -16,6 +16,9 @@ export const NAV: NavItem[] = [
   { to: '/variance', label: 'Variance Analysis', icon: GitCompareArrows, ready: true, group: 'Planning' },
   { to: '/costing', label: 'Cost & Management Accounting', icon: Factory, ready: true, group: 'Planning' },
   { to: '/close', label: 'Month-end Close', icon: ListChecks, ready: true, group: 'Planning' },
+  { to: '/investing', label: 'Investing Tools', icon: PiggyBank, ready: true, group: 'Planning' },
+  { to: '/accountant', label: "Accountant's Toolkit", icon: NotebookPen, ready: true, group: 'Planning' },
+  { to: '/advisory', label: 'Advisory Toolkit', icon: Briefcase, ready: true, group: 'Planning' },
   { to: '/calculators', label: 'Calculators', icon: CalcIcon, ready: true, group: 'Planning' },
   { to: '/calendar', label: 'Compliance Calendar', icon: CalendarClock, ready: true, group: 'Planning' },
   { to: '/statements', label: 'Financial Statements', icon: FileSpreadsheet, ready: true, group: 'Analysis' },

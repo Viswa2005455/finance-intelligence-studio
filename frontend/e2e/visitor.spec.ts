@@ -60,3 +60,18 @@ test("the what's new page lists changes with dates", async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: "What's new" })).toBeVisible();
   await expect(page.getByText('Plain-English readings, messier files, and a front door')).toBeVisible();
 });
+
+test('anyone can read the privacy page and see live status', async ({ page }) => {
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { name: 'Your data, in plain words' })).toBeVisible();
+  await expect(page.getByText('The password itself is never stored.', { exact: false })).toBeVisible();
+  await page.goto('/status');
+  await expect(page.getByRole('heading', { name: 'All systems working' })).toBeVisible();
+  await expect(page.getByText(/Up · version/)).toBeVisible();
+});
+
+test('anyone can read the accessibility statement', async ({ page }) => {
+  await page.goto('/accessibility');
+  await expect(page.getByRole('heading', { name: 'Accessibility', level: 1 })).toBeVisible();
+  await expect(page.getByText('not yet been tested by people using screen readers')).toBeVisible();
+});
