@@ -13,10 +13,12 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:5173', channel: 'chrome', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL: 'http://localhost:5173', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1280, height: 800 } }, testIgnore: /mobile\.spec\.ts/ },
     { name: 'phone', use: { ...devices['Pixel 7'], channel: 'chrome' }, testMatch: /mobile\.spec\.ts/ },
+    // iPhone: Safari's engine (WebKit). Needs `npx playwright install webkit` once on a new machine.
+    { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: /mobile\.spec\.ts/ },
   ],
   webServer: [
     { command: 'node e2e/start-backend.mjs', url: 'http://127.0.0.1:8000/api/health', reuseExistingServer: !process.env.CI, timeout: 180_000 },

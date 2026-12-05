@@ -42,6 +42,7 @@ const GST = lazy(() => import('./pages/GST').then((m) => ({ default: m.GST })));
 const Markets = lazy(() => import('./pages/Markets').then((m) => ({ default: m.Markets })));
 const Glossary = lazy(() => import('./pages/Glossary').then((m) => ({ default: m.Glossary })));
 const SelfCheck = lazy(() => import('./pages/SelfCheck').then((m) => ({ default: m.SelfCheck })));
+import { AllTools } from './pages/AllTools';
 const Investing = lazy(() => import('./pages/Investing').then((m) => ({ default: m.Investing })));
 const AccountantToolkit = lazy(() => import('./pages/AccountantToolkit').then((m) => ({ default: m.AccountantToolkit })));
 const Accessibility = lazy(() => import('./pages/Accessibility').then((m) => ({ default: m.Accessibility })));
@@ -111,6 +112,7 @@ function Gate() {
               <Route element={<Layout />}>
                 <Route index element={<Overview />} />
                 <Route path="projects" element={<Projects />} />
+                <Route path="all" element={<AllTools />} />
                 <Route path="upload" element={<UploadPage />} />
                 <Route path="budgeting" element={<Budgeting />} />
                 <Route path="forecasting" element={<Forecasting />} />

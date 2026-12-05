@@ -1,4 +1,4 @@
-import { Menu, Moon, Sun, Activity, LogOut, Pin, PinOff, Printer, Search } from 'lucide-react';
+import { Menu, Moon, Sun, Activity, Home, Info, LayoutGrid, LogOut, Pin, PinOff, Printer, Search, UploadCloud } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { NAV } from '../nav';
@@ -35,6 +35,9 @@ export function Layout() {
   const togglePin = (to: string) => setPins((p) => { const next = p.includes(to) ? p.filter((x) => x !== to) : [...p, to]; save('fis.pins', next); return next; });
   const pinned = pins.map((to) => NAV.find((n) => n.to === to)).filter((n): n is (typeof NAV)[number] => !!n);
   const [help, setHelp] = useState(false);
+  // Touch screens cannot hover: an info button beside each menu item opens its explanation in place.
+  const [infoOpen, setInfoOpen] = useState<string | null>(null);
+  const toggleInfo = (key: string) => setInfoOpen((k) => (k === key ? null : key));
   const [tabHelp, setTabHelp] = useState<{ label: string; help: { what: string; why: string } } | null>(null);
   // The explanation bubble beside a menu item: shown on hover or keyboard focus, positioned from the item's place on screen.
   const [tip, setTip] = useState<{ title: string; what: string; why?: string; top: number; left: number } | null>(null);
@@ -120,19 +123,34 @@ export function Layout() {
           {pinned.length > 0 && <div className="nav-group">Pinned</div>}
           {pinned.map((n) => <NavLink key={`pin-${n.to}`} to={n.to} end={n.to === '/'}><n.icon size={17} /><span>{n.label}</span></NavLink>)}
           {NAV.map((n) => {
-            const header = n.group !== lastGroup ? <div className="nav-group" key={`g-${n.group}`} tabIndex={0} aria-describedby={tip ? 'nav-tip' : undefined}
-              onMouseEnter={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{n.group}</div> : null;
+            const gKey = `g:${n.group}`;
+            const header = n.group !== lastGroup ? (
+              <div key={gKey}>
+                <div className="nav-row">
+                  <div className="nav-group" tabIndex={0} aria-describedby={tip ? 'nav-tip' : undefined}
+                    onMouseEnter={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{n.group}</div>
+                  <button type="button" className="nav-info" aria-label={`What is ${n.group}?`} aria-expanded={infoOpen === gKey} onClick={() => toggleInfo(gKey)}><Info size={14} /></button>
+                </div>
+                {infoOpen === gKey && <p className="nav-info-text">{GROUP_HELP[n.group]}</p>}
+              </div>
+            ) : null;
             lastGroup = n.group;
             return [
               header,
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} aria-describedby={tip?.title === n.label ? 'nav-tip' : undefined}
+              <div key={n.to}>
+              <div className="nav-row">
+              <NavLink to={n.to} end={n.to === '/'} aria-describedby={tip?.title === n.label ? 'nav-tip' : undefined}
                 onMouseEnter={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onMouseLeave={hideTip}
                 onFocus={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onBlur={hideTip} onClick={hideTip}>
                 <n.icon size={17} />
                 <span>{n.label}</span>
                 {!n.ready && <span className="dev-dot" aria-label="under development" />}
                 {n.to === '/upload' && guide.isOn('nav-upload') && <span className="nav-arrow">&larr; Start here</span>}
-              </NavLink>,
+              </NavLink>
+              <button type="button" className="nav-info" aria-label={`What is ${n.label}?`} aria-expanded={infoOpen === n.to} onClick={() => toggleInfo(n.to)}><Info size={14} /></button>
+              </div>
+              {infoOpen === n.to && SECTION_HELP[n.to] && <p className="nav-info-text">{SECTION_HELP[n.to].what} <span>Why: {SECTION_HELP[n.to].why}</span></p>}
+              </div>,
             ];
           })}
         </nav>
@@ -155,6 +173,14 @@ export function Layout() {
         </div>
       </aside>
       <div className="scrim" onClick={() => setOpen(false)} />
+      {/* Phones and small tablets: the five things people need most, always one tap away at the bottom of the screen. */}
+      <nav className="bottom-bar" aria-label="Quick navigation">
+        <NavLink to="/" end><Home size={21} aria-hidden="true" /><span>Home</span></NavLink>
+        <NavLink to="/upload"><UploadCloud size={21} aria-hidden="true" /><span>Upload</span></NavLink>
+        <NavLink to="/all"><LayoutGrid size={21} aria-hidden="true" /><span>All tools</span></NavLink>
+        <button type="button" onClick={() => setPalette(true)}><Search size={21} aria-hidden="true" /><span>Search</span></button>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={21} aria-hidden="true" /><span>Menu</span></button>
+      </nav>
       <div className="main">
         <header className="topbar">
           <button className="btn icon ghost menu-btn" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button>

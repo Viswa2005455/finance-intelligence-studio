@@ -26,3 +26,76 @@ test('wide tables keep the row label in view while scrolling', async ({ page }) 
   await expect(first).toBeVisible();
   expect(await first.evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
 });
+
+test('on a touch screen the menu explains each section with an info button', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  const info = page.getByRole('button', { name: 'What is Ratio Analysis?' });
+  await info.scrollIntoViewIfNeeded();
+  await info.click();
+  await expect(info).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText(/Liquidity, profitability, efficiency and leverage ratios/)).toBeVisible();
+});
+
+test('on a touch screen the open tab explains itself under the tabs', async ({ page }) => {
+  await page.goto('/investing');
+  await page.getByRole('tab', { name: 'Rent or buy a home' }).click();
+  await expect(page.locator('.tab-hint')).toContainText('What you would own after some years');
+});
+
+test('number boxes use 16px text so iPhone does not zoom in, and buttons are finger-sized', async ({ page }) => {
+  await page.goto('/calculators');
+  const size = await page.locator('input.input').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(size).toBeGreaterThanOrEqual(16);
+  const tab = await page.getByRole('tab').first().boundingBox();
+  expect(tab!.height).toBeGreaterThanOrEqual(40);
+});
+
+test('the app can be added to the home screen with proper icons', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png');
+  const manifest = await (await request.get('/manifest.webmanifest')).json();
+  expect(manifest.short_name).toBe('Finlight');
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200);
+  expect((await request.get('/apple-touch-icon.png')).status()).toBe(200);
+});
+
+test('every top-bar control fits on a phone screen', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const vw = page.viewportSize()!.width;
+  for (const b of await page.locator('.topbar button:visible, .topbar select:visible').all()) {
+    const box = await b.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(vw);
+  }
+});
+
+test('the bottom bar reaches home, upload, all tools, search and the menu in one tap', async ({ page }) => {
+  await page.goto('/ratios');
+  await page.waitForLoadState('networkidle');
+  const bar = page.getByRole('navigation', { name: 'Quick navigation' });
+  await expect(bar).toBeVisible();
+  await bar.getByRole('link', { name: 'All tools' }).click();
+  await expect(page.getByRole('heading', { name: 'All tools', level: 1 })).toBeVisible();
+  await expect(page.locator('.tool-tile')).toHaveCount(36);
+  await page.locator('.tool-tile', { hasText: 'Investing Tools' }).click();
+  await expect(page).toHaveURL(/\/investing/);
+  await bar.getByRole('link', { name: 'Upload' }).click();
+  await expect(page).toHaveURL(/\/upload/);
+  await bar.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('combobox', { name: 'Search pages' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await bar.getByRole('link', { name: 'Home' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('on a phone the tabs sit in one swipeable row and the open tab stays in view', async ({ page }) => {
+  await page.goto('/investing');
+  await page.getByRole('tab', { name: 'Comparable companies' }).click();
+  const tabs = page.getByRole('tablist', { name: 'Tool' });
+  const rows = await tabs.evaluate((el) => new Set([...el.querySelectorAll('[role="tab"]')].map((t) => Math.round((t as HTMLElement).offsetTop))).size);
+  expect(rows).toBe(1);
+  const sel = await page.getByRole('tab', { name: 'Comparable companies' }).boundingBox();
+  expect(sel!.x + sel!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+});

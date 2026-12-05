@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, FolderKanban, Wallet, TrendingUp, GitCompareArrows, FileSpreadsheet, Percent, Layers, SlidersHorizontal,
+  LayoutGrid, LayoutDashboard, FolderKanban, Wallet, TrendingUp, GitCompareArrows, FileSpreadsheet, Percent, Layers, SlidersHorizontal,
   Calculator, Landmark, Droplets, UploadCloud, Code2, Bot, FileText, GraduationCap, Settings as SettingsIcon, ShieldAlert, Users, FileSearch, Factory, BookOpenCheck, LineChart, ChartCandlestick, Receipt, ReceiptIndianRupee, Activity, ListChecks, CalendarClock, Calculator as CalcIcon, Briefcase, PiggyBank, NotebookPen,
   type LucideIcon,
 } from 'lucide-react';
@@ -9,6 +9,7 @@ export interface NavItem { to: string; label: string; icon: LucideIcon; ready: b
 /** `ready: false` marks modules that are clearly labelled "Under development" in the UI. */
 export const NAV: NavItem[] = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, ready: true, group: 'Workspace' },
+  { to: '/all', label: 'All tools', icon: LayoutGrid, ready: true, group: 'Workspace' },
   { to: '/projects', label: 'My Projects', icon: FolderKanban, ready: true, group: 'Workspace' },
   { to: '/upload', label: 'Upload & Analyse', icon: UploadCloud, ready: true, group: 'Workspace' },
   { to: '/budgeting', label: 'Budgeting', icon: Wallet, ready: true, group: 'Planning' },

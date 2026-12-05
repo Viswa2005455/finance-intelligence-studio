@@ -101,6 +101,9 @@ jobs:
       - name: Install frontend
         working-directory: frontend
         run: npm ci
+      - name: Install the iPhone test browser (WebKit)
+        working-directory: frontend
+        run: npx playwright install --with-deps webkit
       - name: Run browser tests
         working-directory: frontend
         run: npx playwright test

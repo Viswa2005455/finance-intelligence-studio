@@ -24,6 +24,7 @@ const KEYWORDS: Record<string, string> = {
   '/calculators': 'calculators loan emi prepayment savings goal pricing price hire cost break even working capital gstin check receivables ageing overdue invoices',
   '/glossary': 'glossary terms definitions meaning what is wacc dso margin',
   '/self-check': 'self check test known answers verify engine textbook',
+  '/all': 'all tools every section tiles home menu list',
   '/calendar': 'compliance calendar due dates deadlines gst return filing reminder tax audit',
   '/close': 'month end close checklist reconcile sign off accounting period',
   '/settings': 'password theme dark light export delete account currency background motion',

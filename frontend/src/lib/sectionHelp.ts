@@ -14,6 +14,7 @@ export const GROUP_HELP: Record<string, string> = {
 
 export const SECTION_HELP: Record<string, Help> = {
   '/': { what: 'Your dashboard: key figures, trends and plain-English readings for your company or the sample one, plus what is due soon.', why: 'To see the state of the business at a glance and decide where to look next.' },
+  '/all': { what: 'Every section of Finlight as large tiles, grouped by purpose, each with one line on what it does.', why: 'The quickest way to find the right tool, especially on a phone.' },
   '/projects': { what: 'Folders for your work, one per client, company or assignment, holding uploads and saved models with every version.', why: 'To keep each client separate and get back to any earlier version.' },
   '/upload': { what: 'Bring in Excel, CSV, PDF, Word, text or data files. Each is read, checked for oddities and sent to the right analysis.', why: 'To start from your real numbers instead of typing them, and catch problems in the file first.' },
   '/budgeting': { what: 'Build monthly budgets line by line: direct entry, annual phasing, incremental or driver-based methods, with versions.', why: 'To plan income and spending for the year and have a target to measure results against.' },

@@ -167,10 +167,17 @@ export function Tabs<T extends string>({ value, onChange, options, label, help }
     const r = el.getBoundingClientRect();
     setTip({ v, top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - 310)) });
   };
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    const list = listRef.current;
+    if (el && list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: el.offsetLeft - 12, behavior: 'smooth' });
+  }, [value]);
   const tipHelp = tip && help ? help[tip.v] : undefined;
   const tipLabel = tip ? options.find((o) => o.value === tip.v)?.label : null;
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <>
+    <div className="tabs" role="tablist" aria-label={label} ref={listRef}>
       {options.map((o) => (
         <button key={o.value} type="button" role="tab" className="tab" aria-selected={value === o.value} onClick={() => { setTip(null); onChange(o.value); }}
           aria-describedby={tip?.v === o.value ? tipId : undefined}
@@ -186,6 +193,8 @@ export function Tabs<T extends string>({ value, onChange, options, label, help }
         </div>
       )}
     </div>
+    {help?.[value] && <p className="tab-hint">{help[value].what}</p>}
+    </>
   );
 }
 

@@ -39,7 +39,7 @@ test('DCF explains itself and its chart can be saved as a picture', async ({ pag
 test('ratios open with an overall reading and each ratio explains itself', async ({ page }) => {
   await page.goto('/ratios');
   await expect(page.getByRole('heading', { name: 'Overall reading' })).toBeVisible();
-  await expect(page.getByText('Typical range').first()).toBeVisible();
+  await expect(page.getByText('Typical range').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('budgeting shows the results before the setup', async ({ page }) => {
@@ -56,20 +56,20 @@ test('messy files are read, with decimal commas fixed and the sources shown', as
     { name: 'summary.txt', mimeType: 'text/plain', buffer: Buffer.from('Revenue in FY24 was 11,000 and in FY25 it was 12,480.\nNet profit in FY24 was 1,150 and in FY25 it was 1,380.\n') },
     { name: 'export.dat', mimeType: 'application/octet-stream', buffer: Buffer.from('Item,2024,2025\nRevenue,11000,12480\nCOGS,7260,8360\n') },
   ]);
-  await expect(page.getByText('eu-report.csv').first()).toBeVisible();
-  await expect(page.getByText('summary.txt').first()).toBeVisible();
-  await expect(page.getByText('export.dat').first()).toBeVisible();
+  await expect(page.getByText('eu-report.csv').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('summary.txt').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('export.dat').filter({ visible: true }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /eu-report\.csv/ }).first().click();
-  await expect(page.getByText(/use a decimal comma/).first()).toBeVisible();
-  await expect(page.getByText('11,000.50').first()).toBeVisible();
+  await expect(page.getByText(/use a decimal comma/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('11,000.50').filter({ visible: true }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /summary\.txt/ }).first().click();
-  await expect(page.getByText('Revenue').first()).toBeVisible();
+  await expect(page.getByText('Revenue').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText('Revenue: change FY24 → FY25')).toBeVisible();  // numbers from sentences reach the calculation engines
 
   await page.getByRole('button', { name: /export\.dat/ }).first().click();
-  await expect(page.getByText('Delimited data file').first()).toBeVisible();
+  await expect(page.getByText('Delimited data file').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('a program is refused with a clear reason', async ({ page }) => {
@@ -105,7 +105,7 @@ test('the palette also finds actions and files', async ({ page }) => {
 test('ratios show the DuPont breakdown of return on equity', async ({ page }) => {
   await page.goto('/ratios');
   await expect(page.getByRole('heading', { name: 'What drives return on equity' })).toBeVisible();
-  await expect(page.getByText('equity multiplier').first()).toBeVisible();
+  await expect(page.getByText('equity multiplier').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('short forms such as 2L are understood in number boxes', async ({ page }) => {
@@ -130,7 +130,7 @@ test('a file dropped anywhere is analysed', async ({ page }) => {
     for (const type of ['dragenter', 'dragover', 'drop']) window.dispatchEvent(new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }));
   });
   await expect(page).toHaveURL(/\/upload\?file=/);
-  await expect(page.getByText('dropped-anywhere.csv').first()).toBeVisible();
+  await expect(page.getByText('dropped-anywhere.csv').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('the 3D scene is the default background and can be made plain in Settings', async ({ page }) => {
@@ -158,7 +158,7 @@ test('a template fills the DCF with a worked example', async ({ page }) => {
   await page.goto('/dcf');
   await page.getByLabel('Start from a template').selectOption({ label: 'Start-up moving to profit' });
   await expect(page.getByText('These are illustrative starting numbers')).toBeVisible();
-  await expect(page.getByText('In plain English').first()).toBeVisible();
+  await expect(page.getByText('In plain English').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('the sample company gives a full dashboard in one click', async ({ page }) => {
@@ -176,7 +176,7 @@ test('the month-end close checklist can be ticked, saved and reopened', async ({
   await page.goto('/close');
   await expect(page.getByRole('heading', { name: 'Month-end close' })).toBeVisible();
   await page.getByRole('checkbox', { name: /Done: Reconcile every bank/ }).check();
-  await expect(page.getByText(/1 of \d+ done/).first()).toBeVisible();
+  await expect(page.getByText(/1 of \d+ done/).filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByLabel('Name').fill('E2E close');
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
@@ -212,7 +212,7 @@ test('the compliance calendar lists dates, marks one filed and adds GST on reque
   await list.getByRole('button', { name: 'Mark filed' }).last().click();
   await expect(list.getByRole('button', { name: 'Undo' })).toHaveCount(1);
   await page.getByLabel('Registered for GST?').selectOption('regular');
-  await expect(list.getByText('GSTR-3B due').first()).toBeVisible();
+  await expect(list.getByText('GSTR-3B due').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('show-me-how opens the working behind a figure', async ({ page }) => {
@@ -233,7 +233,7 @@ test('the cash budget can charge interest and repay the loan', async ({ page }) 
   await page.getByRole('tab', { name: 'Cash budget & runway' }).click();
   await page.getByLabel('Interest on financing (% a year)').fill('12');
   await page.getByLabel('Repay financing from spare cash').check();
-  await expect(page.getByText('Interest paid').first()).toBeVisible();
+  await expect(page.getByText('Interest paid').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('the DCF can step back and forward through changes', async ({ page }) => {
@@ -271,8 +271,8 @@ test('text size and high contrast apply at once and saved models export to Excel
 test('the calculators answer, check a GSTIN and age receivables', async ({ page }) => {
   await page.goto('/calculators');
   await expect(page.getByRole('heading', { name: 'Calculators' })).toBeVisible();
-  await expect(page.getByText('Monthly instalment').first()).toBeVisible();
-  await expect(page.getByText('Interest saved').first()).toBeVisible();
+  await expect(page.getByText('Monthly instalment').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('Interest saved').filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'GSTIN check' }).click();
   await expect(page.getByText('This number is well formed')).toBeVisible();
   await page.getByLabel('GSTIN', { exact: true }).fill('27AAPFU0939F1ZX');
@@ -305,13 +305,13 @@ test('a saved model shows what changed between versions', async ({ page }) => {
 test('more calculators: loans, lease, differ and the break-even chart', async ({ page }) => {
   await page.goto('/calculators');
   await page.getByRole('tab', { name: 'Compare two loans' }).click();
-  await expect(page.getByText('Total cost of borrowing').first()).toBeVisible();
+  await expect(page.getByText('Total cost of borrowing').filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'Lease or buy' }).click();
   await expect(page.getByText('Cost of buying')).toBeVisible();
   await page.getByRole('tab', { name: 'Customer concentration' }).click();
   await expect(page.getByText('Heavily dependent on a few customers')).toBeVisible();
   await page.getByRole('tab', { name: 'Why does my number differ?' }).click();
-  await expect(page.getByText('Mid-year discounting').first()).toBeVisible();
+  await expect(page.getByText('Mid-year discounting').filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'Break-even' }).click();
   await expect(page.getByRole('img', { name: /cross at/ })).toBeVisible();
 });
@@ -332,7 +332,7 @@ test('calculator inputs are remembered', async ({ page }) => {
 test('the glossary searches and the self-check agrees with the textbook', async ({ page }) => {
   await page.goto('/glossary');
   await page.getByLabel('Search terms').fill('wacc');
-  await expect(page.getByText('Weighted average cost of capital').first()).toBeVisible();
+  await expect(page.getByText('Weighted average cost of capital').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: /See it in DCF Valuation/ })).toBeVisible();
   await page.goto('/self-check');
   await page.getByRole('button', { name: 'Run the checks' }).click();
@@ -352,7 +352,7 @@ test('the advisory toolkit works out DSCR, valuation, unit economics and a bank 
   await expect(page.getByRole('heading', { name: 'Advisory Toolkit' })).toBeVisible();
   await expect(page.getByText('Average DSCR')).toBeVisible();
   await page.getByRole('tab', { name: 'Working-capital limit' }).click();
-  await expect(page.getByText('Second method of lending').first()).toBeVisible();
+  await expect(page.getByText('Second method of lending').filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'Startup valuation' }).click();
   await expect(page.getByText('Post-money value')).toBeVisible();
   await page.getByRole('tab', { name: 'Cap table' }).click();
@@ -399,7 +399,7 @@ test('investing tools: XIRR, retirement, bond yield and comparables', async ({ p
   for (const [tab, text] of [['Retirement', 'Fund needed at retirement'], ['Rent or buy a home', 'Buyer owns'], ['Real return', 'Real return a year'], ['Life cover needed', 'Extra cover to consider'],
     ['Bond price & yield', 'Yield to maturity'], ['Dividend discount', 'Value per share'], ['Comparable companies', 'Median EV/EBITDA']] as const) {
     await page.getByRole('tab', { name: tab }).click();
-    await expect(page.getByText(text).first()).toBeVisible();
+    await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
   }
 });
 
@@ -412,7 +412,7 @@ test("accountant's toolkit: cash flow ties, trial balance, sample size", async (
   await expect(page.getByText('59', { exact: true })).toBeVisible();
   for (const [tab, text] of [['Payables ageing', 'Pay in this order'], ['Inventory: FIFO & average', 'Closing stock: FIFO'], ['Materiality', 'Performance materiality'], ['Cost variances', 'Total cost variance']] as const) {
     await page.getByRole('tab', { name: tab }).click();
-    await expect(page.getByText(text).first()).toBeVisible();
+    await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
   }
 });
 
