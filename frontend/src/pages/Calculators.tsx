@@ -4,6 +4,7 @@ import { fmtMoney, fmtNum } from '../lib/format';
 import { concentration, depreciation, leaseVsBuy, loanCost, whyDiffers } from '../lib/quickCalcs2';
 import { ageReceivables, BUCKETS, breakEven, cashFreed, checkGstin, hireCost, loanPlan, monthlySavingFor, priceFor } from '../lib/quickCalcs';
 import { loadRaw, save } from '../lib/storage';
+import { TAB_HELP } from '../lib/sectionHelp';
 import { useSettings } from '../lib/settings';
 
 type Tab = 'loans' | 'depr' | 'lease' | 'conc' | 'differ' | 'loan' | 'goal' | 'price' | 'hire' | 'breakeven' | 'wc' | 'gstin' | 'ageing';
@@ -22,7 +23,7 @@ export function Calculators() {
       <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 8 }}>
         <button className="btn sm ghost" onClick={() => { if (window.confirm('Put every calculator back to its example numbers?')) { Object.keys(localStorage).filter((k) => k.startsWith('fis.calc.') && k !== 'fis.calc.tab').forEach((k) => localStorage.removeItem(k)); window.location.reload(); } }}>Reset all to examples</button>
       </div>
-      <Tabs label="Calculator" value={tab} onChange={(t) => { setTab(t); save('fis.calc.tab', t); }} options={TABS} />
+      <Tabs label="Calculator" help={TAB_HELP.calculators} value={tab} onChange={(t) => { setTab(t); save('fis.calc.tab', t); }} options={TABS} />
       <div className="mt">
         {tab === 'loan' && <LoanTool />}
         {tab === 'loans' && <LoanCompareTool />}

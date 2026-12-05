@@ -1292,3 +1292,21 @@ dialog.palette::backdrop { background: rgba(2, 6, 15, .45); }
 /* Firm name at the top of printed pages (Settings, Firm or business name) */
 .print-brand { display: none; }
 @media print { .print-brand { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #0B1B4D; padding-bottom: 6px; margin-bottom: 14px; color: #0B1B4D !important; font-size: 13px; } .print-brand b { font-size: 16px; } }
+
+/* Explanations: the bubble beside menu items, and the About box at the end of pages and tools */
+.nav-tip { position: fixed; z-index: 120; width: 290px; padding: 12px 14px; border-radius: 12px; background: var(--bg-elev); color: var(--text);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); font-size: 12.5px; line-height: 1.5; pointer-events: none; }
+.nav-tip b { display: block; font-size: 13.5px; color: var(--heading); margin-bottom: 4px; }
+.nav-tip p { margin: 0; }
+.nav-tip .nav-tip-why { margin-top: 6px; color: var(--text-muted); }
+.nav-tip .nav-tip-why span { font-weight: 650; color: var(--text); }
+.nav-group[tabindex] { cursor: help; }
+@media (max-width: 980px) { .nav-tip { display: none; } }
+.about-box { margin-top: 22px; padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--border-strong); background: var(--bg-elev); }
+.about-box-title { display: flex; align-items: center; gap: 8px; font-weight: 650; color: var(--heading); margin-bottom: 8px; }
+.about-box dl { margin: 0; display: grid; gap: 6px; }
+.about-box dl div { display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: 13.5px; }
+.about-box dt { color: var(--text-muted); font-weight: 600; }
+.about-box dd { margin: 0; }
+@media (max-width: 640px) { .about-box dl div { grid-template-columns: 1fr; gap: 2px; } }
+.page-about { padding: 0 0 8px; }

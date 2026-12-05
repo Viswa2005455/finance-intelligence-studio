@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Badge, Callout, Card, Field, Kpi, NumberField, PageHeader, Tabs } from '../components/ui';
 import { fmtMoney, fmtNum } from '../lib/format';
 import { bankReconciliation, berkus, capTable, dscrGrid, fxExposure, maxLoanForDscr, projectReport, scorecard, unitEconomics, vcMethod, workingCapitalLimit } from '../lib/proTools';
+import { TAB_HELP } from '../lib/sectionHelp';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { usePersisted } from '../lib/usePersisted';
@@ -21,7 +22,7 @@ export function Advisory() {
     <div className="page">
       <PageHeader title="Advisory Toolkit" badge={<Badge tone="accent">For professionals</Badge>}
         subtitle="Loan project reports, working-capital limits, startup valuation, cap tables, unit economics, currency exposure and bank reconciliation. Every rate is yours to set." />
-      <Tabs label="Tool" value={tab} onChange={(t) => { setTab(t); save('fis.adv.tab', t); }} options={TABS} />
+      <Tabs label="Tool" help={TAB_HELP.advisory} value={tab} onChange={(t) => { setTab(t); save('fis.adv.tab', t); }} options={TABS} />
       <div className="mt">
         {tab === 'dpr' && <DprTool />}
         {tab === 'wc' && <WcTool />}
@@ -80,7 +81,7 @@ function DprTool() {
         const maxLoan = maxLoanForDscr(input, 1.25);
         return (
           <>
-            <Card title="Lowest DSCR if things change" subtitle="Rows: revenue growth a year. Columns: interest rate. Red cells fall below 1.25x." flush>
+            <Card title="Lowest DSCR if things change" subtitle="Rows: revenue growth a year. Columns: interest rate. Red cells fall below 1.25x. The weakest year is often year 1, before growth helps, so rows can show the same figure." flush>
               <div className="table-wrap" tabIndex={0} style={{ border: 0 }}>
                 <table className="data"><thead><tr><th>Growth ↓ · Rate →</th>{rates.map((r) => <th key={r} className="r">{fmtNum(r, 1)}%</th>)}</tr></thead>
                   <tbody>{grid.map((row, i) => <tr key={growths[i]}><td>{fmtNum(growths[i], 1)}%</td>{row.map((v, j) => <td key={j} className={`r ${v !== null && v < 1.25 ? 'neg' : 'pos'}`}>{v === null ? '—' : `${fmtNum(v, 2)}x`}</td>)}</tr>)}</tbody></table>

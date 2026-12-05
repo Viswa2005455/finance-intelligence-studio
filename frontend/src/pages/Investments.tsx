@@ -8,6 +8,7 @@ import { api } from '../lib/api';
 import { fmtNum, fmtPct, isNum } from '../lib/format';
 import { loadRaw, save } from '../lib/storage';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 type Tab = 'bond' | 'equity' | 'portfolio' | 'performance' | 'options';
 type N = number | null;
@@ -39,7 +40,7 @@ export function Investments() {
           <SaveLoad kind="investments" label="investment analytics" getData={() => m} onLoad={(d: Model) => { const s = { m: { ...EXAMPLE, ...d }, example: false }; setState(s); save('fis.investments', s); }} />
           <button className="btn" onClick={() => { setState({ m: EXAMPLE, example: true }); save('fis.investments', { m: EXAMPLE, example: true }); }}>Example</button>
         </>} />
-      <Tabs label="Area" value={tab} onChange={(t) => { setTab(t); save('fis.investments.tab', t); }} options={[
+      <Tabs label="Area" help={TAB_HELP.investments} value={tab} onChange={(t) => { setTab(t); save('fis.investments.tab', t); }} options={[
         { value: 'bond', label: 'Fixed income' }, { value: 'equity', label: 'Equity valuation' }, { value: 'portfolio', label: 'Portfolio' },
         { value: 'performance', label: 'Performance' }, { value: 'options', label: 'Derivatives' }]} />
       <div className="mt">

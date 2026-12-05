@@ -8,6 +8,7 @@ import { api } from '../lib/api';
 import { downloadFile, fmtMoney, fmtPct, isNum, toCSV } from '../lib/format';
 import { loadRaw, save } from '../lib/storage';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 type Tab = 'form' | 'individual' | 'entity' | 'audit' | 'dates' | 'file';
 type N = number | null;
@@ -93,7 +94,7 @@ export function IncomeTax() {
       </Callout>
       {info.data && <p className="faint mt-sm" style={{ fontSize: 12 }}>Country: India · FY {info.data.year.financial_year} · AY {info.data.year.assessment_year} · Rule set {info.data.ruleset.id} v{info.data.ruleset.version}, checked {fmtDate(info.data.ruleset.rules_checked_on)}. {info.data.ruleset.status}</p>}
       <div className="mt">
-        <Tabs label="Section" value={tab} onChange={(t) => { setTab(t); save('fis.itax.tab', t); }} options={[
+        <Tabs label="Section" help={TAB_HELP.incometax} value={tab} onChange={(t) => { setTab(t); save('fis.itax.tab', t); }} options={[
           { value: 'form', label: 'Which ITR form' }, { value: 'individual', label: 'Individual / HUF tax' }, { value: 'entity', label: 'Firm & company tax' },
           { value: 'audit', label: 'Tax audit (3CB / 3CD)' },
           { value: 'dates', label: 'Due dates & late fee' }, { value: 'file', label: 'How to file' }]} />

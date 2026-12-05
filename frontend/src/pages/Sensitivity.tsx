@@ -10,6 +10,7 @@ import { fmtCompact, fmtMoney, fmtNum, fmtPct, isNum } from '../lib/format';
 import { useSettings } from '../lib/settings';
 import type { DCFModel } from '../lib/types';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 type Var = 'wacc' | 'terminal_growth' | 'revenue_growth' | 'ebit_margin' | 'tax_rate' | 'capex_pct_revenue' | 'da_pct_revenue' | 'nwc_pct_revenue' | 'exit_multiple';
 const VARS: { key: Var; label: string; step: number; pct: boolean }[] = [
@@ -50,7 +51,7 @@ export function Sensitivity() {
     <div className="page">
       <PageHeader title="Sensitivity Analysis" badge={isExample ? <Badge tone="sample">Example DCF assumptions</Badge> : undefined}
         subtitle={<>Every cell and bar re-runs the full <Link to="/dcf">DCF model</Link> with changed inputs — nothing is interpolated.</>}
-        actions={<Tabs label="Analysis type" value={mode} onChange={setMode} options={[
+        actions={<Tabs label="Analysis type" help={TAB_HELP.sensitivity} value={mode} onChange={setMode} options={[
           { value: 'two', label: 'Two-variable' }, { value: 'one', label: 'One-variable' }, { value: 'tornado', label: 'Tornado' }, { value: 'breakeven', label: 'Break-even' }]} />} />
       <div className="row" style={{ marginBottom: 16 }}>
         <Field label="Output">

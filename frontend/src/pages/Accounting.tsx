@@ -8,6 +8,7 @@ import { downloadFile, fmtNum, fmtPct, isNum, toCSV } from '../lib/format';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 type Tab = 'bond' | 'lease' | 'dep' | 'eps' | 'dt' | 'mat';
 type N = number | null;
@@ -43,7 +44,7 @@ export function Accounting() {
           <SaveLoad kind="accounting" label="accounting schedules" getData={() => m} onLoad={(d: Model) => { const s = { m: { ...EXAMPLE, ...d }, example: false }; setState(s); save('fis.accounting', s); }} />
           <button className="btn" onClick={() => { setState({ m: EXAMPLE, example: true }); save('fis.accounting', { m: EXAMPLE, example: true }); }}>Example</button>
         </>} />
-      <Tabs label="Schedule" value={tab} onChange={(t) => { setTab(t); save('fis.accounting.tab', t); }} options={[
+      <Tabs label="Schedule" help={TAB_HELP.accounting} value={tab} onChange={(t) => { setTab(t); save('fis.accounting.tab', t); }} options={[
         { value: 'bond', label: 'Bonds' }, { value: 'lease', label: 'Leases' }, { value: 'dep', label: 'Depreciation' },
         { value: 'eps', label: 'EPS' }, { value: 'dt', label: 'Deferred tax' }, { value: 'mat', label: 'Materiality' }]} />
       <div className="mt">

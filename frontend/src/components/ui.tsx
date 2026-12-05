@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronDown, Copy, GraduationCap, HelpCircle, ImageDown, Info, CheckCircle2, XCircle, Construction } from 'lucide-react';
-import { cloneElement, isValidElement, memo, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, createContext, isValidElement, memo, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { problemLog } from '../lib/api';
 import { glossify } from '../lib/glossary';
@@ -146,14 +146,45 @@ export function NumberField({ label, value, onChange, percent, suffix, hint, min
   return <Field label={label} hint={hint} htmlFor={id}>{input}</Field>;
 }
 
-export function Tabs<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; label: string }) {
+type TabHelp = { what: string; why: string };
+/** Lets a page's main tabs tell the layout which section is open, so its "About" box can explain that section at the end of the page. */
+export const TabHelpContext = createContext<((h: { label: string; help: TabHelp } | null) => void) | null>(null);
+
+export function Tabs<T extends string>({ value, onChange, options, label, help }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; label: string; help?: Record<string, TabHelp> }) {
+  const tipId = useId();
+  const [tip, setTip] = useState<{ v: T; top: number; left: number } | null>(null);
+  const report = useContext(TabHelpContext);
+  const current = options.find((o) => o.value === value);
+  const currentLabel = typeof current?.label === 'string' ? current.label : String(value);
+  useEffect(() => {
+    if (!help || !report) return;
+    const h = help[value];
+    report(h ? { label: currentLabel, help: h } : null);
+  }, [value, help, report, currentLabel]);
+  useEffect(() => () => { if (help && report) report(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const show = (el: HTMLElement, v: T) => {
+    if (!help?.[v]) return;
+    const r = el.getBoundingClientRect();
+    setTip({ v, top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - 310)) });
+  };
+  const tipHelp = tip && help ? help[tip.v] : undefined;
+  const tipLabel = tip ? options.find((o) => o.value === tip.v)?.label : null;
   return (
     <div className="tabs" role="tablist" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="tab" className="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" role="tab" className="tab" aria-selected={value === o.value} onClick={() => { setTip(null); onChange(o.value); }}
+          aria-describedby={tip?.v === o.value ? tipId : undefined}
+          onMouseEnter={(e) => show(e.currentTarget, o.value)} onMouseLeave={() => setTip(null)} onFocus={(e) => show(e.currentTarget, o.value)} onBlur={() => setTip(null)}>
           {o.label}
         </button>
       ))}
+      {tip && tipHelp && (
+        <div id={tipId} role="tooltip" className="nav-tip" style={{ top: tip.top, left: tip.left }}>
+          <b>{tipLabel}</b>
+          <p>{tipHelp.what}</p>
+          <p className="nav-tip-why"><span>Why:</span> {tipHelp.why}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -338,3 +369,17 @@ export const Stable = memo(
   function Stable({ render }: { deps: readonly unknown[]; render: () => ReactNode }) { return <>{render()}</>; },
   (a, b) => a.deps.length === b.deps.length && a.deps.every((d, i) => Object.is(d, b.deps[i])),
 );
+
+/** "What it is / Why use it", shown at the end of a page or tool so nobody has to guess what a section is for. */
+export function AboutBox({ title, help }: { title: string; help: { what: string; why: string } | undefined }) {
+  if (!help) return null;
+  return (
+    <section className="about-box no-print" aria-label={title}>
+      <div className="about-box-title"><Info size={15} aria-hidden="true" />{title}</div>
+      <dl>
+        <div><dt>What it is</dt><dd>{help.what}</dd></div>
+        <div><dt>Why use it</dt><dd>{help.why}</dd></div>
+      </dl>
+    </section>
+  );
+}

@@ -9,6 +9,7 @@ import { fmtCompact, fmtNum, fmtPct, isNum } from '../lib/format';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 type Tab = 'variances' | 'cvp' | 'absorption' | 'lf';
 interface Variance { name: string; value: number; nature: 'F' | 'A' | '—'; formula: string; working: string; level: number }
@@ -41,7 +42,7 @@ export function Costing() {
           <SaveLoad kind="costing" label="costing workings" getData={() => m} onLoad={(d: Model) => { const s = { m: { ...EXAMPLE, ...d }, example: false }; setState(s); save('fis.costing', s); }} />
           <button className="btn" onClick={() => { setState({ m: EXAMPLE, example: true }); save('fis.costing', { m: EXAMPLE, example: true }); }}>Example</button>
         </>} />
-      <Tabs label="Section" value={tab} onChange={(t) => { setTab(t); save('fis.costing.tab', t); }} options={[
+      <Tabs label="Section" help={TAB_HELP.costing} value={tab} onChange={(t) => { setTab(t); save('fis.costing.tab', t); }} options={[
         { value: 'variances', label: 'Standard-cost variances' }, { value: 'cvp', label: 'CVP & break-even' },
         { value: 'absorption', label: 'Absorption vs marginal' }, { value: 'lf', label: 'Limiting factor' }]} />
       <div className="mt">

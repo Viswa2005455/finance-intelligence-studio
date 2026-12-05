@@ -3,6 +3,7 @@ import { Badge, Callout, Card, Field, Kpi, NumberField, PageHeader, Tabs } from 
 import { fmtMoney, fmtNum } from '../lib/format';
 import { cashFlowStatement, costVariances, inventoryValuation, journal, materiality, sampleSize } from '../lib/moreTools';
 import { ageReceivables, BUCKETS } from '../lib/quickCalcs';
+import { TAB_HELP } from '../lib/sectionHelp';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { usePersisted } from '../lib/usePersisted';
@@ -22,7 +23,7 @@ export function AccountantToolkit() {
     <div className="page">
       <PageHeader title="Accountant's Toolkit" badge={<Badge tone="accent">Accounts & audit</Badge>}
         subtitle="Cash flow statement, journal and trial balance, payables ageing, inventory valuation, audit sample size, materiality and standard costing variances." />
-      <Tabs label="Tool" value={tab} onChange={(t) => { setTab(t); save('fis.acct.tab', t); }} options={TABS} />
+      <Tabs label="Tool" help={TAB_HELP.accountant} value={tab} onChange={(t) => { setTab(t); save('fis.acct.tab', t); }} options={TABS} />
       <div className="mt">
         {tab === 'cfs' && <CfsTool />}
         {tab === 'journal' && <JournalTool />}

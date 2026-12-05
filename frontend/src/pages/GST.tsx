@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { downloadFile, fmtMoney, isNum, toCSV } from '../lib/format';
 import { loadRaw, save } from '../lib/storage';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 type Tab = 'returns' | 'gstr3b' | 'gstr1' | 'recon' | 'file';
 type N = number | null;
@@ -79,7 +80,7 @@ export function GST() {
       </Callout>
       {info.data && <p className="faint mt-sm" style={{ fontSize: 12 }}>Country: India · Rule set {info.data.ruleset.id} v{info.data.ruleset.version}, checked {fmtDate(info.data.ruleset.rules_checked_on)}. {info.data.ruleset.status}</p>}
       <div className="mt">
-        <Tabs label="Section" value={tab} onChange={(t) => { setTab(t); save('fis.gst.tab', t); }} options={[
+        <Tabs label="Section" help={TAB_HELP.gst} value={tab} onChange={(t) => { setTab(t); save('fis.gst.tab', t); }} options={[
           { value: 'returns', label: 'Which returns' }, { value: 'gstr3b', label: 'GSTR-3B' }, { value: 'gstr1', label: 'GSTR-1 from sales register' },
           { value: 'recon', label: 'GSTR-2B reconciliation' }, { value: 'file', label: 'How to file' }]} />
       </div>

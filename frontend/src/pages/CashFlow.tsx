@@ -13,6 +13,7 @@ import { downloadFile, fmtCompact, fmtMoney, fmtNum, fmtPctPoints, isNum, toCSV 
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 interface CashLine { name: string; values: (number | null)[] }
 interface CBState { periods: string[]; opening: number | null; minimum: number | null; receipts: CashLine[]; payments: CashLine[]; rate?: number | null; repay?: boolean }
@@ -46,7 +47,7 @@ export function CashFlow() {
     <div className="page">
       <PageHeader title="Cash Flow & Working Capital"
         subtitle="Analyse the cash flow statement in a file you uploaded, plan cash month by month, and measure how much cash is tied up in working capital."
-        actions={<Tabs label="View" value={tab} onChange={setTab} options={[{ value: 'cfs', label: 'Cash flow statement' }, { value: 'budget', label: 'Cash budget & runway' }, { value: 'wc', label: 'Working capital' }]} />} />
+        actions={<Tabs label="View" help={TAB_HELP.cashflow} value={tab} onChange={setTab} options={[{ value: 'cfs', label: 'Cash flow statement' }, { value: 'budget', label: 'Cash budget & runway' }, { value: 'wc', label: 'Working capital' }]} />} />
       {tab === 'cfs' ? <CashFlowStatement /> : tab === 'budget' ? <CashBudget /> : <WorkingCapital />}
       <div className="mt">
         <LearnBox title="Cash budgets, runway and the cash conversion cycle">

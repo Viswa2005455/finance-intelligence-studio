@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Badge, Callout, Card, Field, Kpi, NumberField, PageHeader, Tabs } from '../components/ui';
 import { fmtMoney, fmtNum } from '../lib/format';
 import { bondPrice, comparables, dividendDiscount, insuranceNeed, parseFlows, realReturn, rentOrBuy, retirementPlan, xirr, yieldToMaturity } from '../lib/moreTools';
+import { TAB_HELP } from '../lib/sectionHelp';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { usePersisted } from '../lib/usePersisted';
@@ -21,7 +22,7 @@ export function Investing() {
     <div className="page">
       <PageHeader title="Investing Tools" badge={<Badge tone="accent">Personal & market</Badge>}
         subtitle="True returns on SIPs and investments, retirement, rent or buy, life cover, bonds and simple valuation. These are calculations, not advice." />
-      <Tabs label="Tool" value={tab} onChange={(t) => { setTab(t); save('fis.inv.tab', t); }} options={TABS} />
+      <Tabs label="Tool" help={TAB_HELP.investing} value={tab} onChange={(t) => { setTab(t); save('fis.inv.tab', t); }} options={TABS} />
       <div className="mt">
         {tab === 'xirr' && <XirrTool />}
         {tab === 'retire' && <RetireTool />}

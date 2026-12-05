@@ -17,6 +17,8 @@ import { useProjects } from '../lib/project';
 import { useGuide } from '../lib/guide';
 import { markRecent, markVisited } from '../lib/progress';
 import { loadRaw, save } from '../lib/storage';
+import { GROUP_HELP, SECTION_HELP } from '../lib/sectionHelp';
+import { AboutBox, TabHelpContext } from './ui';
 
 export function Layout() {
   const [open, setOpen] = useState(false);
@@ -33,6 +35,30 @@ export function Layout() {
   const togglePin = (to: string) => setPins((p) => { const next = p.includes(to) ? p.filter((x) => x !== to) : [...p, to]; save('fis.pins', next); return next; });
   const pinned = pins.map((to) => NAV.find((n) => n.to === to)).filter((n): n is (typeof NAV)[number] => !!n);
   const [help, setHelp] = useState(false);
+  const [tabHelp, setTabHelp] = useState<{ label: string; help: { what: string; why: string } } | null>(null);
+  // The explanation bubble beside a menu item: shown on hover or keyboard focus, positioned from the item's place on screen.
+  const [tip, setTip] = useState<{ title: string; what: string; why?: string; top: number; left: number } | null>(null);
+  const tipAnchor = useRef<HTMLElement | null>(null);
+  const showTip = (el: HTMLElement, title: string, what: string, why?: string) => {
+    tipAnchor.current = el;
+    const r = el.getBoundingClientRect();
+    setTip({ title, what, why, top: Math.min(r.top, window.innerHeight - 170), left: r.right + 10 });
+  };
+  const hideTip = () => { tipAnchor.current = null; setTip(null); };
+  // On scroll the bubble follows its menu item while it is still pointed at or focused, and goes away otherwise.
+  const tipOpen = !!tip;
+  useEffect(() => {
+    if (!tipOpen) return;
+    const onScroll = () => {
+      const el = tipAnchor.current;
+      if (el && (el.matches(':hover') || el === document.activeElement)) {
+        const r = el.getBoundingClientRect();
+        setTip((t) => (t ? { ...t, top: Math.min(r.top, window.innerHeight - 170), left: r.right + 10 } : t));
+      } else hideTip();
+    };
+    window.addEventListener('scroll', onScroll, true);
+    return () => window.removeEventListener('scroll', onScroll, true);
+  }, [tipOpen]);
   // Kept in refs so the listener is added once: re-adding it when the router updates would forget a "g" pressed a moment earlier.
   const navRef = useRef(navigate);
   navRef.current = navigate;
@@ -72,6 +98,13 @@ export function Layout() {
     <div className={`shell ${open ? 'nav-open' : ''}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to main content</a>
       <Backdrop />
+      {tip && (
+        <div id="nav-tip" role="tooltip" className="nav-tip" style={{ top: tip.top, left: tip.left }}>
+          <b>{tip.title}</b>
+          <p>{tip.what}</p>
+          {tip.why && <p className="nav-tip-why"><span>Why:</span> {tip.why}</p>}
+        </div>
+      )}
       <CommandPalette open={palette} onClose={() => setPalette(false)} onHelp={() => setHelp(true)} />
       <ShortcutHelp open={help} onClose={() => setHelp(false)} />
       <GlobalDrop />
@@ -87,11 +120,14 @@ export function Layout() {
           {pinned.length > 0 && <div className="nav-group">Pinned</div>}
           {pinned.map((n) => <NavLink key={`pin-${n.to}`} to={n.to} end={n.to === '/'}><n.icon size={17} /><span>{n.label}</span></NavLink>)}
           {NAV.map((n) => {
-            const header = n.group !== lastGroup ? <div className="nav-group" key={`g-${n.group}`}>{n.group}</div> : null;
+            const header = n.group !== lastGroup ? <div className="nav-group" key={`g-${n.group}`} tabIndex={0} aria-describedby={tip ? 'nav-tip' : undefined}
+              onMouseEnter={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{n.group}</div> : null;
             lastGroup = n.group;
             return [
               header,
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} title={n.ready ? undefined : 'Under development'}>
+              <NavLink key={n.to} to={n.to} end={n.to === '/'} aria-describedby={tip?.title === n.label ? 'nav-tip' : undefined}
+                onMouseEnter={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onMouseLeave={hideTip}
+                onFocus={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onBlur={hideTip} onClick={hideTip}>
                 <n.icon size={17} />
                 <span>{n.label}</span>
                 {!n.ready && <span className="dev-dot" aria-label="under development" />}
@@ -160,7 +196,15 @@ export function Layout() {
           {settings.periodFrom > settings.periodTo && (
             <div className="callout error" style={{ marginBottom: 16 }}>The reporting period start is after its end. Please correct the date range.</div>
           )}
-          <Suspense fallback={<SkeletonCards n={4} />}><Outlet /></Suspense>
+          <TabHelpContext.Provider value={setTabHelp}>
+            <Suspense fallback={<SkeletonCards n={4} />}><Outlet /></Suspense>
+          </TabHelpContext.Provider>
+          {current && (
+            <div className="page-about">
+              {tabHelp && <AboutBox title={`About: ${tabHelp.label}`} help={tabHelp.help} />}
+              <AboutBox title={`About ${current.label}`} help={SECTION_HELP[current.to]} />
+            </div>
+          )}
         </main>
       </div>
     </div>

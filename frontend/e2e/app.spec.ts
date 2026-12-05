@@ -407,7 +407,7 @@ test("accountant's toolkit: cash flow ties, trial balance, sample size", async (
   await page.goto('/accountant');
   await expect(page.getByText('It ties')).toBeVisible();
   await page.getByRole('tab', { name: 'Journal & trial balance' }).click();
-  await expect(page.getByText('Debits equal credits')).toBeVisible();
+  await expect(page.getByText('Debits equal credits', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Audit sample size' }).click();
   await expect(page.getByText('59', { exact: true })).toBeVisible();
   for (const [tab, text] of [['Payables ageing', 'Pay in this order'], ['Inventory: FIFO & average', 'Closing stock: FIFO'], ['Materiality', 'Performance materiality'], ['Cost variances', 'Total cost variance']] as const) {
@@ -426,4 +426,43 @@ test('the project report shows a DSCR grid and the largest loan the project can 
 test('the overview teaches a term of the day', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText(/Term of the day:/)).toBeVisible();
+});
+
+test('pointing at a menu section or heading explains what it is and why to use it', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.locator('.nav a', { hasText: 'Ratio Analysis' }).hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText('Ratio Analysis');
+  await expect(tip).toContainText('Why:');
+  await page.locator('.nav-group', { hasText: 'Tax & compliance' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('Indian income tax and GST');
+  await page.mouse.move(900, 400);
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await page.locator('.nav a', { hasText: 'Budgeting' }).focus();
+  await expect(page.getByRole('tooltip')).toContainText('Build monthly budgets');
+});
+
+test('every page and every tool tab ends with what it is and why it is used', async ({ page }) => {
+  await page.goto('/ratios');
+  await expect(page.getByRole('region', { name: 'About Ratio Analysis' })).toContainText('What it is');
+  await page.goto('/investing');
+  await expect(page.getByRole('region', { name: 'About: XIRR (SIP returns)' })).toContainText('Why use it');
+  await page.getByRole('tab', { name: 'Bond price & yield' }).click();
+  await expect(page.getByRole('region', { name: 'About: Bond price & yield' })).toContainText('how much it moves when rates change');
+});
+
+test('pointing at a tab inside a page explains that section, and the page ends with its About box', async ({ page }) => {
+  await page.goto('/investing');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('tab', { name: 'Rent or buy a home' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('What you would own after some years');
+  await expect(page.getByRole('tooltip')).toContainText('Why:');
+  await page.goto('/gst');
+  await page.getByRole('tab', { name: 'GSTR-2B reconciliation' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('purchase register matched against GSTR-2B');
+  await page.getByRole('tab', { name: 'GSTR-2B reconciliation' }).click();
+  await expect(page.getByRole('region', { name: 'About: GSTR-2B reconciliation' })).toContainText('Why use it');
+  await page.goto('/ratios');
+  await expect(page.getByRole('region', { name: /^About: / })).toHaveCount(0); // no tab section box on a page without main tabs
 });

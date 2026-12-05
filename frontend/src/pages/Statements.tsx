@@ -15,6 +15,7 @@ import { Hint } from '../components/Guide';
 import { statedUnits } from '../lib/company';
 import type { UploadSummary } from '../lib/types';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { TAB_HELP } from '../lib/sectionHelp';
 
 type Stmt = 'income' | 'balance' | 'cashflow';
 interface Line { label: string; statement: Stmt; key: string | null; values: (number | null)[]; source?: string | null }
@@ -256,7 +257,7 @@ export function Statements() {
       )}
 
       <div className="row between mt">
-        <Tabs label="View" value={tab} onChange={setTab} options={[
+        <Tabs label="View" help={TAB_HELP.statements} value={tab} onChange={setTab} options={[
           { value: 'overview', label: 'Overview' }, { value: 'horizontal', label: 'Horizontal' }, { value: 'vertical', label: 'Common-size' },
           { value: 'checks', label: <>Checks {fails.length > 0 && <Badge tone="neg">{fails.length}</Badge>}</> }, { value: 'edit', label: 'Edit data' }]} />
         {r && <span className="faint" style={{ fontSize: 12.5 }}>{r.lines.length} lines · {r.periods.length} periods · {data.units === '' ? 'amounts as written in the file (no unit stated)' : data.units ? `${data.currency ?? settings.currency} in ${data.units}` : `${settings.currency} ${UNIT_LABEL[settings.units] || 'in units'}`}</span>}
