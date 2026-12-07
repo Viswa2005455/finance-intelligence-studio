@@ -32,3 +32,14 @@ def history(symbol, months=3):
     """Daily OHLCV, oldest->newest. Label: HISTORICAL (end-of-day)."""
     d = call(BHAV, "get_stock_history", {"symbol": symbol, "months": months, "endDate": "today"})
     return sorted(d["data"], key=lambda r: r["date"])
+
+
+def history_long(symbol, chunks=4):
+    """Up to `chunks` x 3 months of daily bars, oldest->newest (HISTORICAL, end-of-day)."""
+    rows, end = [], "today"
+    for _ in range(chunks):
+        d = call(BHAV, "get_stock_history", {"symbol": symbol, "months": 3, "endDate": end})
+        rows += d["data"]
+        end = d.get("next_end_date")
+        if not end: break
+    return sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])

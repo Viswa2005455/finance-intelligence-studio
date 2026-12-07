@@ -13,7 +13,8 @@ Status key: **OK** = tested end to end · **AUTH** = reachable, user login/key n
 | TradingView (`mcp.tradingview.com/mcp`) | CONFIG | reachable, HTTP 401 OAuth | AUTH | plan-dependent (unverified) | charts/data | unknown until login | – | authenticate via `/mcp` |
 | Financial Modeling Prep | CONFIG | reachable, HTTP 401 | AUTH (`FMP_API_KEY`) | free tier exists, limits unverified | fundamentals, statements | EOD/delayed | – | export `FMP_API_KEY` |
 | Firecrawl | claude.ai connector already present | FAILED for use: account out of credits (resets ~12:07 UTC; paid top-up needed otherwise) | OAuth done | paid beyond allowance | search/scrape | live web | `Insufficient credits` | none required; I did not buy anything |
-| Context7, Playwright MCP | CONFIG | not tested | none | free | docs lookup; browser | – | untested | run `/mcp` to confirm |
+| Context7 | CONFIG | see addendum | none | free | docs lookup | – | – | – |
+| Playwright MCP | CONFIG | `npx @playwright/mcp` v0.0.86 launches; browser tools not exercised | none | free | docs lookup; browser | – | untested | run `/mcp` to confirm |
 | Alpha Vantage, Exa, Tavily, Brave, Apify, GitHub, Filesystem, Alpaca (paper) | NOT ADDED (templates in `trading_terminal/mcp/optional.mcp.json`) | not tested | keys needed | free tiers vary | – | – | endpoints unverified | decide which you want, supply keys |
 | Yahoo Finance, Perplexity, n8n, Desktop Commander, Power BI | NOT ADDED | – | – | – | – | – | Yahoo = unofficial scraping (ToS/reliability); Desktop Commander gives broad shell access, conflicts with restricted permissions; others lack a verified official endpoint | tell me if you want any |
 | Excel/Word/PDF reporting | OK (existing Finlight exports) | – | – | free | formula-driven Excel, Word, PDF | – | – | – |
@@ -29,3 +30,14 @@ Status key: **OK** = tested end to end · **AUTH** = reachable, user login/key n
 - Kite, Upstox, TradingView, FMP connectivity beyond reachability, options chain/OI, FII/DII and BSE data are **untested** until you authenticate. Rate limits for these are not known; NSE servers' limits were not documented in what I could find.
 - Cost model rates are approximations; verify with your broker's calculator.
 - Safety: order/GTT tools for Kite/Upstox are denied in `.claude/settings.json` (tool names assumed from Kite's README; confirm against the real tool list after login).
+
+## Addendum: backtest and paper run (HISTORICAL, 246 daily bars to 2026-12-04, NSE Bhavcopy)
+SMA20/50 crossover, long-only, next-open fills, full costs + slippage. See `trading_terminal/reports/performance.html` (`python3 -m trading_terminal.run_report`).
+
+| Symbol | Buy&hold | Backtest | Trades | Sharpe | Max DD | Paper run (1% risk, 2xATR stop) |
+|---|---|---|---|---|---|---|
+| RELIANCE | -12.7% | -10.6% | 4 | -1.39 | 11.0% | -1.75%, 3 trades |
+| TCS | -20.3% | -4.1% | 3 | -0.22 | 12.3% | -0.95%, 2 trades |
+| HDFCBANK | -13.8% | -6.6% | 3 | -0.56 | 15.7% | -0.35%, 2 trades |
+
+Three or four trades per stock is far too few to judge the strategy; this demonstrates the pipeline, not an edge. No out-of-sample split yet.
