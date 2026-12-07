@@ -50,3 +50,6 @@ Three or four trades per stock is far too few to judge the strategy; this demons
 | GitHub (`api.githubcopilot.com/mcp/`) | HTTP 401 | AUTH: needs a PAT |
 | Exa, Alpha Vantage | Cloudflare 1010 client block | unverified |
 Kept in `trading_terminal/mcp/optional.mcp.json`, not `.mcp.json`: an unset `${VAR}` can stop a server config loading. Add an entry once you have its key. Context7 verified: 2 tools (`resolve-library-id`, `query-docs`).
+
+## Addendum 3: local Windows session (user-reported `/mcp` screen)
+Connected: kite (8 tools), upstox (18), nse-live (18), nse-bhavcopy (25), context7 (2). Needs sign-in: tradingview (sign-in page returned a CloudFront 403 on TradingView's side). fmp: `FMP_API_KEY` not set. playwright failed on Windows; `.mcp.json` now launches it via `cmd /c npx` (Windows only; on macOS/Linux change back to `npx`). Broker data tests and order-tool name check pending.
