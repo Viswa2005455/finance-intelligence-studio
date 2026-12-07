@@ -199,3 +199,21 @@ def test_regime_is_causal_and_labels_trends():
     # appending future bars must not change earlier labels
     r2, _ = rg.regimes(up + [{"date": f"e{i}", "close": 1} for i in range(20)])
     assert all(r2[k] == r[k] for k in r)
+
+
+def test_paper_state_roundtrip_and_planning(tmp_path):
+    from trading_terminal import paper_session as ps
+    b = PaperBroker(capital=1_000_000)
+    assert b.buy("AAA", 10, 100, 95, 110)
+    p = str(tmp_path / "s.json"); b.save(p, {"pending": [{"x": 1}]})
+    b2, extra = PaperBroker.load(p)
+    assert b2.cash == b.cash and "AAA" in b2.positions and extra["pending"] == [{"x": 1}] and b2.live_execution_enabled is False
+    sigs = {"AAA": {"date": "d", "close": 105, "rsi": 55, "atr": 2}, "BBB": {"date": "d", "close": 200, "rsi": 20, "atr": 4},
+            "CCC": {"date": "d", "close": 50, "rsi": 25, "atr": 1}, "DDD": {"date": "d", "close": 80, "rsi": 45, "atr": 2}}
+    new, _ = ps.plan_orders(b2, sigs, [])
+    assert ("SELL", "AAA") in {(o["side"], o["symbol"]) for o in new}                  # held, RSI>50 -> exit queued
+    buys = [o for o in new if o["side"] == "BUY"]
+    assert [o["symbol"] for o in buys] == ["BBB", "CCC"]                              # most oversold first; DDD not oversold
+    assert buys[0]["stop"] < 200 < buys[0]["target"] and buys[0]["qty"] > 0
+    new2, _ = ps.plan_orders(b2, sigs, new)                                            # idempotent: no duplicate queueing
+    assert new2 == []

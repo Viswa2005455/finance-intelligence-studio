@@ -72,6 +72,15 @@ class PaperBroker:
         self.journal.append({"type": "REJECTED", "symbol": symbol, "side": side, "reason": why})
         return False
 
-    def save(self, path):
+    def save(self, path, extra=None):
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        json.dump({"cash": self.cash, "positions": {k: asdict(v) for k, v in self.positions.items()}, "journal": self.journal}, open(path, "w"), indent=1)
+        json.dump({"capital": self.capital, "cash": self.cash, "peak": self.peak, "day_start": self.day_start,
+                   "positions": {k: asdict(v) for k, v in self.positions.items()}, "journal": self.journal, "extra": extra or {}}, open(path, "w"), indent=1)
+
+    @classmethod
+    def load(cls, path):
+        d = json.load(open(path))
+        b = cls(capital=d["capital"])
+        b.cash, b.peak, b.day_start, b.journal = d["cash"], d["peak"], d["day_start"], d["journal"]
+        b.positions = {k: Position(**v) for k, v in d["positions"].items()}
+        return b, d.get("extra", {})
