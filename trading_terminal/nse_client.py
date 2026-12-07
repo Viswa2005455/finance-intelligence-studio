@@ -70,3 +70,14 @@ def adjusted_history(symbol, chunks=10):
     rows = history_long(symbol, chunks)
     acts = call(BHAV, "get_corporate_actions", {"symbol": symbol, "fromDate": rows[0]["date"], "toDate": rows[-1]["date"]})["actions"]
     return apply_adjustments(rows, acts)
+
+
+def index_history(name="NIFTY 50", chunks=3):
+    """Daily index OHLC oldest->newest (HISTORICAL end-of-day), up to chunks x 12 months."""
+    rows, end = [], "today"
+    for _ in range(chunks):
+        d = call(BHAV, "get_index_history", {"indexName": name, "months": 12, "endDate": end})
+        rows += d["data"]
+        end = d.get("next_end_date")
+        if not end: break
+    return sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])

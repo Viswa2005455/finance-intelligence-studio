@@ -107,3 +107,18 @@ Pooled: mean return +7.74% (median +6.33%) vs buy & hold -1.27% (median -5.76%);
 - Walk-forward: mean OOS return -1.62% vs buy & hold -9.41%; positive in only 1/9; 22 OOS trades; Sharpe undefined for the 3 stocks with no trades (TCS, INFY, ITC).
 - Fixed RSI(14) 30/50 + SMA200: about +0.9% mean (computed from the table), positive in 5/9, almost no trades in several names.
 - The filter removed most of the unfiltered RSI's trades, and with them most of its profit (unfiltered fixed rule: about +7.7% mean, Addendum 7). Those gains came mainly from buying oversold bounces in stocks that were in downtrends (TCS, INFY, ITC), exactly what the filter blocks. So on this sample the trend filter made the strategy safer (max drawdowns mostly under 12%, 0 trades while stocks fell) but not better. 22 trades in total is far too few to conclude anything.
+
+## Addendum 10: market-regime check (`python3 -m trading_terminal.regime` -> `trading_terminal/reports/regime.md`)
+Regime of each day from NIFTY 50 (close vs SMA100 and its 20-bar slope: bull / sideways / bear), known at the prior close, plus a high/low realised-volatility split. Fixed strategies, equal-weight over the 9 large caps, from 2025-06-02 to 2026-12-07 (375 days). Cells are annualised average daily returns.
+
+| Strategy | bull (178d) | sideways (92d) | bear (105d) |
+|---|---|---|---|
+| SMA 20/50 | +9.0% | -17.6% | -6.0% |
+| RSI(14) 30/50 | -2.4% | +4.3% | +21.8% |
+| Breakout 50/20 | +3.9% | -8.5% | -2.5% |
+| RSI 30/50 + SMA200 | 0.0% | +1.7% | +0.9% |
+| Buy & hold (these 9) | -2.4% | -10.2% | +15.9% |
+
+- **Pattern:** trend-following (SMA, breakout) earned only in the bull regime and lost in sideways/bear; mean-reversion RSI earned in sideways/bear and lost slightly in bull; the trend-filtered RSI was near zero everywhere because it rarely trades. No strategy worked in all regimes, which is the main finding.
+- **Latest regime: bull, high volatility** (NIFTY 50 25,921.20 on 2026-12-07). In bull days on this sample the plain RSI was the weakest and the SMA crossover the strongest. This describes the past; it is not a forecast.
+- **Caveats that matter:** the SMA100-based label lags, so early rebounds are still tagged "bear" (this inflates the bear-regime numbers for dip-buying); these 9 stocks fell on average even on index-bull days (buy & hold -2.4%), so they are not the index; ~1.5 years is only a handful of regime episodes; annualising 90-180 days exaggerates. A regime-switching rule has NOT been tested and would be easy to overfit on this little data.

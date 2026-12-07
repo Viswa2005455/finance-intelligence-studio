@@ -187,3 +187,15 @@ def test_rsi_trend_filter_blocks_entries_below_ma_and_is_causal():
     sig = w.rsi_trend_signals(up_dip, 5, 30, 60, 50)
     assert 1 in sig                                              # dips in an uptrend are bought
     assert w.rsi_trend_signals(up_dip[:90], 5, 30, 60, 50) == sig[:90]
+
+
+def test_regime_is_causal_and_labels_trends():
+    from trading_terminal import regime as rg
+    up = [{"date": f"d{i:03d}", "close": 100 + i} for i in range(200)]
+    r, _ = rg.regimes(up)
+    assert r["d199"] == "bull" and r["d050"] is None
+    down = [{"date": f"d{i:03d}", "close": 300 - i} for i in range(200)]
+    assert rg.regimes(down)[0]["d199"] == "bear"
+    # appending future bars must not change earlier labels
+    r2, _ = rg.regimes(up + [{"date": f"e{i}", "close": 1} for i in range(20)])
+    assert all(r2[k] == r[k] for k in r)
