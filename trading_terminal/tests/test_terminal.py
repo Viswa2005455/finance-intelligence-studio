@@ -159,3 +159,11 @@ def test_rsi_signal_is_stateful_and_causal():
     assert all(v == 1 for v in sig[first:first + 3])                       # holds until RSI exceeds exit
     # truncating the future must not change earlier signals
     assert w.rsi_signals(c[:30], 5, 30, 60) == sig[:30]
+
+
+def test_universe_loader_handles_nse_csv_and_plain_list(tmp_path):
+    from trading_terminal import universe_fixed as u
+    a = tmp_path / "a.csv"; a.write_text("Company Name,Industry,Symbol,Series,ISIN Code\nX,y,infy,EQ,z\nDummy,y,DUMMYHDLVR,EQ,z\nX,y,INFY,EQ,z\n")
+    assert u.load_symbols(str(a)) == ["INFY"]
+    b = tmp_path / "b.txt"; b.write_text("tcs\nsbin\n")
+    assert u.load_symbols(str(b)) == ["TCS", "SBIN"]
