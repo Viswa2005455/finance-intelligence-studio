@@ -26,8 +26,22 @@ def rsi_signals(close, n, entry, exit_):
     return out
 
 
+def breakout_signals(close, n, m):
+    """Long when close > highest close of the previous n bars; exit when close < lowest close of the previous m bars.
+    Windows exclude the current bar. Causal."""
+    out, pos = [], 0
+    for i, v in enumerate(close):
+        if i >= max(n, m):
+            if pos == 0 and v > max(close[i - n:i]): pos = 1
+            elif pos == 1 and v < min(close[i - m:i]): pos = 0
+        out.append(pos)
+    return out
+
+
+BRK_GRID = [(n, m) for n, m in itertools.product((20, 50, 100), (10, 20, 50)) if m <= n]
 RSI_GRID = [(n, e, x) for n, e, x in itertools.product((2, 5, 14), (20, 30), (50, 60))]
 STRATS = {"sma": (signals, GRID, (20, 50), "SMA crossover fast x slow"),
+          "brk": (breakout_signals, BRK_GRID, (50, 20), "Donchian breakout (entry lookback N, exit lookback M)"),
           "rsi": (rsi_signals, RSI_GRID, (14, 30, 50), "RSI mean-reversion (period, entry<, exit>)")}
 
 

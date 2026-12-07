@@ -167,3 +167,12 @@ def test_universe_loader_handles_nse_csv_and_plain_list(tmp_path):
     assert u.load_symbols(str(a)) == ["INFY"]
     b = tmp_path / "b.txt"; b.write_text("tcs\nsbin\n")
     assert u.load_symbols(str(b)) == ["TCS", "SBIN"]
+
+
+def test_breakout_signal_causal_and_exits():
+    from trading_terminal import walkforward as w
+    c = [10.0] * 30 + [11, 12, 13, 14] + [13, 12, 9, 8] + [8.0] * 5
+    sig = w.breakout_signals(c, 20, 5)
+    assert sig[29] == 0 and sig[30] == 1                      # enters on the first close above prior 20-bar high
+    assert sig[-1] == 0                                       # exits after falling below prior 5-bar low
+    assert w.breakout_signals(c[:35], 20, 5) == sig[:35]      # future bars cannot change the past
