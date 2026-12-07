@@ -24,7 +24,7 @@ def run_stock(rows):
     for k, fn in STRATS.items():
         res = backtest(o[START:], c[START:], fn(c)[START:]); eq = res["equity"]
         rets = {d[START + i]: eq[i] / eq[i - 1] - 1 for i in range(1, len(eq))}
-        out[k] = {"ret": res["return_pct"], "sharpe": res["sharpe"], "dd": res["max_dd_pct"], "trades": res["trades"], "series": rets}
+        out[k] = {"ret": res["return_pct"], "sharpe": res["sharpe"], "dd": res["max_drawdown_pct"], "trades": res["trades"], "series": rets}
     bh = {d[i]: c[i] / c[i - 1] - 1 for i in range(START + 1, len(c))}
     out["Buy & hold"] = {"ret": 100 * (c[-1] / c[START] - 1), "sharpe": metrics.sharpe(list(bh.values())), "dd": 100 * metrics.max_drawdown(c[START:]), "trades": 0, "series": bh}
     return out
@@ -38,7 +38,8 @@ def main(path):
             if len(rows) < MIN_BARS: skipped.append(f"{s} ({len(rows)} bars)"); continue
             res[s] = run_stock(rows); print(f"[{k}/{len(syms)}] {s} ok", flush=True)
         except Exception as e:
-            skipped.append(f"{s} ({type(e).__name__}: {str(e)[:50]})")
+            skipped.append(f"{s} ({type(e).__name__}: {str(e)[:50]})"); print(f"[{k}/{len(syms)}] {s} FAILED {type(e).__name__}: {e}", flush=True)
+    if not res: raise SystemExit("no stock evaluated: " + "; ".join(skipped[:5]))
     names = list(STRATS) + ["Buy & hold"]
     idx = n.index_history("NIFTY 50"); reg, vol = regimes(idx); dts = [r["date"] for r in idx]; prev = {dts[i]: dts[i - 1] for i in range(1, len(dts))}
     book = {}
