@@ -15,17 +15,33 @@ def signals(close, f, s):
     return [1 if (x is not None and y is not None and x > y) else 0 for x, y in zip(a, b)]
 
 
+def rsi_signals(close, n, entry, exit_):
+    """Long when RSI(n) < entry, stay long until RSI(n) > exit_. Causal (bar i uses data up to i)."""
+    r, out, pos = ti.rsi(close, n), [], 0
+    for v in r:
+        if v is not None:
+            if pos == 0 and v < entry: pos = 1
+            elif pos == 1 and v > exit_: pos = 0
+        out.append(pos)
+    return out
+
+
+RSI_GRID = [(n, e, x) for n, e, x in itertools.product((2, 5, 14), (20, 30), (50, 60))]
+STRATS = {"sma": (signals, GRID, (20, 50), "SMA crossover fast x slow"),
+          "rsi": (rsi_signals, RSI_GRID, (14, 30, 50), "RSI mean-reversion (period, entry<, exit>)")}
+
+
 def _score(res):
     """Train-window objective: Sharpe (None -> -inf so undefined never wins)."""
     return res["sharpe"] if res["sharpe"] is not None else float("-inf")
 
 
-def walk_forward(open_, close, train=250, test=60, grid=GRID):
+def walk_forward(open_, close, train=250, test=60, grid=GRID, sigfn=signals):
     """Returns dict with OOS daily returns, per-window picks, IS/OOS Sharpe. Raises if too little data."""
     n = len(close)
     if n < train + test:
         raise ValueError(f"need >= {train + test} bars, have {n}")
-    sigs = {p: signals(close, *p) for p in grid}  # causal, computed once on the full series
+    sigs = {p: sigfn(close, *p) for p in grid}  # causal, computed once on the full series
     oos, wins, start = [], [], train
     while start + test <= n:
         tr = slice(start - train, start)
@@ -51,35 +67,39 @@ def summarise(oos_returns):
 def fmt(v, d=2): return "n/a" if v is None else f"{v:.{d}f}"
 
 
-def main(symbols):
+def main(strategy, symbols):
     from . import nse_client as n
-    lines = ["# Walk-forward results (HISTORICAL end-of-day, NSE Bhavcopy)", "",
-             f"Grid fast in (5,10,20) x slow in (30,50,100); train 250 bars, test 60, rolling. Objective: train Sharpe. Prices adjusted for bonus/splits. Costs + 5 bps slippage; each test window starts flat.", ""]
+    sigfn, grid, default, label = STRATS[strategy]
+    lines = [f"# Walk-forward: {label} (HISTORICAL end-of-day, NSE Bhavcopy)", "",
+             f"Grid {len(grid)} combos; train 250 bars, test 60, rolling; objective: train Sharpe; prices adjusted for bonus/splits; costs + 5 bps slippage; each test window starts flat; fixed comparison params {default}.", "",
+             "| Symbol | Walk-fwd ret % | Sharpe | Max DD % | Fixed ret % | Fixed Sharpe | Buy&hold ret % | Train Sharpe | Test Sharpe | Trades |", "|---|---|---|---|---|---|---|---|---|---|"]
+    pooled = []
     for sym in symbols:
         rows = n.adjusted_history(sym, chunks=10)
         o, c = [r["open"] for r in rows], [r["close"] for r in rows]
-        wf = walk_forward(o, c)
-        s = summarise(wf["oos_returns"])
-        a = wf["first_oos_bar"]
-        bh_ret = [c[i] / c[i - 1] - 1 for i in range(a + 1, a + 1 + len(wf["oos_returns"]))]
-        bh = summarise(bh_ret)
-        fixed = backtest(o[a - 100:], c[a - 100:], signals(c, 20, 50)[a - 100:])  # fixed 20/50 for comparison (100-bar warm-up included)
-        fr = [fixed["equity"][i] / fixed["equity"][i - 1] - 1 for i in range(1, len(fixed["equity"]))][100:]
-        fx = summarise(fr)
+        wf = walk_forward(o, c, grid=grid, sigfn=sigfn)
+        s_ = summarise(wf["oos_returns"]); a = wf["first_oos_bar"]; m = len(wf["oos_returns"])
+        bh = summarise([c[i] / c[i - 1] - 1 for i in range(a + 1, a + 1 + m)])
+        w0 = a - 100
+        fixed = backtest(o[w0:], c[w0:], sigfn(c, *default)[w0:])
+        fx = summarise([fixed["equity"][i] / fixed["equity"][i - 1] - 1 for i in range(1, len(fixed["equity"]))][100:])
         ins = [w["is_sharpe"] for w in wf["windows"] if w["is_sharpe"] is not None]
         oo = [w["oos_sharpe"] for w in wf["windows"] if w["oos_sharpe"] is not None]
-        lines += [f"## {sym}: {len(rows)} bars {rows[0]['date']}..{rows[-1]['date']}; OOS from {rows[a]['date']} ({len(wf['windows'])} windows)", "",
-                  "| Strategy | OOS return % | Sharpe | Sortino | Max DD % |", "|---|---|---|---|---|",
-                  f"| Walk-forward (re-optimised) | {fmt(s['ret_pct'])} | {fmt(s['sharpe'])} | {fmt(s['sortino'])} | {fmt(s['max_dd_pct'])} |",
-                  f"| Fixed 20/50 | {fmt(fx['ret_pct'])} | {fmt(fx['sharpe'])} | {fmt(fx['sortino'])} | {fmt(fx['max_dd_pct'])} |",
-                  f"| Buy & hold | {fmt(bh['ret_pct'])} | {fmt(bh['sharpe'])} | {fmt(bh['sortino'])} | {fmt(bh['max_dd_pct'])} |", "",
-                  f"Mean train Sharpe {fmt(sum(ins)/len(ins) if ins else None)} vs mean test Sharpe {fmt(sum(oo)/len(oo) if oo else None)}. "
-                  f"Picks: {', '.join(str(w['pick']) for w in wf['windows'])}; trades per window: {', '.join(str(w['trades']) for w in wf['windows'])}.", ""]
-    lines += ["Caveats: few windows and few trades, so results are statistically weak; one market regime; prices back-adjusted for splits/bonuses using NSE factors but dividends are not added (price return); research only, not advice."]
+        tr = sum(w["trades"] for w in wf["windows"])
+        pooled.append((s_["ret_pct"], s_["sharpe"], bh["ret_pct"], sum(oo) / len(oo) if oo else None, sum(ins) / len(ins) if ins else None, tr))
+        lines.append(f"| {sym} | {fmt(s_['ret_pct'])} | {fmt(s_['sharpe'])} | {fmt(s_['max_dd_pct'])} | {fmt(fx['ret_pct'])} | {fmt(fx['sharpe'])} | {fmt(bh['ret_pct'])} | {fmt(pooled[-1][4])} | {fmt(pooled[-1][3])} | {tr} |")
+        print(lines[-1], flush=True)
+    ok = [p for p in pooled if p[1] is not None]
+    lines += ["", f"Pooled over {len(pooled)} stocks: mean OOS return {fmt(sum(p[0] for p in pooled)/len(pooled))}% vs buy&hold {fmt(sum(p[2] for p in pooled)/len(pooled))}%; "
+              f"mean OOS Sharpe {fmt(sum(p[1] for p in ok)/len(ok) if ok else None)}; total OOS trades {sum(p[5] for p in pooled)}; stocks with positive OOS return: {sum(1 for p in pooled if p[0] > 0)}/{len(pooled)}.", "",
+              "Caveats: 6 windows per stock over ~1.5 years of one market regime; stocks are large caps chosen by me (survivorship/selection bias); price return only (no dividends); research only, not advice."]
     os.makedirs("trading_terminal/reports", exist_ok=True)
-    open("trading_terminal/reports/walkforward.md", "w").write("\n".join(lines) + "\n")
-    print("\n".join(lines))
+    open(f"trading_terminal/reports/walkforward_{strategy}.md", "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines[-4:]))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["RELIANCE", "TCS", "HDFCBANK"])
+    a = sys.argv[1:]
+    strat = a[0] if a and a[0] in STRATS else "sma"
+    syms = [x for x in a if x not in STRATS] or ["RELIANCE", "TCS", "HDFCBANK"]
+    main(strat, syms)

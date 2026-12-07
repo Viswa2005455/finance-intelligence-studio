@@ -13,7 +13,14 @@ _H = {"content-type": "application/json", "accept": "application/json, text/even
 def _post(url, body, sid=None):
     h = dict(_H)
     if sid: h["mcp-session-id"] = sid
-    r = urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), h), timeout=40)
+    import time, urllib.error
+    for attempt in range(5):  # read-only calls, safe to retry on transient 429/5xx
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), h), timeout=40)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == 4: raise
+            time.sleep(2 ** attempt)
     t = r.read().decode(errors="replace")
     for line in t.splitlines():
         if line.startswith("data:"): t = line[5:].strip(); break

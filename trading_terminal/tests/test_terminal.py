@@ -148,3 +148,14 @@ def test_bonus_adjustment_removes_artificial_gap():
                                               {"exDate": "2024-08-19", "adjustmentFactor": 1.0}])
     assert out[0]["close"] == pytest.approx(1327.85) and out[1]["close"] == 1334.35
     assert rows[0]["close"] == 2655.7  # input untouched
+
+
+def test_rsi_signal_is_stateful_and_causal():
+    from trading_terminal import walkforward as w
+    c = [100 - i for i in range(20)] + [80 + 2 * i for i in range(20)]   # fall then rebound
+    sig = w.rsi_signals(c, 5, 30, 60)
+    assert 1 in sig and sig[0] == 0
+    first = sig.index(1)
+    assert all(v == 1 for v in sig[first:first + 3])                       # holds until RSI exceeds exit
+    # truncating the future must not change earlier signals
+    assert w.rsi_signals(c[:30], 5, 30, 60) == sig[:30]
