@@ -1,5 +1,5 @@
 {
-  "_note": "UNVERIFIED in this session (not probed, docs not confirmed). Merge into .mcp.json only after checking each vendor's official docs. Keys come from environment variables; never paste them here.",
+  "_note": "Probed 2026-12-07 (initialize only): tavily, apify, github = real MCP endpoints, HTTP 401 until a key/token is set; exa, alphavantage = Cloudflare 1010 client block (unverified); brave-search, filesystem, alpaca-paper = stdio packages, not installed or tested. Merge into .mcp.json only after checking each vendor's official docs. Keys come from environment variables; never paste them here.",
   "mcpServers": {
     "exa": { "type": "http", "url": "https://mcp.exa.ai/mcp" },
     "alphavantage": { "type": "http", "url": "https://mcp.alphavantage.co/mcp?apikey=${ALPHAVANTAGE_API_KEY}" },

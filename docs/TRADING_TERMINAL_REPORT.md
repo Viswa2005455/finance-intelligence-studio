@@ -41,3 +41,12 @@ SMA20/50 crossover, long-only, next-open fills, full costs + slippage. See `trad
 | HDFCBANK | -13.8% | -6.6% | 3 | -0.56 | 15.7% | -0.35%, 2 trades |
 
 Three or four trades per stock is far too few to judge the strategy; this demonstrates the pipeline, not an edge. No out-of-sample split yet.
+
+## Addendum 2: optional servers probed (initialize only)
+| Server | Result | Status |
+|---|---|---|
+| Tavily | HTTP 401, real endpoint | AUTH: needs `TAVILY_API_KEY` |
+| Apify | HTTP 401, real endpoint | AUTH: needs `APIFY_TOKEN` |
+| GitHub (`api.githubcopilot.com/mcp/`) | HTTP 401 | AUTH: needs a PAT |
+| Exa, Alpha Vantage | Cloudflare 1010 client block | unverified |
+Kept in `trading_terminal/mcp/optional.mcp.json`, not `.mcp.json`: an unset `${VAR}` can stop a server config loading. Add an entry once you have its key. Context7 verified: 2 tools (`resolve-library-id`, `query-docs`).
