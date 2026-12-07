@@ -9,7 +9,7 @@ from .regime import regimes, STRATS
 from .universe_fixed import load_symbols
 from .walkforward import fmt
 
-START, MIN_BARS, CACHE = 250, 350, "trading_terminal/state/hist"
+START, MIN_BARS, CACHE = 250, 600, "trading_terminal/state/hist"
 
 
 def load(sym):

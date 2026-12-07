@@ -46,6 +46,7 @@ def history_long(symbol, chunks=4):
     rows, end = [], "today"
     for _ in range(chunks):
         d = call(BHAV, "get_stock_history", {"symbol": symbol, "months": 3, "endDate": end})
+        if "data" not in d: break      # symbol did not exist (renamed/new listing): stop, keep what we have
         rows += d["data"]
         end = d.get("next_end_date")
         if not end: break

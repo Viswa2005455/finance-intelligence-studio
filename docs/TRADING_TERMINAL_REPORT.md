@@ -122,3 +122,16 @@ Regime of each day from NIFTY 50 (close vs SMA100 and its 20-bar slope: bull / s
 - **Pattern:** trend-following (SMA, breakout) earned only in the bull regime and lost in sideways/bear; mean-reversion RSI earned in sideways/bear and lost slightly in bull; the trend-filtered RSI was near zero everywhere because it rarely trades. No strategy worked in all regimes, which is the main finding.
 - **Latest regime: bull, high volatility** (NIFTY 50 25,921.20 on 2026-12-07). In bull days on this sample the plain RSI was the weakest and the SMA crossover the strongest. This describes the past; it is not a forecast.
 - **Caveats that matter:** the SMA100-based label lags, so early rebounds are still tagged "bear" (this inflates the bear-regime numbers for dip-buying); these 9 stocks fell on average even on index-bull days (buy & hold -2.4%), so they are not the index; ~1.5 years is only a handful of regime episodes; annualising 90-180 days exaggerates. A regime-switching rule has NOT been tested and would be easy to overfit on this little data.
+
+## Addendum 11: full Nifty 50 study (official NSE constituent list, 48 of 50 evaluated)
+`python3 -m trading_terminal.nifty50_study trading_terminal/data/nifty50.csv` -> `trading_terminal/reports/nifty50_study.md` (per-stock table, pooled stats, equal-weight portfolio, regime split). Four fixed rules, none tuned; each stock from its bar 250 (2025-06-02) to 2026-12-07; costs + slippage; bonus/split-adjusted; price return. ETERNAL (409 bars, renamed from Zomato in 2025) and TMPV (275 bars, post-demerger listing) were skipped because they lack the full ~626-bar history; the loader now handles such symbols without crashing (the first run crashed on a wrong result key in my code and a catch-all that hid it; both fixed).
+
+| Strategy (48 stocks) | Mean ret % | Positive | Beat buy&hold | Trades | EW portfolio ret % | EW Sharpe | EW max DD % |
+|---|---|---|---|---|---|---|---|
+| SMA 20/50 | -2.60 | 19/48 | 14/48 | 257 | -1.78 | -0.15 | 7.9 |
+| RSI(14) 30/50 | +5.12 | 38/48 | 22/48 | 129 | +5.50 | 0.83 | 4.2 |
+| Breakout 50/20 | -2.30 | 17/48 | 11/48 | 231 | -1.67 | -0.23 | 5.5 |
+| RSI 30/50 + SMA200 | +0.68 | 13/48 | 16/48 | 20 | +0.73 | 0.82 | 0.45 |
+| Buy & hold | +9.31 | 32/48 | - | - | +11.22 | 0.62 | 12.1 |
+
+NIFTY 50 index over the same span: +4.87% (price). Findings: (1) trend-following (SMA, breakout) lost money on average; (2) the fixed RSI made money in 38/48 stocks and had the best risk profile (Sharpe 0.83 vs 0.62, max drawdown 4.2% vs 12.1%) but returned less than buy & hold (+5.5% vs +11.2% equal-weight) and beat it in fewer than half the stocks (22/48); (3) the earlier 9-stock RSI result (+7.7% vs -1.3% buy & hold) was flattered by the weak stocks in that hand-picked set: on all 48, buy & hold is ahead on return; (4) RSI earned mostly in sideways/bear regimes (+4.6%/+9.4% annualised) and nothing in bull (+0.2%); trend-following showed no consistent edge in any regime. Equal-weight buy & hold (+9.3% mean) beat the cap-weighted index (+4.9%), and today's constituents are by construction survivors (e.g. BSE +52%), so buy & hold is itself inflated by survivorship. Few trades per stock (about 2.7 for RSI); one ~1.5-year market cycle; no statistical significance tests. No strategy here shows a reliable edge after costs.
