@@ -53,3 +53,5 @@ Kept in `trading_terminal/mcp/optional.mcp.json`, not `.mcp.json`: an unset `${V
 
 ## Addendum 3: local Windows session (user-reported `/mcp` screen)
 Connected: kite (8 tools), upstox (18), nse-live (18), nse-bhavcopy (25), context7 (2). Needs sign-in: tradingview (sign-in page returned a CloudFront 403 on TradingView's side). fmp: `FMP_API_KEY` not set. playwright failed on Windows; `.mcp.json` now launches it via `cmd /c npx` (Windows only; on macOS/Linux change back to `npx`). Broker data tests and order-tool name check pending.
+
+TradingView: skipped by the user after repeated CloudFront 403 on TradingView's sign-in page (Request IDs recorded in chat only). Status: authentication required / blocked on vendor side.
