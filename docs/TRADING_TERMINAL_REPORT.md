@@ -66,3 +66,16 @@ TradingView: skipped by the user after repeated CloudFront 403 on TradingView's 
 - Limits seen in tool descriptions: Kite `market` 500 instruments/call; Upstox `get-ipos` 30 records/page. No rate-limit or free/paid statement found.
 - Safety: the original guessed deny names (`place_order`, etc.) did not match Kite's real tools; `.claude/settings.json` now also denies `mcp__kite__orders`, `mcp__kite__gtt`, `mcp__kite__alerts`. Upstox deny names remain guesses; the tool list was reported by the local session and not independently seen by me. The block is project-scoped only and does not cover other folders or the Claude apps. Re-run `/broker-test` after either vendor updates its server.
 - Upstox cannot supply prices for this terminal; NSE feeds and Kite cover market data.
+
+## Addendum 5: walk-forward backtest (HISTORICAL, NSE Bhavcopy, 626 bars 2024-05-27..2026-12-07)
+`python3 -m trading_terminal.walkforward` -> `trading_terminal/reports/walkforward.md`. SMA fast in (5,10,20) x slow in (30,50,100); parameters picked by train Sharpe on 250 bars, traded on the next unseen 60 bars; 6 out-of-sample windows from 2025-05-30; costs + 5 bps slippage; each window starts flat.
+
+| Symbol | Walk-forward OOS ret / Sharpe | Fixed 20/50 | Buy & hold | Mean train vs test Sharpe |
+|---|---|---|---|---|
+| RELIANCE | -7.8% / -0.52 | -12.6% / -0.76 | -7.7% / -0.15 | 0.40 vs -0.65 |
+| TCS | -14.3% / -0.73 | -5.6% / -0.20 | -29.7% / -0.80 | 0.03 vs -0.83 |
+| HDFCBANK | -1.4% / -0.05 | -9.5% / -0.53 | -24.2% / -0.88 | 0.76 vs 0.18 |
+
+Reading: no evidence of an edge. Test Sharpe is below train Sharpe for all three (typical of overfitting or regime change). The strategy mostly lost less than buy & hold by being flat in falls, not by making money. 0-2 trades per window and 6 windows: statistically weak.
+
+**Data issue found and fixed:** the Bhavcopy feed is NOT split/bonus adjusted. RELIANCE (1:1 bonus, ex 2024-10-28) and HDFCBANK (1:1 bonus, ex 2025-08-26) show a ~50% artificial price gap. The first walk-forward run on unadjusted data showed HDFCBANK buy & hold -62% and fixed 20/50 -52.7%, which was wrong. `nse_client.adjusted_history` now back-adjusts using NSE's own `get_corporate_actions` factors (tested). Dividends are not added (price return). The earlier `performance.html` backtest (bars from 2025-12-04) starts after both bonuses and is unaffected. Any analysis spanning an ex-date must use adjusted data.

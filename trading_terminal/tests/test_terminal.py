@@ -122,3 +122,29 @@ def test_metrics():
 def test_nse_client_blocks_non_whitelisted_tools():
     with pytest.raises(PermissionError):
         nse_client.call(nse_client.LIVE, "place_order", {})
+
+
+def test_walk_forward_uses_only_train_for_selection_and_covers_test_once():
+    from trading_terminal import walkforward as w
+    import random
+    random.seed(1)
+    c = [100.0]
+    for _ in range(499): c.append(c[-1] * (1 + random.gauss(0.0003, 0.01)))
+    o = c[:]
+    wf = w.walk_forward(o, c, train=200, test=50)
+    assert len(wf["windows"]) == (500 - 200) // 50
+    assert len(wf["oos_returns"]) == len(wf["windows"]) * 49   # each window: 50 bars -> 49 returns
+    # changing FUTURE bars (after the first test window) must not change the first window's pick
+    c2 = c[:250] + [x * 3 for x in c[250:]]
+    wf2 = w.walk_forward(c2[:], c2, train=200, test=50)
+    assert wf["windows"][0]["pick"] == wf2["windows"][0]["pick"]
+    with pytest.raises(ValueError): w.walk_forward(o[:100], c[:100])
+
+
+def test_bonus_adjustment_removes_artificial_gap():
+    rows = [{"date": "2024-10-25", "open": 2600, "high": 2700, "low": 2590, "close": 2655.7},
+            {"date": "2024-10-28", "open": 1330, "high": 1340, "low": 1320, "close": 1334.35}]
+    out = nse_client.apply_adjustments(rows, [{"exDate": "2024-10-28", "adjustmentFactor": 0.5},
+                                              {"exDate": "2024-08-19", "adjustmentFactor": 1.0}])
+    assert out[0]["close"] == pytest.approx(1327.85) and out[1]["close"] == 1334.35
+    assert rows[0]["close"] == 2655.7  # input untouched

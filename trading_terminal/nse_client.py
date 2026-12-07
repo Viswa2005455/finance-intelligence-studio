@@ -6,7 +6,7 @@ import json, urllib.request
 LIVE = "https://mcp.nseindia.in/cmmkt/mcp"
 BHAV = "https://mcp.nseindia.in/bhavcopy/cm/mcp"
 ALLOWED = {"cm_get_stock_quote", "cm_get_index_quote", "cm_get_data_status", "cm_get_live_indices", "get_stock_history",
-           "get_index_history", "get_market_breadth", "get_volatility", "moving_average", "get_bulk_quote", "get_52_week_high_low"}
+           "get_index_history", "get_corporate_actions", "get_market_breadth", "get_volatility", "moving_average", "get_bulk_quote", "get_52_week_high_low"}
 _H = {"content-type": "application/json", "accept": "application/json, text/event-stream"}
 
 
@@ -43,3 +43,23 @@ def history_long(symbol, chunks=4):
         end = d.get("next_end_date")
         if not end: break
     return sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])
+
+
+def apply_adjustments(rows, actions):
+    """Back-adjust OHLC for splits/bonuses (adjustmentFactor != 1) using NSE's factors; dividends (factor 1) are NOT
+    adjusted, so results are price-return, not total-return. Rows before an action's exDate are multiplied by its factor."""
+    adj = [dict(r) for r in rows]
+    for a in actions:
+        f = a.get("adjustmentFactor", 1.0)
+        if f and f != 1.0:
+            for r in adj:
+                if r["date"] < a["exDate"]:
+                    for k in ("open", "high", "low", "close", "ltp", "prevClose"):
+                        if k in r and r[k] is not None: r[k] = r[k] * f
+    return adj
+
+
+def adjusted_history(symbol, chunks=10):
+    rows = history_long(symbol, chunks)
+    acts = call(BHAV, "get_corporate_actions", {"symbol": symbol, "fromDate": rows[0]["date"], "toDate": rows[-1]["date"]})["actions"]
+    return apply_adjustments(rows, acts)
