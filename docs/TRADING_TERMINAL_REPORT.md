@@ -8,8 +8,8 @@ Status key: **OK** = tested end to end · **AUTH** = reachable, user login/key n
 |---|---|---|---|---|---|---|---|---|
 | NSE live (`mcp.nseindia.in/cmmkt/mcp`) | OK | OK, 18 tools | none | free | stock/index quotes, gainers/losers, live indices, market wrap | LIVE, ~1–3 min delayed per NSE; tested 15:03 IST | none | none |
 | NSE Bhavcopy (`/bhavcopy/cm/mcp`) | OK | OK, 25 tools | none | free | history, breadth, volatility, MAs, 52-wk, corporate actions, index data | HISTORICAL (end-of-day) | none | none |
-| Zerodha Kite (`mcp.kite.trade/mcp`) | CONFIG | **unverified**: Cloudflare 1010 blocked my script's client signature (I did not spoof it) | AUTH (Kite login by you) | free MCP; Kite Connect API is paid | per Zerodha: read-only except GTT | live after login | cannot list tools here | open Claude Code `/mcp`, authenticate; never approve GTT |
-| Upstox (`mcp.upstox.com/mcp`) | CONFIG | **unverified**, same Cloudflare 1010 | AUTH | free account | broker data | live after login | as above | authenticate via `/mcp` |
+| Zerodha Kite (`mcp.kite.trade/mcp`) | OK (local) | connected, 8 tools (see Addendum 4); my cloud probe was Cloudflare-blocked | AUTH done by you | free MCP; Kite Connect API is paid | per Zerodha: read-only except GTT | live after login | cannot list tools here | open Claude Code `/mcp`, authenticate; never approve GTT |
+| Upstox (`mcp.upstox.com/mcp`) | OK (local) | connected, 18 tools, no quote tools (see Addendum 4) | AUTH done by you | free account | broker data | live after login | as above | authenticate via `/mcp` |
 | TradingView (`mcp.tradingview.com/mcp`) | CONFIG | reachable, HTTP 401 OAuth | AUTH | plan-dependent (unverified) | charts/data | unknown until login | – | authenticate via `/mcp` |
 | Financial Modeling Prep | CONFIG | reachable, HTTP 401 | AUTH (`FMP_API_KEY`) | free tier exists, limits unverified | fundamentals, statements | EOD/delayed | – | export `FMP_API_KEY` |
 | Firecrawl | claude.ai connector already present | FAILED for use: account out of credits (resets ~12:07 UTC; paid top-up needed otherwise) | OAuth done | paid beyond allowance | search/scrape | live web | `Insufficient credits` | none required; I did not buy anything |
@@ -55,3 +55,14 @@ Kept in `trading_terminal/mcp/optional.mcp.json`, not `.mcp.json`: an unset `${V
 Connected: kite (8 tools), upstox (18), nse-live (18), nse-bhavcopy (25), context7 (2). Needs sign-in: tradingview (sign-in page returned a CloudFront 403 on TradingView's side). fmp: `FMP_API_KEY` not set. playwright failed on Windows; `.mcp.json` now launches it via `cmd /c npx` (Windows only; on macOS/Linux change back to `npx`). Broker data tests and order-tool name check pending.
 
 TradingView: skipped by the user after repeated CloudFront 403 on TradingView's sign-in page (Request IDs recorded in chat only). Status: authentication required / blocked on vendor side.
+
+## Addendum 4: broker read-only test (`/broker-test`, run by the user in a local Windows session, 2026-12-07 ~18:08 local)
+| Server | Connected | Tools | Order-capable | Data | Errors |
+|---|---|---|---|---|---|
+| Kite | yes | 8 (5 usable, 3 blocked) | `orders`, `gtt`, `alerts` (now denied by name) | end-of-day, 7 Dec (market closed) | none |
+| Upstox | yes | 18 | none reported by the local session | no quote or instrument-search tool; IPO tools only | none |
+
+- Kite NIFTY 50: 25,921.20, +0.87%; consistent with the NSE live feed (25,811.75 at 15:03 IST, previous close 25,698.9). Only the NIFTY row was seen by me; RELIANCE/TCS/HDFCBANK rows were not reviewed. Kite reports `net_change` 0 for stocks, so use NSE for day changes.
+- Limits seen in tool descriptions: Kite `market` 500 instruments/call; Upstox `get-ipos` 30 records/page. No rate-limit or free/paid statement found.
+- Safety: the original guessed deny names (`place_order`, etc.) did not match Kite's real tools; `.claude/settings.json` now also denies `mcp__kite__orders`, `mcp__kite__gtt`, `mcp__kite__alerts`. Upstox deny names remain guesses; the tool list was reported by the local session and not independently seen by me. The block is project-scoped only and does not cover other folders or the Claude apps. Re-run `/broker-test` after either vendor updates its server.
+- Upstox cannot supply prices for this terminal; NSE feeds and Kite cover market data.

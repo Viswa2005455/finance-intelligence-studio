@@ -14,7 +14,7 @@ This repo is the Finlight financial-analysis app (backend/, frontend/) plus a re
 - If data is unavailable, say so. Never fabricate prices, fundamentals or indicator values. Cross-check key calculations against a second source or an independent calculation.
 
 ## MCP sources (see `.mcp.json`)
-`nse-live`, `nse-bhavcopy` (no auth), `kite`, `upstox`, `tradingview` (OAuth/login by user), `fmp` (needs `FMP_API_KEY`), `context7`, `playwright`. Unverified extras: `trading_terminal/mcp/optional.mcp.json`.
+`nse-live`, `nse-bhavcopy` (no auth), `kite` (read tools; orders/gtt/alerts denied), `upstox` (IPO/account tools only, no quotes), `tradingview` (login blocked by vendor so far), `fmp` (needs `FMP_API_KEY`), `context7`, `playwright`. Unverified extras: `trading_terminal/mcp/optional.mcp.json`.
 
 ## Research workflow
 1. Market context: Nifty 50 / Bank Nifty, VIX, breadth, sector moves (Market Intelligence + Sentiment agents).
