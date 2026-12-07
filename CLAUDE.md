@@ -16,6 +16,10 @@ This repo is the Finlight financial-analysis app (backend/, frontend/) plus a re
 ## MCP sources (see `.mcp.json`)
 `nse-live`, `nse-bhavcopy` (no auth), `kite` (read tools; orders/gtt/alerts denied), `upstox` (IPO/account tools only, no quotes), `tradingview` (login blocked by vendor so far), `fmp` (needs `FMP_API_KEY`), `context7`, `playwright`. Unverified extras: `trading_terminal/mcp/optional.mcp.json`.
 
+## Data lessons (verified)
+- NSE Bhavcopy prices are NOT adjusted for bonus/splits (RELIANCE 2024-10-28 and HDFCBANK 2025-08-26 show fake ~50% drops). Always use `nse_client.adjusted_history`, never raw `history_long`, for anything spanning an ex-date.
+- Current research finding: no tested strategy (SMA, RSI mean-reversion, breakout, RSI+trend) shows a reliable edge after costs on the Nifty 50 sample; do not present any of them as a proven signal. See `docs/FINAL_STATUS.md`.
+
 ## Research workflow
 1. Market context: Nifty 50 / Bank Nifty, VIX, breadth, sector moves (Market Intelligence + Sentiment agents).
 2. Candidate: fundamentals (Finlight engines/FMP) then technicals (`trading_terminal.indicators`: RSI, MACD, EMA/SMA, VWAP, Bollinger, Fibonacci, ATR, ADX, S/R, candles, volume, breadth).
