@@ -1,0 +1,34 @@
+"""Minimal read-only client for NSE's official public MCP servers (no auth). Only tools/call on
+whitelisted read-only tools. Data labels: live endpoint ~1-3 min delayed (per NSE); bhavcopy = end-of-day historical."""
+from __future__ import annotations
+import json, urllib.request
+
+LIVE = "https://mcp.nseindia.in/cmmkt/mcp"
+BHAV = "https://mcp.nseindia.in/bhavcopy/cm/mcp"
+ALLOWED = {"cm_get_stock_quote", "cm_get_index_quote", "cm_get_data_status", "cm_get_live_indices", "get_stock_history",
+           "get_index_history", "get_market_breadth", "get_volatility", "moving_average", "get_bulk_quote", "get_52_week_high_low"}
+_H = {"content-type": "application/json", "accept": "application/json, text/event-stream"}
+
+
+def _post(url, body, sid=None):
+    h = dict(_H)
+    if sid: h["mcp-session-id"] = sid
+    r = urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), h), timeout=40)
+    t = r.read().decode(errors="replace")
+    for line in t.splitlines():
+        if line.startswith("data:"): t = line[5:].strip(); break
+    return json.loads(t) if t.strip() else {}, r.headers.get("mcp-session-id")
+
+
+def call(url, tool, args):
+    if tool not in ALLOWED: raise PermissionError(f"{tool} is not a whitelisted read-only tool")
+    _, sid = _post(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "terminal", "version": "1"}}})
+    _post(url, {"jsonrpc": "2.0", "method": "notifications/initialized"}, sid)
+    res, _ = _post(url, {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": tool, "arguments": args}}, sid)
+    return json.loads(res["result"]["content"][0]["text"])
+
+
+def history(symbol, months=3):
+    """Daily OHLCV, oldest->newest. Label: HISTORICAL (end-of-day)."""
+    d = call(BHAV, "get_stock_history", {"symbol": symbol, "months": months, "endDate": "today"})
+    return sorted(d["data"], key=lambda r: r["date"])

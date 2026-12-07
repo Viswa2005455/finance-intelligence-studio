@@ -1,0 +1,124 @@
+import pytest
+from trading_terminal import indicators as ti, risk, metrics, nse_client
+from trading_terminal.paper import PaperBroker
+from trading_terminal.backtest import backtest
+
+C = [44.34,44.09,44.15,43.61,44.33,44.83,45.10,45.42,45.84,46.08,45.89,46.03,45.61,46.28,46.28,46.00,46.03,46.41,46.22,45.64,46.21,46.25,45.71,46.45,45.78,45.35,44.03,44.18,44.22,44.57,43.42,42.66,43.13]
+
+
+def test_rsi_matches_stockcharts_reference():
+    r = ti.rsi(C, 14)
+    assert r[13] is None
+    # StockCharts publishes 70.53/66.32/66.55 from rounded intermediates; exact math on these closes gives 70.46/66.25/66.48
+    assert r[14] == pytest.approx(70.464, abs=0.001)   # = 100-100/(1+(3.34/14)/(1.40/14)) hand-computed
+    for got, ref in zip(r[14:17], (70.53, 66.32, 66.55)):
+        assert got == pytest.approx(ref, abs=0.1)
+
+
+def test_sma_ema():
+    assert ti.sma([1, 2, 3, 4], 2) == [None, 1.5, 2.5, 3.5]
+    e = ti.ema([1, 2, 3, 4, 5], 3)
+    assert e[:2] == [None, None] and e[2] == 2 and e[3] == pytest.approx(3) and e[4] == pytest.approx(4)
+
+
+def test_bollinger_flat_series_has_zero_width():
+    lo, mid, up = ti.bollinger([10] * 25)
+    assert lo[-1] == mid[-1] == up[-1] == 10
+
+
+def test_macd_lengths_and_constant_zero():
+    l, s, h = ti.macd([5.0] * 60)
+    assert l[-1] == pytest.approx(0) and s[-1] == pytest.approx(0) and h[-1] == pytest.approx(0)
+    assert l[24] is None and l[25] is not None
+
+
+def test_atr_constant_range():
+    h, l, c = [11] * 30, [9] * 30, [10] * 30
+    assert ti.atr(h, l, c, 14)[-1] == pytest.approx(2)
+
+
+def test_adx_strong_uptrend_high_and_directional():
+    c = [100 + i for i in range(80)]
+    a, p, n = ti.adx([x + 1 for x in c], [x - 1 for x in c], c, 14)
+    assert a[-1] > 50 and p[-1] > n[-1]
+
+
+def test_fibonacci_and_rr():
+    f = ti.fibonacci(200, 100)
+    assert f["0.618"] == pytest.approx(138.2) and f["0.5"] == 150
+    assert ti.risk_reward(100, 95, 110) == 2
+    with pytest.raises(ValueError): ti.risk_reward(100, 100, 110)
+
+
+def test_candles():
+    o, h, l, c = [10, 9.5], [10.5, 11.5], [9.5, 8.9], [9.6, 11.4]
+    assert "bullish_engulfing" in ti.candle_patterns(o, h, l, c, 1)
+
+
+def test_support_resistance():
+    h = [5, 6, 7, 6, 5, 6, 7.01, 6, 5, 6, 7]
+    l = [x - 2 for x in h]
+    s, r = ti.support_resistance(h, l, window=2, tol=0.01)
+    assert r and s
+
+
+def test_breadth():
+    b = ti.market_breadth(300, 100)
+    assert b["ad_ratio"] == 3 and b["pct_advancing"] == 75
+
+
+def test_position_size_risks_one_percent_and_caps():
+    q = risk.position_size(1_000_000, 0.01, 100, 95)   # 10000 risk / 5 = 2000 sh, cap 20% = 2000
+    assert q == 2000
+    assert risk.position_size(1_000_000, 0.01, 100, 99.5) == 2000  # capped by 20% of capital
+    assert risk.target_from_rr(100, 95, 2) == 110 and risk.stop_atr(100, 2) == 96
+
+
+def test_costs_positive_and_slippage_adverse():
+    m = risk.CostModel()
+    assert m.fill_price(100, "BUY") > 100 > m.fill_price(100, "SELL")
+    assert m.charges(100, 1000, "SELL") > m.charges(100, 1000, "BUY") - 5  # STT on sell
+    assert m.charges(100, 1000, "BUY") > 0
+
+
+def test_paper_broker_roundtrip_and_never_live():
+    b = PaperBroker(capital=100_000)
+    assert b.live_execution_enabled is False
+    assert b.buy("TCS", 10, 1000, stop=950, target=1100)
+    b.check_stops({"TCS": (1110, 1000)})
+    assert "TCS" not in b.positions
+    ex = [j for j in b.journal if j["type"] == "EXIT"][0]
+    assert ex["pnl"] > 0 and ex["note"] == "target hit"
+    assert not b.buy("X", 10_000, 1000)            # insufficient cash -> rejected & journaled
+    assert b.journal[-1]["type"] == "REJECTED"
+
+
+def test_daily_loss_limit_blocks_new_entries():
+    b = PaperBroker(capital=100_000)
+    b.cash = 97_000  # simulate a 3% loss vs day start (limit 2%)
+    assert not b.buy("A", 1, 100)
+    assert b.journal[-1]["reason"] == "max daily loss reached"
+
+
+def test_backtest_no_lookahead_and_flat_signal():
+    n = 50
+    o = c = [100 + i for i in range(n)]
+    flat = backtest(o, c, [0] * n)
+    assert flat["trades"] == 0 and flat["return_pct"] == 0
+    # signal on bar 9 buys at open of bar 10 (price 110), not at close of 9
+    sig = [1 if i >= 9 else 0 for i in range(n)]
+    r = backtest(o, c, sig, costs=risk.CostModel(0, 0, 0, 0, 0, 0, 0, 0, 0))
+    assert r["return_pct"] == pytest.approx(100 * (149 / 110 - 1), rel=0.02)
+
+
+def test_metrics():
+    assert metrics.max_drawdown([100, 120, 90, 130]) == pytest.approx(0.25)
+    s = metrics.trade_stats([10, -5, 20, -5])
+    assert s["win_rate"] == .5 and s["profit_factor"] == 3
+    assert metrics.sharpe([0.01, 0.01, 0.01]) is None  # zero variance: undefined, not invented
+    assert metrics.sortino([0.01, -0.01, 0.02, -0.005]) is not None
+
+
+def test_nse_client_blocks_non_whitelisted_tools():
+    with pytest.raises(PermissionError):
+        nse_client.call(nse_client.LIVE, "place_order", {})

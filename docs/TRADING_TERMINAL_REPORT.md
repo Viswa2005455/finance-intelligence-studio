@@ -1,0 +1,31 @@
+# Trading terminal — installation report (2026-12-07)
+
+**Environment:** cloud container (Ubuntu 24.04, Node 22.23, npm 10.9, Python 3.13, Git 2.43, uv 0.11, Claude Code 2.1.337). **Claude Desktop is not present here**; `.mcp.json` is project-scoped, so Claude Code in this repo (and any clone) picks it up. No existing MCP servers were configured, so nothing needed backing up or de-duplicating. Network allowlist was extended for 6 official hosts (with user approval).
+
+Status key: **OK** = tested end to end · **AUTH** = reachable, user login/key needed · **CONFIG** = added to config, not tested · **NOT ADDED** · **FAILED**
+
+| Extension | Install | Connection | Auth | Cost | Capabilities | Data | Errors / notes | User action |
+|---|---|---|---|---|---|---|---|---|
+| NSE live (`mcp.nseindia.in/cmmkt/mcp`) | OK | OK, 18 tools | none | free | stock/index quotes, gainers/losers, live indices, market wrap | LIVE, ~1–3 min delayed per NSE; tested 15:03 IST | none | none |
+| NSE Bhavcopy (`/bhavcopy/cm/mcp`) | OK | OK, 25 tools | none | free | history, breadth, volatility, MAs, 52-wk, corporate actions, index data | HISTORICAL (end-of-day) | none | none |
+| Zerodha Kite (`mcp.kite.trade/mcp`) | CONFIG | **unverified**: Cloudflare 1010 blocked my script's client signature (I did not spoof it) | AUTH (Kite login by you) | free MCP; Kite Connect API is paid | per Zerodha: read-only except GTT | live after login | cannot list tools here | open Claude Code `/mcp`, authenticate; never approve GTT |
+| Upstox (`mcp.upstox.com/mcp`) | CONFIG | **unverified**, same Cloudflare 1010 | AUTH | free account | broker data | live after login | as above | authenticate via `/mcp` |
+| TradingView (`mcp.tradingview.com/mcp`) | CONFIG | reachable, HTTP 401 OAuth | AUTH | plan-dependent (unverified) | charts/data | unknown until login | – | authenticate via `/mcp` |
+| Financial Modeling Prep | CONFIG | reachable, HTTP 401 | AUTH (`FMP_API_KEY`) | free tier exists, limits unverified | fundamentals, statements | EOD/delayed | – | export `FMP_API_KEY` |
+| Firecrawl | claude.ai connector already present | FAILED for use: account out of credits (resets ~12:07 UTC; paid top-up needed otherwise) | OAuth done | paid beyond allowance | search/scrape | live web | `Insufficient credits` | none required; I did not buy anything |
+| Context7, Playwright MCP | CONFIG | not tested | none | free | docs lookup; browser | – | untested | run `/mcp` to confirm |
+| Alpha Vantage, Exa, Tavily, Brave, Apify, GitHub, Filesystem, Alpaca (paper) | NOT ADDED (templates in `trading_terminal/mcp/optional.mcp.json`) | not tested | keys needed | free tiers vary | – | – | endpoints unverified | decide which you want, supply keys |
+| Yahoo Finance, Perplexity, n8n, Desktop Commander, Power BI | NOT ADDED | – | – | – | – | – | Yahoo = unofficial scraping (ToS/reliability); Desktop Commander gives broad shell access, conflicts with restricted permissions; others lack a verified official endpoint | tell me if you want any |
+| Excel/Word/PDF reporting | OK (existing Finlight exports) | – | – | free | formula-driven Excel, Word, PDF | – | – | – |
+| Analytics engine `trading_terminal/` | OK, 17/17 tests pass | live smoke test OK | – | free | RSI, MACD, EMA/SMA, VWAP, Bollinger, Fibonacci, ATR, ADX, S/R, candles, OBV, breadth, R:R; sizing, costs, slippage, limits; paper broker + journal; backtester; Sharpe/Sortino/PF/drawdown | – | – | – |
+| 12 agents | OK (`.claude/agents/`) | – | – | – | scoped tools, no broker order tools | – | – | – |
+
+## Verification evidence
+- RELIANCE LTP 1332.9 (-0.66%), TCS 2659.7 (+4.43%), HDFCBANK 864.55 (+0.32%), NIFTY 50 25811.75 (+0.44%) at ~15:03 IST 2026-12-07 from NSE live.
+- My SMA20 from bhavcopy history equals NSE's own `moving_average` tool (1354.15 / 2484.27 / 829.23).
+- RSI checked against a hand calculation (a published reference differs by 0.07 because it uses rounded intermediates).
+
+## Not done / limits
+- Kite, Upstox, TradingView, FMP connectivity beyond reachability, options chain/OI, FII/DII and BSE data are **untested** until you authenticate. Rate limits for these are not known; NSE servers' limits were not documented in what I could find.
+- Cost model rates are approximations; verify with your broker's calculator.
+- Safety: order/GTT tools for Kite/Upstox are denied in `.claude/settings.json` (tool names assumed from Kite's README; confirm against the real tool list after login).

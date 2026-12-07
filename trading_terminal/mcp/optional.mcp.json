@@ -1,0 +1,13 @@
+{
+  "_note": "UNVERIFIED in this session (not probed, docs not confirmed). Merge into .mcp.json only after checking each vendor's official docs. Keys come from environment variables; never paste them here.",
+  "mcpServers": {
+    "exa": { "type": "http", "url": "https://mcp.exa.ai/mcp" },
+    "alphavantage": { "type": "http", "url": "https://mcp.alphavantage.co/mcp?apikey=${ALPHAVANTAGE_API_KEY}" },
+    "tavily": { "type": "http", "url": "https://mcp.tavily.com/mcp/", "headers": { "Authorization": "Bearer ${TAVILY_API_KEY}" } },
+    "apify": { "type": "http", "url": "https://mcp.apify.com", "headers": { "Authorization": "Bearer ${APIFY_TOKEN}" } },
+    "brave-search": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-brave-search"], "env": { "BRAVE_API_KEY": "${BRAVE_API_KEY}" } },
+    "github": { "type": "http", "url": "https://api.githubcopilot.com/mcp/", "headers": { "Authorization": "Bearer ${GITHUB_PAT}" } },
+    "filesystem": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "./trading_terminal"] },
+    "alpaca-paper": { "command": "uvx", "args": ["alpaca-mcp-server"], "env": { "ALPACA_PAPER_TRADE": "True", "ALPACA_API_KEY": "${ALPACA_API_KEY}", "ALPACA_SECRET_KEY": "${ALPACA_SECRET_KEY}" } }
+  }
+}
