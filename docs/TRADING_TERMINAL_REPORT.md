@@ -100,3 +100,10 @@ Pooled: mean return +7.74% (median +6.33%) vs buy & hold -1.27% (median -5.76%);
 - Fixed (50,20): mean about -2.3% (computed from the table), positive in 4/9.
 - Test Sharpe was below train Sharpe in all 9 stocks. Losses came from false breakouts in range-bound names (TCS -16.0%, LT -14.0%, INFY -12.3%, RELIANCE -10.4%). It only worked in the two clear uptrends (SBIN, BHARTIARTL); even there it roughly matched buy & hold rather than beating it clearly.
 - Versus the other strategies on this sample: RSI mean-reversion (fixed) was clearly better; the SMA crossover was similar to this. All are weak evidence: few trades, 9 hand-picked stocks, one regime. No edge shown.
+
+## Addendum 9: RSI mean-reversion + SMA trend filter (same 9 stocks, same walk-forward)
+`python3 -m trading_terminal.walkforward rsit ...` -> `trading_terminal/reports/walkforward_rsit.md`. Enter only when RSI(n) < entry AND close > SMA(trend); exit when RSI > exit. Grid: RSI period (5,14) x entry (20,30) x exit (50,60) x trend SMA (100,200); fixed comparison RSI(14) 30/50 + SMA200 (chosen before running).
+
+- Walk-forward: mean OOS return -1.62% vs buy & hold -9.41%; positive in only 1/9; 22 OOS trades; Sharpe undefined for the 3 stocks with no trades (TCS, INFY, ITC).
+- Fixed RSI(14) 30/50 + SMA200: about +0.9% mean (computed from the table), positive in 5/9, almost no trades in several names.
+- The filter removed most of the unfiltered RSI's trades, and with them most of its profit (unfiltered fixed rule: about +7.7% mean, Addendum 7). Those gains came mainly from buying oversold bounces in stocks that were in downtrends (TCS, INFY, ITC), exactly what the filter blocks. So on this sample the trend filter made the strategy safer (max drawdowns mostly under 12%, 0 trades while stocks fell) but not better. 22 trades in total is far too few to conclude anything.

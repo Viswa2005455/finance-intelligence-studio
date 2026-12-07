@@ -38,10 +38,23 @@ def breakout_signals(close, n, m):
     return out
 
 
+def rsi_trend_signals(close, n, entry, exit_, trend):
+    """RSI mean-reversion that only ENTERS while close > SMA(trend); exits when RSI > exit_. Causal."""
+    r, ma, out, pos = ti.rsi(close, n), ti.sma(close, trend), [], 0
+    for v, m, c in zip(r, ma, close):
+        if v is not None:
+            if pos == 0 and v < entry and m is not None and c > m: pos = 1
+            elif pos == 1 and v > exit_: pos = 0
+        out.append(pos)
+    return out
+
+
+RSIT_GRID = [(n, e, x, t) for n, e, x, t in itertools.product((5, 14), (20, 30), (50, 60), (100, 200))]
 BRK_GRID = [(n, m) for n, m in itertools.product((20, 50, 100), (10, 20, 50)) if m <= n]
 RSI_GRID = [(n, e, x) for n, e, x in itertools.product((2, 5, 14), (20, 30), (50, 60))]
 STRATS = {"sma": (signals, GRID, (20, 50), "SMA crossover fast x slow"),
           "brk": (breakout_signals, BRK_GRID, (50, 20), "Donchian breakout (entry lookback N, exit lookback M)"),
+          "rsit": (rsi_trend_signals, RSIT_GRID, (14, 30, 50, 200), "RSI mean-reversion + SMA trend filter (period, entry<, exit>, trend SMA)"),
           "rsi": (rsi_signals, RSI_GRID, (14, 30, 50), "RSI mean-reversion (period, entry<, exit>)")}
 
 

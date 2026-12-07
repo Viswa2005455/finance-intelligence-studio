@@ -176,3 +176,14 @@ def test_breakout_signal_causal_and_exits():
     assert sig[29] == 0 and sig[30] == 1                      # enters on the first close above prior 20-bar high
     assert sig[-1] == 0                                       # exits after falling below prior 5-bar low
     assert w.breakout_signals(c[:35], 20, 5) == sig[:35]      # future bars cannot change the past
+
+
+def test_rsi_trend_filter_blocks_entries_below_ma_and_is_causal():
+    from trading_terminal import walkforward as w
+    down = [200 - i for i in range(120)]                         # persistent downtrend: RSI oversold, but price below SMA
+    assert 1 not in w.rsi_trend_signals(down, 5, 30, 60, 50)
+    assert 1 in w.rsi_signals(down, 5, 30, 60)                   # the unfiltered rule would have bought
+    up_dip = [100 + i for i in range(80)] + [180 - 3 * i for i in range(8)] + [156 + i for i in range(20)]
+    sig = w.rsi_trend_signals(up_dip, 5, 30, 60, 50)
+    assert 1 in sig                                              # dips in an uptrend are bought
+    assert w.rsi_trend_signals(up_dip[:90], 5, 30, 60, 50) == sig[:90]
