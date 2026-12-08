@@ -1,9 +1,9 @@
-# Paper session 1 (2026-12-07 19:03 UTC)
+# Paper session 2 (2026-12-08 03:48 UTC)
 
 VIRTUAL MONEY ONLY. Live order execution is disabled; nothing was sent to any broker.
 
-- Data: signals from HISTORICAL end-of-day bars up to **2026-12-07** (50 stocks, 0 failed: none); marks from LIVE NSE quotes (~1-3 min delayed).
-- NIFTY 50 [LIVE]: 25921.2 (0.87%) at 07-Dec-2026 15:40
+- Data: signals from HISTORICAL end-of-day bars up to **2026-12-07** (49 stocks, 1 failed: TCS (ConnectionResetError)); marks from LIVE NSE quotes (~1-3 min delayed).
+- NIFTY 50 [LIVE]: 25926.15 (0.02%) at 08-Dec-2026 09:21
 - Equity 1,000,000 | cash 1,000,000 | open positions 0 | queued orders 0 | peak 1,000,000
 
 ## Queued for next open
