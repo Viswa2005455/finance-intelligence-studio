@@ -48,14 +48,22 @@ const AccountantToolkit = lazy(() => import('./pages/AccountantToolkit').then((m
 const Accessibility = lazy(() => import('./pages/Accessibility').then((m) => ({ default: m.Accessibility })));
 const Advisory = lazy(() => import('./pages/Advisory').then((m) => ({ default: m.Advisory })));
 const Calculators = lazy(() => import('./pages/Calculators').then((m) => ({ default: m.Calculators })));
+const MyMoney = lazy(() => import('./pages/MyMoney').then((m) => ({ default: m.MyMoney })));
+const Protect = lazy(() => import('./pages/Protect').then((m) => ({ default: m.Protect })));
 const Calendar = lazy(() => import('./pages/Calendar').then((m) => ({ default: m.Calendar })));
 const CloseChecklist = lazy(() => import('./pages/CloseChecklist').then((m) => ({ default: m.CloseChecklist })));
+const BottomLine = lazy(() => import('./pages/BottomLine').then((m) => ({ default: m.BottomLine })));
+const Insights = lazy(() => import('./pages/Insights').then((m) => ({ default: m.Insights })));
+const BusinessTools = lazy(() => import('./pages/BusinessTools').then((m) => ({ default: m.BusinessTools })));
+const Planner = lazy(() => import('./pages/Planner').then((m) => ({ default: m.Planner })));
+const WorldTax = lazy(() => import('./pages/WorldTax').then((m) => ({ default: m.WorldTax })));
 const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
 const ServicesList = lazy(() => import('./pages/Services').then((m) => ({ default: m.ServicesList })));
 const ServiceDetail = lazy(() => import('./pages/Services').then((m) => ({ default: m.ServiceDetail })));
 const ServiceThankYou = lazy(() => import('./pages/Services').then((m) => ({ default: m.ServiceThankYou })));
 const Privacy = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.Privacy })));
 const Status = lazy(() => import('./pages/Status').then((m) => ({ default: m.Status })));
+const FreeTools = lazy(() => import('./pages/FreeTools').then((m) => ({ default: m.FreeTools })));
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })));
 
 export function App() {
@@ -64,6 +72,8 @@ export function App() {
   if (window.location.pathname === '/whats-new') return <SettingsProvider><WhatsNew /></SettingsProvider>;
   if (window.location.pathname === '/privacy') return <SettingsProvider><Suspense fallback={null}><Privacy /></Suspense></SettingsProvider>;
   if (window.location.pathname === '/accessibility') return <SettingsProvider><Suspense fallback={null}><Accessibility /></Suspense></SettingsProvider>;
+  // Everyday calculators are free to use without an account.
+  if (window.location.pathname === '/free') return <SettingsProvider><ToastProvider><BrowserRouter><Suspense fallback={null}><FreeTools /></Suspense></BrowserRouter></ToastProvider></SettingsProvider>;
   if (window.location.pathname === '/status') return <SettingsProvider><Suspense fallback={null}><Status /></Suspense></SettingsProvider>;
   // The services catalogue is public: visitors see it without an account.
   if (window.location.pathname === '/services' || window.location.pathname.startsWith('/services/')) {
@@ -113,6 +123,8 @@ function Gate() {
                 <Route index element={<Overview />} />
                 <Route path="projects" element={<Projects />} />
                 <Route path="all" element={<AllTools />} />
+                <Route path="my-money" element={<MyMoney />} />
+                <Route path="protect" element={<Protect />} />
                 <Route path="upload" element={<UploadPage />} />
                 <Route path="budgeting" element={<Budgeting />} />
                 <Route path="forecasting" element={<Forecasting />} />
@@ -145,6 +157,11 @@ function Gate() {
                 <Route path="assistant" element={<Assistant />} />
                 <Route path="ai-health" element={<AIHealth />} />
                 <Route path="reports" element={<Reports />} />
+                <Route path="bottom-line" element={<BottomLine />} />
+                <Route path="world-tax" element={<WorldTax />} />
+                <Route path="planner" element={<Planner />} />
+                <Route path="business-tools" element={<BusinessTools />} />
+                <Route path="insights" element={<Insights />} />
                 <Route path="learn" element={<Learning />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<EmptyState icon={<Compass size={22} />} title="Page not found" action={<Link className="btn" to="/">Go to Overview</Link>}>That address does not exist.</EmptyState>} />

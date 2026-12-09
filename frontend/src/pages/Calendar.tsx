@@ -1,4 +1,5 @@
-import { CalendarClock, CheckCircle2, Undo2 } from 'lucide-react';
+import { CalendarClock, CalendarPlus, CheckCircle2, Undo2 } from 'lucide-react';
+import { toIcs } from '../lib/planTools';
 import { useEffect, useState } from 'react';
 import { Badge, Callout, Card, EmptyState, ErrorBox, Field, PageHeader, Skeleton } from '../components/ui';
 import { api } from '../lib/api';
@@ -61,7 +62,8 @@ export function Calendar() {
       </Card>
 
       <div className="mt">
-        <Card title="Dates" subtitle={res ? `As of ${res.today}. Showing dates from the last 30 days onward.` : undefined}>
+        <Card title="Dates" subtitle={res ? `As of ${res.today}. Showing dates from the last 30 days onward.` : undefined}
+          actions={items.length > 0 ? <button type="button" className="btn sm" onClick={() => addToCalendar(items.filter((i) => !settings.filed.includes(i.id) && i.days >= 0))}><CalendarPlus size={14} />Add to my calendar</button> : undefined}>
           {error && <ErrorBox error={error} />}
           {!res && !error && <Skeleton h={120} />}
           {res && !items.length && <EmptyState icon={<CalendarClock size={22} />} title="No upcoming dates">Nothing is due in this window.</EmptyState>}
@@ -88,4 +90,13 @@ export function Calendar() {
       <div className="mt"><Callout tone="info" title="Reminders stay in the app">The app does not send email or text reminders. It shows what is due on your Overview each time you open it.</Callout></div>
     </div>
   );
+}
+
+/** Downloads the open dates as a calendar file; opening it adds them, with a reminder the day before, to Google, Apple or Outlook calendars. */
+function addToCalendar(items: CalItem[]) {
+  const blob = new Blob([toIcs(items.map((i) => ({ id: i.id, date: i.date, title: i.title, detail: i.detail })))], { type: 'text/calendar' });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'finlight-due-dates.ics' });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

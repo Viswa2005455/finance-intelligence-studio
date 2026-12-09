@@ -33,8 +33,9 @@ from .finance import FinanceInputError
 VERSION = "0.14.0"
 log = logging.getLogger("fis")
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
-# The built website has no inline scripts; inline styles are needed by the chart library.
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+# The built website has no inline scripts; inline styles are needed by the chart library. 'wasm-unsafe-eval' lets
+# the photo reader (Tesseract, served from /ocr on this site) compile its WebAssembly; it does not allow eval().
+CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
        "font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
 
 
@@ -100,15 +101,18 @@ async def origin_check(request: Request, call_next):
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
     path = request.url.path
+    # Only the public calculators page may be shown inside other websites (it has no account or private data).
+    embeddable = path == "/free"
+    if not embeddable:
+        response.headers["X-Frame-Options"] = "DENY"
     if path.startswith("/assets/") and response.status_code == 200:
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # file names carry a content hash
     else:
         response.headers["Cache-Control"] = "no-store"
     if not path.startswith("/api/"):
-        response.headers["Content-Security-Policy"] = CSP
+        response.headers["Content-Security-Policy"] = CSP.replace("frame-ancestors 'none'", "frame-ancestors *") if embeddable else CSP
     if get_settings().is_production:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response

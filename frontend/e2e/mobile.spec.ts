@@ -78,7 +78,7 @@ test('the bottom bar reaches home, upload, all tools, search and the menu in one
   await expect(bar).toBeVisible();
   await bar.getByRole('link', { name: 'All tools' }).click();
   await expect(page.getByRole('heading', { name: 'All tools', level: 1 })).toBeVisible();
-  await expect(page.locator('.tool-tile')).toHaveCount(36);
+  await expect(page.locator('.tool-tile')).toHaveCount(43);
   await page.locator('.tool-tile', { hasText: 'Investing Tools' }).click();
   await expect(page).toHaveURL(/\/investing/);
   await bar.getByRole('link', { name: 'Upload' }).click();
@@ -98,4 +98,24 @@ test('on a phone the tabs sit in one swipeable row and the open tab stays in vie
   expect(rows).toBe(1);
   const sel = await page.getByRole('tab', { name: 'Comparable companies' }).boundingBox();
   expect(sel!.x + sel!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+});
+
+test('in Arabic the phone layout mirrors and still fits the screen', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('fis.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('fis.settings') || '{}'), language: 'ar' })));
+  await page.goto('/all');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { name: 'كل الأدوات', level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => localStorage.setItem('fis.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('fis.settings') || '{}'), language: 'auto' })));
+});
+
+test('the free tools page and the new calculators fit a phone', async ({ page }) => {
+  for (const [path, tab] of [['/free', 'Prepay or invest'], ['/calculators', 'How a lender sees you'], ['/investing', 'Will my money last?']] as const) {
+    await page.goto(path);
+    await page.getByRole('tab', { name: tab }).click();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} ${tab}`).toBeLessThanOrEqual(1);
+  }
 });

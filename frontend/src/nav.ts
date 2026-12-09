@@ -1,6 +1,6 @@
 import {
   LayoutGrid, LayoutDashboard, FolderKanban, Wallet, TrendingUp, GitCompareArrows, FileSpreadsheet, Percent, Layers, SlidersHorizontal,
-  Calculator, Landmark, Droplets, UploadCloud, Code2, Bot, FileText, GraduationCap, Settings as SettingsIcon, ShieldAlert, Users, FileSearch, Factory, BookOpenCheck, LineChart, ChartCandlestick, Receipt, ReceiptIndianRupee, Activity, ListChecks, CalendarClock, Calculator as CalcIcon, Briefcase, PiggyBank, NotebookPen,
+  Calculator, Landmark, Droplets, UploadCloud, Code2, Bot, FileText, GraduationCap, Settings as SettingsIcon, ShieldAlert, Users, FileSearch, Factory, BookOpenCheck, LineChart, ChartCandlestick, Receipt, ReceiptIndianRupee, Activity, ListChecks, CalendarClock, Globe, ClipboardCheck, Calculator as CalcIcon, Briefcase, PiggyBank, NotebookPen, HeartPulse, ShieldCheck, Target, Store, BarChart3,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -10,8 +10,12 @@ export interface NavItem { to: string; label: string; icon: LucideIcon; ready: b
 export const NAV: NavItem[] = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, ready: true, group: 'Workspace' },
   { to: '/all', label: 'All tools', icon: LayoutGrid, ready: true, group: 'Workspace' },
+  { to: '/my-money', label: 'My Money', icon: HeartPulse, ready: true, group: 'Workspace' },
   { to: '/projects', label: 'My Projects', icon: FolderKanban, ready: true, group: 'Workspace' },
   { to: '/upload', label: 'Upload & Analyse', icon: UploadCloud, ready: true, group: 'Workspace' },
+  { to: '/bottom-line', label: 'Bottom Line', icon: ClipboardCheck, ready: true, group: 'Workspace' },
+  { to: '/planner', label: 'Money planner', icon: Target, ready: true, group: 'Planning' },
+  { to: '/business-tools', label: 'Business tools', icon: Store, ready: true, group: 'Planning' },
   { to: '/budgeting', label: 'Budgeting', icon: Wallet, ready: true, group: 'Planning' },
   { to: '/forecasting', label: 'Forecasting', icon: TrendingUp, ready: true, group: 'Planning' },
   { to: '/variance', label: 'Variance Analysis', icon: GitCompareArrows, ready: true, group: 'Planning' },
@@ -20,8 +24,10 @@ export const NAV: NavItem[] = [
   { to: '/investing', label: 'Investing Tools', icon: PiggyBank, ready: true, group: 'Planning' },
   { to: '/accountant', label: "Accountant's Toolkit", icon: NotebookPen, ready: true, group: 'Planning' },
   { to: '/advisory', label: 'Advisory Toolkit', icon: Briefcase, ready: true, group: 'Planning' },
+  { to: '/protect', label: 'Protect My Money', icon: ShieldCheck, ready: true, group: 'Planning' },
   { to: '/calculators', label: 'Calculators', icon: CalcIcon, ready: true, group: 'Planning' },
   { to: '/calendar', label: 'Compliance Calendar', icon: CalendarClock, ready: true, group: 'Planning' },
+  { to: '/insights', label: 'Charts and insights', icon: BarChart3, ready: true, group: 'Analysis' },
   { to: '/statements', label: 'Financial Statements', icon: FileSpreadsheet, ready: true, group: 'Analysis' },
   { to: '/ratios', label: 'Ratio Analysis', icon: Percent, ready: true, group: 'Analysis' },
   { to: '/cash-flow', label: 'Cash Flow & Working Capital', icon: Droplets, ready: true, group: 'Analysis' },
@@ -36,6 +42,7 @@ export const NAV: NavItem[] = [
   { to: '/markets', label: 'Markets & Risk', icon: ChartCandlestick, ready: true, group: 'Valuation & risk' },
   { to: '/income-tax', label: 'Income Tax', icon: ReceiptIndianRupee, ready: true, group: 'Tax & compliance' },
   { to: '/gst', label: 'GST Returns', icon: Receipt, ready: true, group: 'Tax & compliance' },
+  { to: '/world-tax', label: 'Tax around the world', icon: Globe, ready: true, group: 'Tax & compliance' },
   { to: '/model-check', label: 'Excel Model Checker', icon: FileSearch, ready: true, group: 'Tools' },
   { to: '/code-lab', label: 'Data & Code Lab', icon: Code2, ready: false, group: 'Tools' },
   { to: '/assistant', label: 'AI Finance Assistant', icon: Bot, ready: true, group: 'Tools' },

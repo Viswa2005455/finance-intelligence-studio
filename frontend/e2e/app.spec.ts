@@ -380,9 +380,11 @@ test('the overview asks your role once and shows matching starting points', asyn
 test('a reading can be downloaded as a picture and the firm name appears on printouts', async ({ page }) => {
   await page.goto('/settings');
   await page.getByLabel('Firm or business name').fill('Test & Co');
+  // Where the device has no share sheet the picture is saved instead.
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
   await page.goto('/investment');
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download this reading as an image to share' }).first().click();
+  await page.getByRole('button', { name: 'Share this reading as a picture' }).first().click();
   expect((await download).suggestedFilename()).toBe('finlight-insight.png');
   await expect(page.locator('.print-brand')).toContainText('Test & Co');
   await page.emulateMedia({ media: 'print' });
@@ -436,7 +438,7 @@ test('pointing at a menu section or heading explains what it is and why to use i
   await expect(tip).toContainText('Ratio Analysis');
   await expect(tip).toContainText('Why:');
   await page.locator('.nav-group', { hasText: 'Tax & compliance' }).hover();
-  await expect(page.getByRole('tooltip')).toContainText('Indian income tax and GST');
+  await expect(page.getByRole('tooltip')).toContainText('Income tax for India and other large countries, and GST');
   await page.mouse.move(900, 400);
   await expect(page.getByRole('tooltip')).toHaveCount(0);
   await page.locator('.nav a', { hasText: 'Budgeting' }).focus();

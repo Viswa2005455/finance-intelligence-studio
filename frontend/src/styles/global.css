@@ -1391,3 +1391,100 @@ dialog.palette::backdrop { background: rgba(2, 6, 15, .45); }
   .tab { flex: none; scroll-snap-align: start; }
   .tool-tiles { grid-template-columns: 1fr; }
 }
+
+/* ------------------------------------------------------------------ Right-to-left languages (Arabic) */
+[dir='rtl'] .nav a.active::before { left: auto; right: -10px; border-radius: 3px 0 0 3px; }
+[dir='rtl'] .nav-info-text { margin: 2px 38px 8px 8px; }
+[dir='rtl'] .tool-tile-go { margin-left: 0; margin-right: auto; transform: scaleX(-1); }
+@media (max-width: 980px) {
+  [dir='rtl'] .sidebar { left: auto; right: 0; transform: translateX(100%); }
+  [dir='rtl'] .shell.nav-open .sidebar { transform: none; }
+}
+
+/* ------------------------------------------------------------------ Lender view traffic lights */
+.lender-lights { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.lender-light { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+.light-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 3px; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+.light-dot.green { background: var(--positive, #16a34a); color: var(--positive, #16a34a); }
+.light-dot.amber { background: #d97706; color: #d97706; }
+.light-dot.red { background: var(--negative, #dc2626); color: var(--negative, #dc2626); }
+
+/* ------------------------------------------------------------------ Free tools page (no account) */
+.free-tools { min-height: 100dvh; }
+.free-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px max(16px, env(safe-area-inset-left)); border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+.free-top .brand { display: flex; align-items: center; gap: 10px; color: var(--heading); }
+.free-main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+
+/* ------------------------------------------------------------------ My Money and Protect */
+.assume-note { margin-top: 6px; font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 8px; background: color-mix(in srgb, #d97706 12%, transparent); color: var(--text); }
+.assume-note.cautious { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.score-meter, .score-bar { height: 12px; border-radius: 99px; background: var(--surface-2, rgba(127,127,127,.15)); overflow: hidden; }
+.score-bar { height: 8px; }
+.score-meter span, .score-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--negative, #dc2626), #d97706 45%, var(--positive, #16a34a)); background-size: 100vw 100%; }
+.event-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.playbook { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.playbook li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.playbook li:last-child { border-bottom: 0; }
+.playbook-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.cat-bars { display: grid; gap: 8px; }
+.cat-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; }
+.cat-bar { height: 10px; border-radius: 99px; background: var(--surface-2, rgba(127,127,127,.15)); overflow: hidden; }
+.cat-bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.cat-val { text-align: right; white-space: nowrap; }
+.flag-list { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.flag-list legend { font-weight: 600; margin-bottom: 6px; font-size: 13.5px; }
+@media (max-width: 640px) {
+  .cat-row { grid-template-columns: 1fr auto; }
+  .cat-row .cat-bar { grid-column: 1 / -1; order: 3; }
+  .playbook li { flex-wrap: wrap; }
+}
+
+/* ------------------------------------------------------------------ trust notes */
+.rule-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; }
+.rule-note .cap, td .cap { text-transform: capitalize; font-weight: 600; }
+#rules { scroll-margin-top: 80px; }
+/* ------------------------------------------------------------------ palette sums and voice */
+.palette-answer { display: flex; gap: 12px; align-items: flex-start; margin: 0 12px 8px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.palette-answer svg { flex: none; margin-top: 2px; color: var(--accent); }
+.palette-answer-value { font-size: 20px; display: block; margin: 2px 0; }
+.palette-mic.on { color: var(--negative, #dc2626); animation: pulse-mic 1.2s ease-in-out infinite; }
+@keyframes pulse-mic { 50% { opacity: .45; } }
+/* ------------------------------------------------------------------ embedded calculators */
+.free-tools.embed { min-height: 0; }
+.free-tools.embed .free-main { padding: 8px 8px 16px; }
+.embed-credit { margin: 16px 0 0; font-size: 12.5px; text-align: center; }
+
+/* ------------------------------------------------------------------ photo reader */
+.photo-reader { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.photo-reader label.btn { cursor: pointer; }
+.photo-reader label.btn.disabled { opacity: .7; cursor: progress; }
+.photo-reader:has(input:focus-visible) label.btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ on-device translation */
+.translate-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  width: min(640px, calc(100vw - 24px)); padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,.18); font-size: 13.5px; }
+@media (max-width: 760px) { .translate-bar { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+
+/* ------------------------------------------------------------------ Bottom Line and Tax around the world */
+.bl-jump { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0; font-size: 13px; }
+.bl-section { margin-top: 14px; scroll-margin-top: 70px; }
+.bl-table td:first-child { min-width: 180px; }
+.bl-table td.num { white-space: nowrap; }
+.bl-table tr.bl-neg td:first-child { color: var(--negative); font-weight: 600; }
+.bl-table tr.bl-warn td:first-child { color: var(--warning); font-weight: 600; }
+.bl-table tr.bl-pos td:first-child { color: var(--positive); }
+.bl-extras { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.bl-plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.bl-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.bl-charts svg text { fill: currentColor; }
+.bl-table td.bl-pos { color: var(--positive); font-weight: 600; }
+.bl-table td.bl-neg { color: var(--negative); font-weight: 600; }
+@media print { .bottom-line .bl-extras > .card, .bottom-line .bl-charts > div { break-inside: avoid; } }
+@media print { .bottom-line .bl-section { break-inside: avoid-page; } .bottom-line .card { box-shadow: none; } }
+.wt-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.wt-guide { display: grid; gap: 8px; margin: 0; }
+.wt-guide > div { display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
+.wt-guide dt { font-weight: 600; color: var(--text-muted); }
+.wt-guide dd { margin: 0; }
+@media (max-width: 640px) { .wt-guide > div { grid-template-columns: 1fr; gap: 2px; } }
+.linklike { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-align: left; text-decoration: underline; min-height: 24px; }

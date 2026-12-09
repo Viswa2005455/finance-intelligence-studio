@@ -3,10 +3,12 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { NAV } from '../nav';
 import { CURRENCIES, type Currency } from '../lib/format';
-import { useSettings } from '../lib/settings';
+import { useSettings, useT } from '../lib/settings';
 import { api } from '../lib/api';
 import { SkeletonCards } from './ui';
 import { Backdrop } from './Backdrop';
+import { PageTranslator } from './PageTranslator';
+import { resolveLang } from '../lib/i18n';
 import { CommandPalette } from './CommandPalette';
 import { FeedbackButton } from './FeedbackButton';
 import { GlobalDrop } from './GlobalDrop';
@@ -31,6 +33,7 @@ export function Layout() {
   const navigate = useNavigate();
   const guide = useGuide();
   const [palette, setPalette] = useState(false);
+  const t = useT();
   const [pins, setPins] = useState<string[]>(() => loadRaw<string[]>('fis.pins', []));
   const togglePin = (to: string) => setPins((p) => { const next = p.includes(to) ? p.filter((x) => x !== to) : [...p, to]; save('fis.pins', next); return next; });
   const pinned = pins.map((to) => NAV.find((n) => n.to === to)).filter((n): n is (typeof NAV)[number] => !!n);
@@ -101,6 +104,7 @@ export function Layout() {
     <div className={`shell ${open ? 'nav-open' : ''}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to main content</a>
       <Backdrop />
+      <PageTranslator />
       {tip && (
         <div id="nav-tip" role="tooltip" className="nav-tip" style={{ top: tip.top, left: tip.left }}>
           <b>{tip.title}</b>
@@ -119,16 +123,16 @@ export function Layout() {
             <div className="brand-sub">Finance, made clear</div>
           </div>
         </div>
-        <nav className="nav">
-          {pinned.length > 0 && <div className="nav-group">Pinned</div>}
-          {pinned.map((n) => <NavLink key={`pin-${n.to}`} to={n.to} end={n.to === '/'}><n.icon size={17} /><span>{n.label}</span></NavLink>)}
+        <nav className="nav" {...(resolveLang(settings.language).code !== 'en' ? { lang: resolveLang(settings.language).code, translate: 'no' } : {})}>
+          {pinned.length > 0 && <div className="nav-group">{t('Pinned')}</div>}
+          {pinned.map((n) => <NavLink key={`pin-${n.to}`} to={n.to} end={n.to === '/'}><n.icon size={17} /><span>{t(n.label)}</span></NavLink>)}
           {NAV.map((n) => {
             const gKey = `g:${n.group}`;
             const header = n.group !== lastGroup ? (
               <div key={gKey}>
                 <div className="nav-row">
                   <div className="nav-group" tabIndex={0} aria-describedby={tip ? 'nav-tip' : undefined}
-                    onMouseEnter={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{n.group}</div>
+                    onMouseEnter={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{t(n.group)}</div>
                   <button type="button" className="nav-info" aria-label={`What is ${n.group}?`} aria-expanded={infoOpen === gKey} onClick={() => toggleInfo(gKey)}><Info size={14} /></button>
                 </div>
                 {infoOpen === gKey && <p className="nav-info-text">{GROUP_HELP[n.group]}</p>}
@@ -143,7 +147,7 @@ export function Layout() {
                 onMouseEnter={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onMouseLeave={hideTip}
                 onFocus={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onBlur={hideTip} onClick={hideTip}>
                 <n.icon size={17} />
-                <span>{n.label}</span>
+                <span>{t(n.label)}</span>
                 {!n.ready && <span className="dev-dot" aria-label="under development" />}
                 {n.to === '/upload' && guide.isOn('nav-upload') && <span className="nav-arrow">&larr; Start here</span>}
               </NavLink>
@@ -167,7 +171,7 @@ export function Layout() {
                 <div className="truncate who">{user.display_name}</div>
                 <div className="truncate mail">{user.email}</div>
               </div>
-              <button className="btn icon sm ghost" aria-label="Sign out" title="Sign out" onClick={logout}><LogOut size={16} /></button>
+              <button className="btn icon sm ghost" aria-label={t('Sign out')} title={t('Sign out')} onClick={logout}><LogOut size={16} /></button>
             </div>
           )}
         </div>
@@ -175,23 +179,23 @@ export function Layout() {
       <div className="scrim" onClick={() => setOpen(false)} />
       {/* Phones and small tablets: the five things people need most, always one tap away at the bottom of the screen. */}
       <nav className="bottom-bar" aria-label="Quick navigation">
-        <NavLink to="/" end><Home size={21} aria-hidden="true" /><span>Home</span></NavLink>
-        <NavLink to="/upload"><UploadCloud size={21} aria-hidden="true" /><span>Upload</span></NavLink>
-        <NavLink to="/all"><LayoutGrid size={21} aria-hidden="true" /><span>All tools</span></NavLink>
-        <button type="button" onClick={() => setPalette(true)}><Search size={21} aria-hidden="true" /><span>Search</span></button>
-        <button type="button" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={21} aria-hidden="true" /><span>Menu</span></button>
+        <NavLink to="/" end><Home size={21} aria-hidden="true" /><span>{t('Home')}</span></NavLink>
+        <NavLink to="/upload"><UploadCloud size={21} aria-hidden="true" /><span>{t('Upload')}</span></NavLink>
+        <NavLink to="/all"><LayoutGrid size={21} aria-hidden="true" /><span>{t('All tools')}</span></NavLink>
+        <button type="button" onClick={() => setPalette(true)}><Search size={21} aria-hidden="true" /><span>{t('Search')}</span></button>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={21} aria-hidden="true" /><span>{t('Menu')}</span></button>
       </nav>
       <div className="main">
         <header className="topbar">
           <button className="btn icon ghost menu-btn" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button>
           <div className="topbar-title">
             {current && <><span className="crumb hide-sm">{current.group}</span><span className="crumb-sep hide-sm" aria-hidden="true">/</span></>}
-            <span className="here">{current?.label ?? 'Not found'}</span>
+            <span className="here">{current ? t(current.label) : 'Not found'}</span>
           </div>
           <div className="topbar-spacer" />
           {current && current.to !== '/' && <button className="btn sm ghost hide-sm" aria-pressed={pins.includes(current.to)} aria-label={pins.includes(current.to) ? 'Unpin this page' : 'Pin this page'} title={pins.includes(current.to) ? 'Unpin this page' : 'Pin this page to the top of the menu'} onClick={() => togglePin(current.to)}>{pins.includes(current.to) ? <PinOff size={15} aria-hidden="true" /> : <Pin size={15} aria-hidden="true" />}</button>}
           <button className="btn sm ghost no-print hide-sm" aria-label="Print this page" title="Print this page" onClick={() => window.print()}><Printer size={15} aria-hidden="true" /></button>
-          <button className="btn sm search-btn" aria-keyshortcuts="Control+K" title="Search pages (Ctrl+K)" onClick={() => setPalette(true)}><Search size={15} aria-hidden="true" /><span>Search</span><kbd className="hide-md" aria-hidden="true">Ctrl K</kbd></button>
+          <button className="btn sm search-btn" aria-keyshortcuts="Control+K" title="Search pages (Ctrl+K)" onClick={() => setPalette(true)}><Search size={15} aria-hidden="true" /><span>{t('Search')}</span><kbd className="hide-md" aria-hidden="true">Ctrl K</kbd></button>
           <div className="topbar-controls">
             <select className="input compact project-select" aria-label="Active project" value={activeId ?? ''}
               onChange={(e) => { if (e.target.value === '__manage') navigate('/projects'); else setActive(e.target.value || null); }}>

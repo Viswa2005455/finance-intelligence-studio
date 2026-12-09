@@ -4,14 +4,20 @@ import { fmtMoney, fmtNum } from '../lib/format';
 import { concentration, depreciation, leaseVsBuy, loanCost, whyDiffers } from '../lib/quickCalcs2';
 import { ageReceivables, BUCKETS, breakEven, cashFreed, checkGstin, hireCost, loanPlan, monthlySavingFor, priceFor } from '../lib/quickCalcs';
 import { loadRaw, save } from '../lib/storage';
+import { lenderView, prepayVsInvest, serviceRate } from '../lib/planTools';
 import { TAB_HELP } from '../lib/sectionHelp';
+import { AssumptionNotes, ExcelButton, RuleNote, UseProfileButton } from '../components/Trust';
+import { loanWorkbook } from '../lib/excelBooks';
+import { monthsLeft, personLenderView } from '../lib/money';
+import { downloadXlsx } from '../lib/xlsx';
 import { useSettings } from '../lib/settings';
 
-type Tab = 'loans' | 'depr' | 'lease' | 'conc' | 'differ' | 'loan' | 'goal' | 'price' | 'hire' | 'breakeven' | 'wc' | 'gstin' | 'ageing';
+type Tab = 'prepay' | 'rate' | 'lender' | 'loans' | 'depr' | 'lease' | 'conc' | 'differ' | 'loan' | 'goal' | 'price' | 'hire' | 'breakeven' | 'wc' | 'gstin' | 'ageing';
 const TABS: { value: Tab; label: string }[] = [
   { value: 'loan', label: 'Loan & prepayment' }, { value: 'goal', label: 'Savings goal' }, { value: 'price', label: 'Pricing' }, { value: 'hire', label: 'Cost of a hire' },
   { value: 'loans', label: 'Compare two loans' }, { value: 'depr', label: 'Depreciation' }, { value: 'lease', label: 'Lease or buy' }, { value: 'conc', label: 'Customer concentration' }, { value: 'differ', label: 'Why does my number differ?' },
   { value: 'breakeven', label: 'Break-even' }, { value: 'wc', label: 'Working-capital what-if' }, { value: 'gstin', label: 'GSTIN check' }, { value: 'ageing', label: 'Receivables ageing' },
+  { value: 'prepay', label: 'Prepay or invest' }, { value: 'rate', label: 'What should I charge?' }, { value: 'lender', label: 'How a lender sees you' },
 ];
 
 /** Small calculators for everyday questions. Every rate is typed in by you; nothing assumes a tax rule. */
@@ -38,6 +44,9 @@ export function Calculators() {
         {tab === 'wc' && <WorkingCapitalTool />}
         {tab === 'gstin' && <GstinTool />}
         {tab === 'ageing' && <AgeingTool />}
+        {tab === 'prepay' && <PrepayTool />}
+        {tab === 'rate' && <RateTool />}
+        {tab === 'lender' && <LenderTool />}
       </div>
     </div>
   );
@@ -65,7 +74,7 @@ function LoanTool() {
   const r = ok ? loanPlan({ principal: n(p), annualRatePct: n(rate), years: n(years), extraMonthly: n(extra), lumpSum: n(lump), lumpAtMonth: n(lumpAt) }) : null;
   return (
     <div className="stack">
-      <Card title="Loan" subtitle="Monthly instalments, with optional extra payments">
+      <Card title="Loan" subtitle="Monthly instalments, with optional extra payments" actions={<div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><UseProfileButton onUse={(q) => { setP(q.loanOutstanding); setRate(q.loanRatePct); setYears((() => { const m = monthsLeft(q.loanOutstanding, q.loanRatePct, q.emiMonthly); return Number.isFinite(m) && m > 0 ? Math.ceil(m / 12) : 15; })()); }} />{ok && <ExcelButton onClick={() => downloadXlsx('finlight-loan.xlsx', loanWorkbook(n(p), n(rate), n(years), n(extra)))} />}</div>}>
         <div className="grid cols-3">
           <NumberField label="Amount borrowed" value={p} onChange={setP} min={0} />
           <NumberField label="Interest a year (%)" value={rate} onChange={setRate} min={0} max={100} />
@@ -74,6 +83,7 @@ function LoanTool() {
           <NumberField label="One-off extra payment" value={lump} onChange={setLump} min={0} />
           <NumberField label="…paid in month number" value={lumpAt} onChange={setLumpAt} min={1} />
         </div>
+        <AssumptionNotes items={[['loanRate', rate]]} />
       </Card>
       {r && <>
         <div className="grid cols-4">
@@ -104,13 +114,14 @@ function GoalTool() {
   const paths = [['If returns disappoint', n(ret) - 3], ['Your expected return', n(ret)], ['If returns beat it', n(ret) + 3]] as const;
   return (
     <div className="stack">
-      <Card title="Savings goal" subtitle="How much to put away each month">
+      <Card title="Savings goal" subtitle="How much to put away each month" actions={<div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><UseProfileButton onUse={(q) => setRet(q.expectedReturnPct)} /></div>}>
         <div className="grid cols-4">
           <NumberField label="Goal amount" value={target} onChange={setTarget} min={0} />
           <NumberField label="Already saved" value={start} onChange={setStart} min={0} />
           <NumberField label="Years to go" value={years} onChange={setYears} min={1} max={60} />
           <NumberField label="Return a year (%)" value={ret} onChange={setRet} min={0} max={50} />
         </div>
+        <AssumptionNotes items={[['return', ret]]} />
       </Card>
       {valid && <div className="grid cols-3">{paths.map(([label, r]) => <Kpi key={label} label={`${label} (${fmtNum(Math.max(0, r), 1)}%)`} value={`${fmtMoney(monthlySavingFor(n(target), n(start), n(years), Math.max(0, r)), cur)} a month`} />)}</div>}
       <Callout tone="info">Returns are not guaranteed and inflation lowers what the goal will buy. The three rows show how much the answer depends on the return you assume.</Callout>
@@ -391,6 +402,7 @@ function ConcentrationTool() {
     <div className="stack">
       <Card title="Customer concentration" subtitle="One line per customer: name, sales. Repeated names are added together.">
         <Field label="Sales by customer"><textarea className="input" rows={7} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} /></Field>
+        <RuleNote id="concentration" />
       </Card>
       {c.rows.length > 0 && <>
         <div className="grid cols-4">
@@ -456,5 +468,172 @@ function BreakEvenChart({ price, vc, fc, be, expected }: { price: number; vc: nu
         <span><b style={{ color: 'var(--accent)' }}>Line</b> sales</span><span><b style={{ color: 'var(--negative)' }}>Line</b> total cost</span><span className="faint">Dotted: fixed costs{expected > 0 ? ' · dashed vertical: your expected sales' : ''}</span>
       </div>
     </Card>
+  );
+}
+
+// ---------------------------------------------------------------- prepay the loan or invest the extra
+function PrepayTool() {
+  const cur = useSettings().settings.currency;
+  const [bal, setBal] = usePersisted<number | null>('prepay.bal', 3_000_000);
+  const [rate, setRate] = usePersisted<number | null>('prepay.rate', 8.5);
+  const [yrs, setYrs] = usePersisted<number | null>('prepay.yrs', 15);
+  const [extra, setExtra] = usePersisted<number | null>('prepay.extra', 10_000);
+  const [ret, setRet] = usePersisted<number | null>('prepay.ret', 10);
+  const ok = n(bal) > 0 && n(yrs) > 0;
+  const r = ok ? prepayVsInvest({ outstanding: n(bal), ratePct: n(rate), yearsLeft: n(yrs), extraMonthly: n(extra), investReturnPct: n(ret) }) : null;
+  return (
+    <div className="stack">
+      <Card title="Prepay the loan or invest the extra?" subtitle="You have a spare amount every month. Put it into the loan, or invest it and keep paying the normal instalment?" actions={<div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><UseProfileButton onUse={(q) => { setBal(q.loanOutstanding); setRate(q.loanRatePct); setYrs((() => { const m = monthsLeft(q.loanOutstanding, q.loanRatePct, q.emiMonthly); return Number.isFinite(m) && m > 0 ? Math.ceil(m / 12) : 15; })()); setRet(q.expectedReturnPct); }} /></div>}>
+        <div className="grid cols-3">
+          <NumberField label="Loan still owed" value={bal} onChange={setBal} min={0} />
+          <NumberField label="Loan interest a year (%)" value={rate} onChange={setRate} min={0} max={30} />
+          <NumberField label="Years left on the loan" value={yrs} onChange={setYrs} min={1} max={40} />
+          <NumberField label="Spare amount each month" value={extra} onChange={setExtra} min={0} />
+          <NumberField label="Return you expect if invested (%)" value={ret} onChange={setRet} min={0} max={30} hint="After tax and fees, as you expect it." />
+        </div>
+        <AssumptionNotes items={[['loanRate', rate], ['return', ret]]} />
+      </Card>
+      {r && <>
+        <div className="grid cols-4">
+          <Kpi label="If you prepay" value={fmtMoney(r.wealthIfPrepay, cur)} hint="Invested money at the original end date, after the loan is gone" />
+          <Kpi label="If you invest" value={fmtMoney(r.wealthIfInvest, cur)} hint="Invested money at the original end date, having paid the normal instalment" />
+          <Kpi label="Loan ends with prepaying" value={`${Math.floor(r.prepayMonths / 12)} y ${r.prepayMonths % 12} m`} delta={`${r.months - r.prepayMonths} months sooner`} deltaTone="pos" />
+          <Kpi label="Interest saved by prepaying" value={fmtMoney(r.interestSaved, cur)} />
+        </div>
+        <Callout tone={r.better === 'same' ? 'info' : 'success'} title={r.better === 'prepay' ? 'Prepaying leaves you better off' : r.better === 'invest' ? 'Investing leaves you better off' : 'Both come out the same'}>
+          {r.better === 'same' ? 'At these rates the two choices end level.' : `By ${fmtMoney(Math.abs(r.wealthIfPrepay - r.wealthIfInvest), cur)} at the date the loan would have ended.`} The comparison is simple: the loan rate against the return you expect. Prepaying gives a certain saving; an investment return is not certain, and a tax benefit on home-loan interest (if you get one) makes the loan cheaper than its rate. Check your lender's prepayment terms.
+        </Callout>
+      </>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- freelancer or service rate
+function RateTool() {
+  const cur = useSettings().settings.currency;
+  const [take, setTake] = usePersisted<number | null>('rate.take', 1_200_000);
+  const [costs, setCosts] = usePersisted<number | null>('rate.costs', 150_000);
+  const [tax, setTax] = usePersisted<number | null>('rate.tax', 15);
+  const [hpw, setHpw] = usePersisted<number | null>('rate.hpw', 40);
+  const [weeks, setWeeks] = usePersisted<number | null>('rate.weeks', 46);
+  const [bill, setBill] = usePersisted<number | null>('rate.bill', 60);
+  const [hpd, setHpd] = usePersisted<number | null>('rate.hpd', 8);
+  const r = serviceRate({ takeHomeYear: n(take), costsYear: n(costs), taxPct: n(tax), hoursPerWeek: n(hpw), weeksPerYear: n(weeks), billablePct: n(bill), hoursPerDay: n(hpd) });
+  return (
+    <div className="stack">
+      <Card title="What should I charge?" subtitle="For freelancers, consultants and small service firms: the rate that pays you, your costs and tax">
+        <div className="grid cols-4">
+          <NumberField label="Take-home you want a year" value={take} onChange={setTake} min={0} />
+          <NumberField label="Business costs a year" value={costs} onChange={setCosts} min={0} hint="Software, rent, equipment, insurance, travel." />
+          <NumberField label="Tax on profit (%)" value={tax} onChange={setTax} min={0} max={90} hint="Your own estimate." />
+          <NumberField label="Hours worked a week" value={hpw} onChange={setHpw} min={0} max={100} />
+          <NumberField label="Working weeks a year" value={weeks} onChange={setWeeks} min={0} max={52} hint="After holidays and sick days." />
+          <NumberField label="Share of hours you can bill (%)" value={bill} onChange={setBill} min={1} max={100} hint="The rest goes on sales, admin and learning." />
+          <NumberField label="Hours in a working day" value={hpd} onChange={setHpd} min={1} max={24} />
+        </div>
+      </Card>
+      {Number.isFinite(r.hourly) && <>
+        <div className="grid cols-4">
+          <Kpi label="Hourly rate" value={fmtMoney(r.hourly, cur)} />
+          <Kpi label="Day rate" value={fmtMoney(r.daily, cur)} />
+          <Kpi label="Billable hours a year" value={fmtNum(r.billableHours, 0)} />
+          <Kpi label="Sales needed a year" value={fmtMoney(r.revenue, cur)} />
+        </div>
+        <Callout tone="info">This is the lowest rate that meets your target, before any indirect tax you add to invoices. Most people can bill only half to two-thirds of their hours; if you charge for fewer hours than you plan, raise the rate or the share you bill.</Callout>
+      </>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- how a lender sees the business
+const LIGHT_LABEL = { green: 'Comfortable', amber: 'Borderline', red: 'Likely to worry a lender' } as const;
+function LenderTool() {
+  const [dscr, setDscr] = usePersisted<number | null>('lender.dscr', 1.4);
+  const [cr, setCr] = usePersisted<number | null>('lender.cr', 1.2);
+  const [de, setDe] = usePersisted<number | null>('lender.de', 1.8);
+  const [ic, setIc] = usePersisted<number | null>('lender.ic', 3.5);
+  const [days, setDays] = usePersisted<number | null>('lender.days', 75);
+  const [margin, setMargin] = usePersisted<number | null>('lender.margin', 6);
+  const r = lenderView({ dscr, currentRatio: cr, debtEquity: de, interestCover: ic, collectionDays: days, netMarginPct: margin });
+  return (
+    <div className="stack">
+      <Card title="How a lender sees you" subtitle="Type your ratios (Ratio Analysis works them out from your statements). Leave any you do not have blank.">
+        <div className="grid cols-3">
+          <NumberField label="Debt service cover (DSCR)" value={dscr} onChange={setDscr} min={0} />
+          <NumberField label="Current ratio" value={cr} onChange={setCr} min={0} />
+          <NumberField label="Debt to equity" value={de} onChange={setDe} min={0} />
+          <NumberField label="Interest cover (times)" value={ic} onChange={setIc} />
+          <NumberField label="Days to collect from customers" value={days} onChange={setDays} min={0} />
+          <NumberField label="Net profit margin (%)" value={margin} onChange={setMargin} />
+        </div>
+        <RuleNote id="lender" />
+      </Card>
+      {r.rows.length > 0 && <>
+        <Callout tone={r.overall === 'green' ? 'success' : r.overall === 'amber' ? 'info' : 'warn'} title={`Overall: ${LIGHT_LABEL[r.overall]}`}>
+          {r.overall === 'green' ? 'Every ratio you entered sits in the range lenders usually like.' : 'Fix the red items first; they are what a credit officer will ask about.'}
+        </Callout>
+        <div className="lender-lights">
+          {r.rows.map((x) => (
+            <div key={x.key} className={`card lender-light ${x.light}`}>
+              <span className={`light-dot ${x.light}`} aria-hidden="true" />
+              <div>
+                <b>{x.name}: {fmtNum(x.value, 2)}</b> <span className="faint">({LIGHT_LABEL[x.light]})</span>
+                <div className="faint" style={{ fontSize: 12.5 }}>{x.rule}.{x.light !== 'green' ? ` ${x.fix}` : ''}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <Callout tone="info">These are common banking rules of thumb, not any one bank's policy. Lenders also look at security, your track record, the industry and credit history.</Callout>
+      </>}
+      <PersonLender />
+    </div>
+  );
+}
+
+/** The same lender's-eye view for a person: from the money profile or typed in. */
+function PersonLender() {
+  const cur = useSettings().settings.currency;
+  const [inc, setInc] = usePersisted<number | null>('lender.p.inc', 120_000);
+  const [emi, setEmi] = usePersisted<number | null>('lender.p.emi', 30_000);
+  const [exp, setExp] = usePersisted<number | null>('lender.p.exp', 55_000);
+  const [cash, setCash] = usePersisted<number | null>('lender.p.cash', 300_000);
+  const [owed, setOwed] = usePersisted<number | null>('lender.p.owed', 3_000_000);
+  const [rate, setRate] = usePersisted<number | null>('lender.p.rate', 9);
+  const [yrs, setYrs] = usePersisted<number | null>('lender.p.yrs', 20);
+  const v = personLenderView({ incomeMonthly: n(inc), emiMonthly: n(emi), expensesMonthly: n(exp), cashSavings: n(cash), loanOutstanding: n(owed), newRatePct: n(rate), newYears: Math.max(1, n(yrs)) });
+  return (
+    <>
+      <Card title="How a lender sees you as a person" subtitle="For a home, car or personal loan: what a loan officer checks first about your own money."
+        actions={<UseProfileButton onUse={(q) => { setInc(q.incomeMonthly + q.partnerIncomeMonthly); setEmi(q.emiMonthly); setExp(q.expensesMonthly); setCash(q.cashSavings); setOwed(q.loanOutstanding); setRate(q.loanRatePct); }} />}>
+        <div className="grid cols-3">
+          <NumberField label="Take-home pay a month" value={inc} onChange={setInc} min={0} hint="Add a co-applicant’s pay if you apply together." />
+          <NumberField label="Instalments you pay now" value={emi} onChange={setEmi} min={0} />
+          <NumberField label="Living costs a month" value={exp} onChange={setExp} min={0} />
+          <NumberField label="Cash and deposits" value={cash} onChange={setCash} min={0} />
+          <NumberField label="Loans still owed" value={owed} onChange={setOwed} min={0} />
+          <NumberField label="New loan: rate (%)" value={rate} onChange={setRate} min={0} max={40} />
+          <NumberField label="New loan: years" value={yrs} onChange={setYrs} min={1} max={40} />
+        </div>
+        <RuleNote id="lender-person" />
+      </Card>
+      <div className="grid cols-2">
+        <Kpi label="Room for a new instalment" value={fmtMoney(v.roomEmi, cur)} hint="Keeping all instalments at half of take-home pay" how={<>Half of take-home pay minus the instalments you already pay.</>} />
+        <Kpi label="New loan a lender might consider" value={fmtMoney(v.maxNewLoan, cur)} how={<>The loan whose instalment at {n(rate)}% over {Math.max(1, n(yrs))} years equals the room above (same as Excel’s PV).</>} />
+      </div>
+      <Callout tone={v.overall === 'green' ? 'success' : v.overall === 'amber' ? 'info' : 'warn'} title={`As a borrower: ${LIGHT_LABEL[v.overall]}`}>
+        Credit score, job stability and the property or vehicle as security also count; each lender sets its own limits.
+      </Callout>
+      <div className="lender-lights">
+        {v.rows.map((x) => (
+          <div key={x.key} className={`card lender-light ${x.light}`}>
+            <span className={`light-dot ${x.light}`} aria-hidden="true" />
+            <div>
+              <b>{x.name}: {Number.isFinite(x.value) ? fmtNum(x.value, 1) : '—'}{x.unit}</b> <span className="faint">({LIGHT_LABEL[x.light]})</span>
+              <div className="faint" style={{ fontSize: 12.5 }}>{x.rule}.{x.light !== 'green' ? ` ${x.fix}` : ''}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }

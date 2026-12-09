@@ -57,3 +57,29 @@ export function downloadReadingCard(reading: Reading, title: string, levelLabel:
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, 'image/png');
 }
+
+/** The reading as plain text, ready to paste into an email, WhatsApp or a report for a client. */
+export function readingAsText(reading: Reading, title: string, levelLabel: string, firm?: string): string {
+  const lines = [`${title} (${levelLabel})`, '', reading.headline, '', ...reading.points.map((p) => `- ${p}`)];
+  if (reading.caution) lines.push('', `Watch out: ${reading.caution}`);
+  lines.push('', firm ? `${firm}, prepared with Finlight` : 'Prepared with Finlight');
+  return lines.join('\n');
+}
+
+/** Opens the phone's or computer's own share sheet with the picture, or downloads it where sharing is not supported. */
+export function shareReadingCard(reading: Reading, title: string, levelLabel: string, firm?: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const c = drawReadingCard(reading, title, levelLabel, firm);
+  return new Promise((resolve) => {
+    c.toBlob(async (blob) => {
+      if (!blob) return resolve('cancelled');
+      const file = new File([blob], 'finlight-insight.png', { type: 'image/png' });
+      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+      if (nav.share && nav.canShare?.({ files: [file] })) {
+        try { await nav.share({ files: [file], title, text: reading.headline }); return resolve('shared'); }
+        catch { return resolve('cancelled'); }
+      }
+      downloadReadingCard(reading, title, levelLabel, firm);
+      resolve('downloaded');
+    }, 'image/png');
+  });
+}

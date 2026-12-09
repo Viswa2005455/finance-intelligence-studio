@@ -1,19 +1,21 @@
-import { AlertTriangle, ChevronDown, Copy, GraduationCap, HelpCircle, ImageDown, Info, CheckCircle2, XCircle, Construction } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ClipboardCopy, Copy, GraduationCap, HelpCircle, Info, Share2, CheckCircle2, XCircle, Construction } from 'lucide-react';
 import { cloneElement, createContext, isValidElement, memo, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { problemLog } from '../lib/api';
 import { glossify } from '../lib/glossary';
-import { downloadReadingCard } from '../lib/shareCard';
+import { readingAsText, shareReadingCard } from '../lib/shareCard';
+import { useToast } from '../lib/toast';
 import { LEVEL_LABEL, type Reading } from '../lib/readings';
 import { isNum, parseInputNumber } from '../lib/format';
-import { useSettings } from '../lib/settings';
+import { useMaybeSettings, useSettings, useT } from '../lib/settings';
 
 export function PageHeader({ title, subtitle, actions, badge }: { title: string; subtitle?: ReactNode; actions?: ReactNode; badge?: ReactNode }) {
+  const t = useT();
   return (
     <header className="page-header">
       <div>
         <div className="row">
-          <h1>{title}</h1>
+          <h1>{t(title)}</h1>
           {badge}
         </div>
         {subtitle && <p>{subtitle}</p>}
@@ -63,7 +65,8 @@ export function Glossed({ text }: { text: string }) {
 }
 
 export function Kpi({ label, value, delta, deltaTone, hint, spark, how }: { label: string; value: string; delta?: ReactNode; deltaTone?: 'pos' | 'neg' | 'muted'; hint?: string; spark?: ReactNode; how?: ReactNode }) {
-  const [showHow, setShowHow] = useState(false);
+  const depth = useMaybeSettings()?.depth;
+  const [showHow, setShowHow] = useState(depth === 'expert');
   return (
     <div className="card kpi" title={hint}>
       <div className="kpi-label">{label}{how && <button type="button" className="kpi-how" aria-expanded={showHow} aria-label={`Show how ${label} is calculated`} onClick={() => setShowHow((v) => !v)}><HelpCircle size={14} /></button>}</div>
@@ -229,6 +232,8 @@ export function Warnings({ items }: { items?: string[] | null }) {
 }
 
 export function Formula({ children }: { children: ReactNode }) {
+  const s = useMaybeSettings();
+  if (s?.depth === 'simple') return null;
   return <div className="formula">{children}</div>;
 }
 
@@ -244,7 +249,7 @@ export function Disclosure({ title, children, open, icon }: { title: ReactNode; 
 /** Formula explanation panel shown when Learning mode is on (Settings). */
 export function LearnBox({ title, children }: { title: string; children: ReactNode }) {
   const { settings } = useSettings();
-  if (!settings.learningMode) return null;
+  if (!settings.learningMode || settings.depth === 'simple') return null;
   return <Disclosure title={<span>Learn: {title}</span>} icon={<GraduationCap size={16} className="pos" />}>{children}</Disclosure>;
 }
 
@@ -300,12 +305,22 @@ const READING_TONE = { strong: 'pos', good: 'accent', watch: 'warn', concern: 'n
 /** "In plain English": what a page's result means, wording only: the numbers come from the engines. */
 export function ReadingCard({ reading, title = 'In plain English', showNext = true }: { reading: Reading | null | undefined; title?: string; showNext?: boolean }) {
   const { settings } = useSettings();
+  const toast = useToast();
   if (!reading) return null;
+  const firm = settings.firmName.trim() || undefined;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(readingAsText(reading, title, LEVEL_LABEL[reading.level], firm)); toast('Copied. Paste it into an email or message.'); }
+    catch { toast('Could not copy here. Select the text and copy it instead.', 'error'); }
+  };
+  const share = async () => {
+    const how = await shareReadingCard(reading, title, LEVEL_LABEL[reading.level], firm);
+    if (how === 'downloaded') toast('Saved as a picture.');
+  };
   return (
     <Card title={title} subtitle="A reading of the figures below, using stated rules of thumb"
       actions={<span className="row" style={{ gap: 6 }}>
-        <button type="button" className="btn sm ghost no-print" aria-label="Download this reading as an image to share" title="Download as an image to share"
-          onClick={() => downloadReadingCard(reading, title, LEVEL_LABEL[reading.level], settings.firmName.trim() || undefined)}><ImageDown size={14} /></button>
+        <button type="button" className="btn sm ghost no-print" aria-label="Copy this reading as text for a client" title="Copy as text for a client" onClick={copy}><ClipboardCopy size={14} /></button>
+        <button type="button" className="btn sm ghost no-print" aria-label="Share this reading as a picture" title="Share as a picture (or save it)" onClick={share}><Share2 size={14} /></button>
         <Badge tone={READING_TONE[reading.level]}>{LEVEL_LABEL[reading.level]}</Badge>
       </span>}>
       <div className={`insight ${reading.level}`} style={{ marginTop: 0 }}>
@@ -381,13 +396,14 @@ export const Stable = memo(
 
 /** "What it is / Why use it", shown at the end of a page or tool so nobody has to guess what a section is for. */
 export function AboutBox({ title, help }: { title: string; help: { what: string; why: string } | undefined }) {
+  const t = useT();
   if (!help) return null;
   return (
     <section className="about-box no-print" aria-label={title}>
       <div className="about-box-title"><Info size={15} aria-hidden="true" />{title}</div>
       <dl>
-        <div><dt>What it is</dt><dd>{help.what}</dd></div>
-        <div><dt>Why use it</dt><dd>{help.why}</dd></div>
+        <div><dt>{t('What it is')}</dt><dd>{help.what}</dd></div>
+        <div><dt>{t('Why use it')}</dt><dd>{help.why}</dd></div>
       </dl>
     </section>
   );

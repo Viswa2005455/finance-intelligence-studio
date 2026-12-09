@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { breakEven, emiFor, monthlySavingFor, priceFor } from '../lib/quickCalcs';
 import { depreciation, leaseVsBuy } from '../lib/quickCalcs2';
 import { projectReport, unitEconomics, vcMethod } from '../lib/proTools';
+import { reviewedLabel, RULES } from '../lib/rules';
 
 interface Check { name: string; expected: string; run: () => Promise<number> | number; want: number; tol: number }
 interface Outcome { name: string; expected: string; got: string; ok: boolean }
@@ -59,6 +60,14 @@ export function SelfCheck() {
           </ul>
         </Card>
       )}
+      <Card title="Rules of thumb this app judges you by" subtitle="Where a tool calls something good, risky or hopeful, it uses one of these. Each shows its source and when it was last reviewed." flush>
+        <div id="rules" className="table-wrap" tabIndex={0} style={{ border: 0 }}>
+          <table className="data">
+            <thead><tr><th>Rule</th><th>What it says</th><th>Kind and source</th><th>Used in</th><th>Reviewed</th></tr></thead>
+            <tbody>{RULES.map((r) => <tr key={r.id}><td><b>{r.name}</b></td><td>{r.rule}</td><td><span className="cap">{r.kind}</span>. {r.source}</td><td>{r.usedIn}</td><td style={{ whiteSpace: 'nowrap' }}>{reviewedLabel(r.reviewed)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 }

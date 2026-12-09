@@ -9,11 +9,13 @@ import { Callout, Card, Field, PageHeader, Skeleton, Tabs } from '../components/
 import { api, downloadGet } from '../lib/api';
 import { CURRENCIES, UNIT_SCALES, type Currency, type NumberStyle, type UnitScale } from '../lib/format';
 import { useSettings, type ThemePref } from '../lib/settings';
+import { LANGS, resolveLang } from '../lib/i18n';
+import { canTranslateOnDevice } from '../lib/pageTranslate';
 import { useToast } from '../lib/toast';
 import { useAsync } from '../lib/useApi';
 
 export function SettingsPage() {
-  const { settings, update } = useSettings();
+  const { settings, update, liteActive } = useSettings();
   const ai = useAsync((signal) => api.get<{ configured: boolean; provider: string; message: string }>('/api/ai/status', { signal }), []);
   const health = useAsync((signal) => api.get<{ version: string; environment: string }>('/api/health', { signal }), []);
   const { user } = useAuth();
@@ -32,6 +34,22 @@ export function SettingsPage() {
               <Tabs label="Background" value={settings.backdrop} onChange={(v: 'scene' | 'off') => update({ backdrop: v })}
                 options={[{ value: 'scene', label: '3D scene' }, { value: 'off', label: 'Plain' }]} />
             </Field>
+            <Field label="Language" hint="Menus, section names and page titles are built in. Automatic follows your phone or computer.">
+              <select className="input" value={settings.language} onChange={(e) => update({ language: e.target.value })} aria-label="Language">
+                <option value="auto">Automatic (phone or computer language)</option>
+                {LANGS.map((l) => <option key={l.code} value={l.code}>{l.name}{l.name !== l.english ? ` (${l.english})` : ''}</option>)}
+              </select>
+            </Field>
+            {resolveLang(settings.language).code !== 'en' && (canTranslateOnDevice() ? (
+              <label className="row" style={{ fontSize: 13 }}>
+                <input type="checkbox" checked={settings.translateAll} onChange={(e) => update({ translateAll: e.target.checked })} />
+                Translate all the detailed text too, on this device (your browser downloads the language once; nothing is sent to Finlight)
+              </label>
+            ) : (
+              <Callout tone="info" title="Translating the detailed text">
+                This browser has no built-in translator, so use its own Translate: Chrome on Android, the ⋮ menu then Translate; Safari on iPhone, the aA button then Translate; Chrome or Edge on a computer, right-click then Translate. Menus and titles stay in your language either way.
+              </Callout>
+            ))}
             <Field label="Firm or business name" hint="Printed at the top of every page you print, and on insight cards you share. Leave blank for none.">
               <input className="input" value={settings.firmName} maxLength={80} onChange={(e) => update({ firmName: e.target.value })} placeholder="e.g. Sharma & Associates, Chartered Accountants" />
             </Field>
@@ -51,6 +69,14 @@ export function SettingsPage() {
               <input type="checkbox" checked={settings.learningMode} onChange={(e) => update({ learningMode: e.target.checked })} />
               Learning mode — show formula explanations on analysis pages
             </label>
+            <Field label="How much detail" hint="Simple hides formulas and lessons. Expert opens every “how is this worked out” panel straight away.">
+              <Tabs label="How much detail" value={settings.depth} onChange={(v: 'simple' | 'normal' | 'expert') => update({ depth: v })}
+                options={[{ value: 'simple', label: 'Simple' }, { value: 'normal', label: 'Normal' }, { value: 'expert', label: 'Expert' }]} />
+            </Field>
+            <Field label="Lite mode" hint={`A plain background and no animation, for older phones and slow or metered data. Automatic turns it on when your device asks to save data or is low on memory${liteActive ? ' (it is on now)' : ''}.`}>
+              <Tabs label="Lite mode" value={settings.lite} onChange={(v: 'auto' | 'on' | 'off') => update({ lite: v })}
+                options={[{ value: 'auto', label: 'Automatic' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} />
+            </Field>
           </div>
         </Card>
         <Card title="Display defaults">

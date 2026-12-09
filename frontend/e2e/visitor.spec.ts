@@ -75,3 +75,24 @@ test('anyone can read the accessibility statement', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Accessibility', level: 1 })).toBeVisible();
   await expect(page.getByText('not yet been tested by people using screen readers')).toBeVisible();
 });
+
+test('the free tools page works without an account', async ({ page }) => {
+  await page.goto('/free');
+  await expect(page.getByText('Free tools, no sign-up')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Calculators', level: 1 })).toBeVisible();
+  await page.getByRole('tab', { name: 'Prepay or invest' }).click();
+  await expect(page.getByText('Interest saved by prepaying')).toBeVisible();
+  await page.getByRole('tab', { name: 'Investing Tools' }).click();
+  await expect(page.getByRole('heading', { name: 'Investing Tools', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in or create a free account' })).toBeVisible();
+});
+
+test('the free calculators can be embedded in another website', async ({ page }) => {
+  await page.goto('/free');
+  await expect(page.getByText('Put these calculators on your own website')).toBeVisible();
+  await page.goto('/free?embed=1&tab=goal');
+  await expect(page.getByText('Made with')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in or create a free account' })).toHaveCount(0);
+  await expect(page.getByText('How much to put away each month')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Use my profile' })).toHaveCount(0);
+});

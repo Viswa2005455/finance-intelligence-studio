@@ -7,6 +7,7 @@ __pycache__/
 
 # Build output
 frontend/dist/
+frontend/public/ocr/
 *.egg-info/
 
 # Local secrets and data (never commit real data or keys)

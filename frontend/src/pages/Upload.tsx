@@ -1,4 +1,4 @@
-import { ArrowRight, FileCode2, FileSpreadsheet, FileText, FileUp, FolderArchive, RefreshCw, Trash2, UploadCloud, X } from 'lucide-react';
+import { ArrowRight, FileCode2, FileSpreadsheet, FileText, FileUp, FolderArchive, RefreshCw, Trash2, UploadCloud, X, ClipboardCheck } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -234,6 +234,11 @@ function FileDetail({ id, initial, slot, onDeleted, onReplace, onMoved }: { id: 
         {u.recommendations.length > 0 && (
           <div>
             <div className="field-label" style={{ marginBottom: 8 }}>Recommended analyses (please confirm they fit your file)</div>
+            {u.status === 'processed' && u.recommendations.some((r) => r.module === 'Financial Statements') && (
+              <Link to={`/bottom-line?file=${u.id}`} className="btn primary sm" style={{ marginBottom: 10 }}>
+                <ClipboardCheck size={14} />See the Bottom Line: every answer for this file on one page
+              </Link>
+            )}
             <Hint id="upload-open" step={2} title="Pick an analysis" dir="down">
               Click a card below to open it. Choose <b>Financial Statements</b> to see your income statement, balance sheet and cash flow, or <b>Ratio Analysis</b> for the ratios.
             </Hint>

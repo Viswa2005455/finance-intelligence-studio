@@ -6,10 +6,14 @@ import { TAB_HELP } from '../lib/sectionHelp';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { usePersisted } from '../lib/usePersisted';
+import { monteCarloRetirement } from '../lib/planTools';
+import { AssumptionNotes, ExcelButton, UseProfileButton } from '../components/Trust';
+import { retirementWorkbook } from '../lib/excelBooks';
+import { downloadXlsx } from '../lib/xlsx';
 
-type Tab = 'xirr' | 'retire' | 'rentbuy' | 'real' | 'insure' | 'bond' | 'ddm' | 'comps';
+type Tab = 'monte' | 'xirr' | 'retire' | 'rentbuy' | 'real' | 'insure' | 'bond' | 'ddm' | 'comps';
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'xirr', label: 'XIRR (SIP returns)' }, { value: 'retire', label: 'Retirement' }, { value: 'rentbuy', label: 'Rent or buy a home' }, { value: 'real', label: 'Real return' },
+  { value: 'xirr', label: 'XIRR (SIP returns)' }, { value: 'retire', label: 'Retirement' }, { value: 'monte', label: 'Will my money last?' }, { value: 'rentbuy', label: 'Rent or buy a home' }, { value: 'real', label: 'Real return' },
   { value: 'insure', label: 'Life cover needed' }, { value: 'bond', label: 'Bond price & yield' }, { value: 'ddm', label: 'Dividend discount' }, { value: 'comps', label: 'Comparable companies' },
 ];
 const n = (v: number | null) => v ?? 0;
@@ -26,6 +30,7 @@ export function Investing() {
       <div className="mt">
         {tab === 'xirr' && <XirrTool />}
         {tab === 'retire' && <RetireTool />}
+        {tab === 'monte' && <MonteTool />}
         {tab === 'rentbuy' && <RentBuyTool />}
         {tab === 'real' && <RealTool />}
         {tab === 'insure' && <InsureTool />}
@@ -73,7 +78,7 @@ function RetireTool() {
   const p = retirementPlan(n(exp), n(inf), Math.max(0, n(yrs)), Math.max(1, n(life)), n(pre), n(post), n(saved));
   return (
     <div className="stack">
-      <Card title="Retirement plan" subtitle="How big a fund you need, and what to save each month to get there">
+      <Card title="Retirement plan" subtitle="How big a fund you need, and what to save each month to get there" actions={<div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><UseProfileButton onUse={(q) => { setExp(q.expensesMonthly * 12); setInf(q.inflationPct); setYrs(Math.max(0, q.retireAge - q.age)); setPre(q.expectedReturnPct); setPost(Math.max(q.inflationPct, q.expectedReturnPct - 3)); setSaved(q.investments); }} /><ExcelButton onClick={() => downloadXlsx('finlight-retirement.xlsx', retirementWorkbook(n(exp), n(inf), Math.max(0, n(yrs)), Math.max(1, n(life)), n(pre), n(post), n(saved)))} /></div>}>
         <div className="grid cols-4">
           <NumberField label="Yearly expenses today" value={exp} onChange={setExp} min={0} />
           <NumberField label="Inflation a year (%)" value={inf} onChange={setInf} min={0} max={20} />
@@ -83,6 +88,7 @@ function RetireTool() {
           <NumberField label="Return during retirement (%)" value={post} onChange={setPost} min={0} max={30} />
           <NumberField label="Already saved" value={saved} onChange={setSaved} min={0} />
         </div>
+        <AssumptionNotes items={[['inflation', inf], ['return', pre], ['return', post]]} />
       </Card>
       <div className="grid cols-3">
         <Kpi label="Yearly expenses in the first retirement year" value={fmtMoney(p.firstYearExpenses, cur)} />
@@ -121,6 +127,7 @@ function RentBuyTool() {
           <NumberField label="Return on investments (%)" value={ret} onChange={setRet} min={0} max={30} />
           <NumberField label="Compare after (years)" value={h} onChange={setH} min={1} max={40} />
         </div>
+        <AssumptionNotes items={[['loanRate', rate], ['return', ret]]} />
       </Card>
       <div className="grid cols-4">
         <Kpi label="Monthly loan instalment" value={fmtMoney(r.emi, cur)} />
@@ -255,6 +262,47 @@ function CompsTool() {
         <Kpi label="Equity value from P/E" value={c.equityFromPe === null ? '—' : fmtMoney(c.equityFromPe, cur)} />
       </div>
       {c.skipped.length > 0 && <Callout tone="warn" title={`${c.skipped.length} line(s) could not be read`}>Use the form: Peer A, 9.5, 22</Callout>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Monte Carlo retirement test
+function MonteTool() {
+  const cur = useSettings().settings.currency;
+  const [saved, setSaved] = usePersisted<number | null>('inv.mc.saved', 1_000_000);
+  const [save_, setSave] = usePersisted<number | null>('inv.mc.save', 300_000);
+  const [yrs, setYrs] = usePersisted<number | null>('inv.mc.yrs', 20);
+  const [life, setLife] = usePersisted<number | null>('inv.mc.life', 25);
+  const [exp, setExp] = usePersisted<number | null>('inv.mc.exp', 600_000);
+  const [inf, setInf] = usePersisted<number | null>('inv.mc.inf', 6);
+  const [ret, setRet] = usePersisted<number | null>('inv.mc.ret', 10);
+  const [vol, setVol] = usePersisted<number | null>('inv.mc.vol', 15);
+  const r = monteCarloRetirement({ savedNow: n(saved), savePerYear: n(save_), yearsToRetire: Math.max(0, n(yrs)), yearsInRetirement: Math.max(1, n(life)), expenseNowPerYear: n(exp), inflationPct: n(inf), meanReturnPct: n(ret), volatilityPct: Math.max(0, n(vol)), runs: 2000, seed: 2024 });
+  const tone = r.successPct >= 85 ? 'success' : r.successPct >= 60 ? 'info' : 'warn';
+  return (
+    <div className="stack">
+      <Card title="Will my money last? (2,000 random futures)" subtitle="Markets do not return the same every year. This runs your plan through 2,000 random sequences of returns and counts how often the money lasts." actions={<div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><UseProfileButton onUse={(q) => { setSaved(q.investments); setSave(q.monthlyInvesting * 12); setYrs(Math.max(0, q.retireAge - q.age)); setExp(q.expensesMonthly * 12); setInf(q.inflationPct); setRet(q.expectedReturnPct); }} /></div>}>
+        <div className="grid cols-4">
+          <NumberField label="Saved so far" value={saved} onChange={setSaved} min={0} />
+          <NumberField label="Saving each year" value={save_} onChange={setSave} min={0} />
+          <NumberField label="Years until retirement" value={yrs} onChange={setYrs} min={0} max={60} />
+          <NumberField label="Years in retirement" value={life} onChange={setLife} min={1} max={60} />
+          <NumberField label="Yearly expenses today" value={exp} onChange={setExp} min={0} />
+          <NumberField label="Inflation a year (%)" value={inf} onChange={setInf} min={0} max={20} />
+          <NumberField label="Average return a year (%)" value={ret} onChange={setRet} min={-10} max={30} />
+          <NumberField label="Ups and downs (volatility, %)" value={vol} onChange={setVol} min={0} max={60} hint="About 15 to 20 for a share-heavy mix, 5 to 8 for mostly fixed income." />
+        </div>
+        <AssumptionNotes items={[['inflation', inf], ['return', ret]]} />
+      </Card>
+      <div className="grid cols-4">
+        <Kpi label="Chance the money lasts" value={`${fmtNum(r.successPct, 0)}%`} />
+        <Kpi label="Left at the end, bad case (1 in 10)" value={fmtMoney(r.p10, cur)} hint="In today's money" />
+        <Kpi label="Left at the end, middle case" value={fmtMoney(r.p50, cur)} hint="In today's money" />
+        <Kpi label="Left at the end, good case (1 in 10)" value={fmtMoney(r.p90, cur)} hint="In today's money" />
+      </div>
+      <Callout tone={tone} title={r.successPct >= 85 ? 'The plan holds up in most futures' : r.successPct >= 60 ? 'The plan works in many futures, but not all' : 'The plan runs short too often'}>
+        {r.medianRunOutYear !== null ? `When the money does run out, it is typically in retirement year ${r.medianRunOutYear}. ` : ''}Saving more, retiring a little later or spending a little less all raise the chance. Returns are drawn from a normal curve with the average and volatility you set; real markets have fatter tails, so treat this as a guide, not a promise.
+      </Callout>
     </div>
   );
 }

@@ -3,9 +3,9 @@ import { existsSync, mkdirSync } from 'node:fs';
 
 export const AUTH_FILE = 'e2e/.auth/user.json';
 /** Every page of the signed-in app. */
-export const ALL_PAGES = ['/', '/all', '/projects', '/upload', '/budgeting', '/forecasting', '/variance', '/costing', '/close', '/calendar', '/calculators', '/advisory', '/investing', '/accountant', '/glossary', '/self-check', '/accounting', '/investments', '/markets', '/income-tax', '/gst',
+export const ALL_PAGES = ['/', '/all', '/my-money', '/protect', '/projects', '/upload', '/budgeting', '/forecasting', '/variance', '/costing', '/close', '/calendar', '/calculators', '/advisory', '/investing', '/accountant', '/glossary', '/self-check', '/accounting', '/investments', '/markets', '/income-tax', '/gst',
   '/statements', '/ratios', '/cash-flow', '/red-flags', '/model-check', '/peers', '/scenarios', '/sensitivity', '/dcf', '/investment', '/code-lab', '/assistant',
-  '/ai-health', '/reports', '/learn', '/settings'];
+  '/ai-health', '/reports', '/bottom-line', '/world-tax', '/planner', '/business-tools', '/insights', '/learn', '/settings'];
 export const EMAIL = 'e2e-user@example.com';
 export const PASSWORD = 'e2e-correct-horse-battery-9';
 

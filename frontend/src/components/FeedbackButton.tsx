@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api, problemLog } from '../lib/api';
 import { useToast } from '../lib/toast';
+import { useT } from '../lib/settings';
 import { Modal } from './Modal';
 import { Field } from './ui';
 
@@ -10,6 +11,7 @@ const KINDS = [{ value: 'idea', label: 'An idea' }, { value: 'problem', label: '
 
 /** "Send feedback": a short note to the people who run the app, with the page you were on and, if you choose, the details of the latest error. */
 export function FeedbackButton() {
+  const t = useT();
   const toast = useToast();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
@@ -31,7 +33,7 @@ export function FeedbackButton() {
 
   return (
     <>
-      <button className="btn sm ghost feedback-btn" onClick={() => setOpen(true)}><MessageSquare size={14} />Send feedback</button>
+      <button className="btn sm ghost feedback-btn" onClick={() => setOpen(true)}><MessageSquare size={14} />{t('Send feedback')}</button>
       <Modal open={open} onClose={() => setOpen(false)} title="Send feedback"
         footer={<><button className="btn" onClick={() => setOpen(false)}>Cancel</button><button className="btn primary" onClick={send} disabled={busy || message.trim().length < 3}>{busy ? 'Sending…' : 'Send'}</button></>}>
         <div className="stack">

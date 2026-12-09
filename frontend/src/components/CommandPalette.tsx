@@ -1,9 +1,12 @@
-import { CornerDownLeft, FileText, Keyboard, LogOut, Moon, Search, Settings as SettingsIcon, Bookmark, type LucideIcon } from 'lucide-react';
+import { Calculator, CornerDownLeft, FileText, Keyboard, LogOut, Mic, Moon, Search, Settings as SettingsIcon, Bookmark, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NAV } from '../nav';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { fmtMoney, fmtNum } from '../lib/format';
+import { resolveLang } from '../lib/i18n';
+import type { QuickAnswer } from '../lib/money';
 import { useSettings } from '../lib/settings';
 
 /** Extra words people search by, so "npv" finds Investment Appraisal and "wacc" finds DCF Valuation. */
@@ -16,7 +19,7 @@ const KEYWORDS: Record<string, string> = {
   '/peers': 'compare benchmark companies', '/scenarios': 'base optimistic pessimistic', '/sensitivity': 'tornado heatmap break even what if',
   '/dcf': 'valuation wacc capm terminal value fcff monte carlo reverse', '/investment': 'npv irr mirr payback project appraisal capital budgeting',
   '/investments': 'bond duration option black scholes portfolio sharpe', '/markets': 'share price quote risk var volatility beta',
-  '/income-tax': 'itr tax regime 87a form 16 3cd audit', '/gst': 'gstr 3b gstr 1 2b reconciliation return', '/model-check': 'excel errors formulas audit',
+  '/income-tax': 'itr tax regime 87a form 16 3cd audit', '/bottom-line': 'final results output summary all answers download pdf csv excel html', '/insights': 'chart heatmap calendar sankey flow waterfall anomaly unusual forecast trend biggest changes picture', '/business-tools': 'invoice payroll team cost cash runway loan ready discount vat gst sales tax small business', '/planner': 'debt snowball avalanche credit card emergency fund education raise freelancer net worth subscriptions plan', '/world-tax': 'country tax usa uk china pakistan bangladesh indonesia nigeria brazil mexico japan how to file income tax abroad', '/gst': 'gstr 3b gstr 1 2b reconciliation return', '/model-check': 'excel errors formulas audit',
   '/assistant': 'ai chat claude ask', '/ai-health': 'model status provider', '/reports': 'export pack word pdf excel', '/learn': 'methodology formulas help learn',
   '/investing': 'investing tools xirr sip mutual fund returns retirement corpus rent or buy home loan real return inflation life insurance cover bond price yield duration dividend discount model comparable companies multiples ev ebitda pe',
   '/accountant': 'accountant toolkit cash flow statement indirect method journal entries trial balance payables ageing creditors inventory fifo weighted average audit sample size materiality standard costing variances',
@@ -27,6 +30,8 @@ const KEYWORDS: Record<string, string> = {
   '/all': 'all tools every section tiles home menu list',
   '/calendar': 'compliance calendar due dates deadlines gst return filing reminder tax audit',
   '/close': 'month end close checklist reconcile sign off accounting period',
+  '/my-money': 'my money profile health score emergency fund runway stress test life event job loss marriage child home retirement windfall decision journal statement spending subscriptions budget household',
+  '/protect': 'protect scam ponzi fraud too good to be true guaranteed return fees expense ratio hidden charges loan offer flat rate apr true interest processing fee',
   '/settings': 'password theme dark light export delete account currency background motion',
 };
 
@@ -38,6 +43,11 @@ const SAVED_ROUTE: Record<string, string> = {
 
 interface Entry { id: string; label: string; hint: string; icon: LucideIcon; search: string; run: () => void; section: 'Pages' | 'Files' | 'Saved models' | 'Actions' }
 
+/** Browser speech recognition, where the phone or computer offers it (Chrome, Edge, Safari). */
+type Recog = { lang: string; interimResults: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
+const SpeechRec = typeof window !== 'undefined' ? ((window as unknown as { SpeechRecognition?: new () => Recog; webkitSpeechRecognition?: new () => Recog }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => Recog }).webkitSpeechRecognition) : undefined;
+const SPEECH_LOCALE: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', ta: 'ta-IN', te: 'te-IN', bn: 'bn-IN', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP' };
+
 const matches = (text: string, q: string) => q.toLowerCase().split(/\s+/).filter(Boolean).every((t) => text.includes(t));
 
 /** Jump to any page, recent file or saved model from the keyboard: Ctrl/Cmd + K (or "/"), type a few letters, Enter. */
@@ -46,7 +56,11 @@ export function CommandPalette({ open, onClose, onHelp }: { open: boolean; onClo
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const { update, resolvedTheme } = useSettings();
+  const { update, resolvedTheme, settings } = useSettings();
+  const [answer, setAnswer] = useState<QuickAnswer | null>(null);
+  const [listening, setListening] = useState(false);
+  const spoken = useRef(false);
+  const recog = useRef<Recog | null>(null);
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const [files, setFiles] = useState<{ id: string; name: string; summary: string }[]>([]);
@@ -89,6 +103,36 @@ export function CommandPalette({ open, onClose, onHelp }: { open: boolean; onClo
     if (!open && d.open) d.close();
   }, [open]);
   useEffect(() => setActive(0), [q]);
+  // Typed or spoken sums ("emi 50 lakh 9% 20y") are answered at the top. The parser loads only when needed.
+  useEffect(() => {
+    if (q.trim().length < 4 || !/\d/.test(q)) { setAnswer(null); return; }
+    let alive = true;
+    void import('../lib/money').then((m) => { if (alive) setAnswer(m.quickAnswer(q)); });
+    return () => { alive = false; };
+  }, [q]);
+  const answerText = answer ? (answer.unit === 'money' ? fmtMoney(answer.answer, settings.currency) : answer.unit === 'percent' ? `${fmtNum(answer.answer, 2)}%` : `${fmtNum(answer.answer, 1)} years`) : '';
+  useEffect(() => {
+    if (!spoken.current || !answer || typeof speechSynthesis === 'undefined') return;
+    spoken.current = false;
+    const u = new SpeechSynthesisUtterance(`${answer.title}: ${answerText}`);
+    u.lang = SPEECH_LOCALE[resolveLang(settings.language).code] ?? 'en-IN';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }, [answer, answerText, settings.language]);
+  useEffect(() => { if (!open) recog.current?.stop(); }, [open]);
+  const listen = () => {
+    if (!SpeechRec) return;
+    if (listening) { recog.current?.stop(); return; }
+    const r = new SpeechRec();
+    r.lang = SPEECH_LOCALE[resolveLang(settings.language).code] ?? 'en-IN';
+    r.interimResults = false;
+    r.onresult = (e) => { const t = e.results[0]?.[0]?.transcript ?? ''; spoken.current = true; setQ(t); };
+    r.onend = () => setListening(false);
+    r.onerror = () => setListening(false);
+    recog.current = r;
+    setListening(true);
+    r.start();
+  };
   useEffect(() => { document.getElementById(`palette-opt-${active}`)?.scrollIntoView({ block: 'nearest' }); }, [active]);
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -104,10 +148,17 @@ export function CommandPalette({ open, onClose, onHelp }: { open: boolean; onClo
         <div onKeyDown={onKey}>
           <div className="palette-input">
             <Search size={17} aria-hidden="true" />
-            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pages, files, saved models… try npv, ratios, gst"
+            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search, or type a sum: emi 50 lakh 9% 20y"
               role="combobox" aria-expanded="true" aria-controls="palette-list" aria-activedescendant={results[active] ? `palette-opt-${active}` : undefined} aria-label="Search pages" />
+            {SpeechRec && <button type="button" className={`btn icon sm palette-mic ${listening ? 'on' : ''}`} onClick={listen} aria-pressed={listening} aria-label={listening ? 'Stop listening' : 'Speak your search or sum'}><Mic size={16} /></button>}
             <kbd>Esc</kbd>
           </div>
+          {answer && (
+            <div className="palette-answer" role="status" aria-live="polite">
+              <Calculator size={18} aria-hidden="true" />
+              <div><div className="faint" style={{ fontSize: 12.5 }}>{answer.title}</div><b className="palette-answer-value">{answerText}</b><div className="faint" style={{ fontSize: 12.5 }}>{answer.detail}</div></div>
+            </div>
+          )}
           <ul id="palette-list" role="listbox" className="palette-list">
             {results.map((n, i) => (
               <li key={n.id} id={`palette-opt-${i}`} role="option" aria-selected={i === active} className={i === active ? 'on' : ''}

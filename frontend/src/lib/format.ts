@@ -14,9 +14,17 @@ let numberStyle: NumberStyle = 'auto';
 export function setNumberStyle(s: NumberStyle) {
   numberStyle = s;
 }
-function locale(currency: Currency): string {
+/** Languages whose speakers group digits the way the currency's own country does (English, and Indian languages
+ * with the rupee). Other languages use their own separators, e.g. 1.234.567,89 in German, always with 0-9 digits. */
+const CURRENCY_LED = new Set(['en', 'hi', 'ta', 'te', 'bn']);
+let numberLang = 'en';
+export function setNumberLanguage(code: string) {
+  numberLang = code;
+}
+export function locale(currency: Currency): string {
   if (numberStyle === 'indian') return 'en-IN';
   if (numberStyle === 'international') return currency === 'INR' ? 'en-US' : LOCALE[currency];
+  if (!CURRENCY_LED.has(numberLang)) return `${numberLang}-u-nu-latn`;
   return LOCALE[currency];
 }
 
