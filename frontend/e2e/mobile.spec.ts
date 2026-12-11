@@ -78,7 +78,7 @@ test('the bottom bar reaches home, upload, all tools, search and the menu in one
   await expect(bar).toBeVisible();
   await bar.getByRole('link', { name: 'All tools' }).click();
   await expect(page.getByRole('heading', { name: 'All tools', level: 1 })).toBeVisible();
-  await expect(page.locator('.tool-tile')).toHaveCount(43);
+  await expect(page.locator('.tool-tile')).toHaveCount(62);
   await page.locator('.tool-tile', { hasText: 'Investing Tools' }).click();
   await expect(page).toHaveURL(/\/investing/);
   await bar.getByRole('link', { name: 'Upload' }).click();

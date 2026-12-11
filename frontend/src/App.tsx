@@ -53,6 +53,25 @@ const Protect = lazy(() => import('./pages/Protect').then((m) => ({ default: m.P
 const Calendar = lazy(() => import('./pages/Calendar').then((m) => ({ default: m.Calendar })));
 const CloseChecklist = lazy(() => import('./pages/CloseChecklist').then((m) => ({ default: m.CloseChecklist })));
 const BottomLine = lazy(() => import('./pages/BottomLine').then((m) => ({ default: m.BottomLine })));
+const Borrowing = lazy(() => import('./pages/Borrowing').then((m) => ({ default: m.Borrowing })));
+const Everyday = lazy(() => import('./pages/Everyday').then((m) => ({ default: m.Everyday })));
+const Protection = lazy(() => import('./pages/Protection').then((m) => ({ default: m.Protection })));
+const LifeStages = lazy(() => import('./pages/LifeStages').then((m) => ({ default: m.LifeStages })));
+const Bookkeeping = lazy(() => import('./pages/Bookkeeping').then((m) => ({ default: m.Bookkeeping })));
+const AnalysisLab = lazy(() => import('./pages/AnalysisLab').then((m) => ({ default: m.AnalysisLab })));
+const GrowthTools = lazy(() => import('./pages/GrowthTools').then((m) => ({ default: m.GrowthTools })));
+const DeviceData = lazy(() => import('./pages/DeviceData').then((m) => ({ default: m.DeviceData })));
+const Practice = lazy(() => import('./pages/Practice').then((m) => ({ default: m.Practice })));
+const MoneyLog = lazy(() => import('./pages/MoneyLog').then((m) => ({ default: m.MoneyLog })));
+const BudgetVsActual = lazy(() => import('./pages/BudgetVsActual').then((m) => ({ default: m.BudgetVsActual })));
+const MonthlyReport = lazy(() => import('./pages/MonthlyReport').then((m) => ({ default: m.MonthlyReport })));
+const Bills = lazy(() => import('./pages/Bills').then((m) => ({ default: m.Bills })));
+const NetWorthHistory = lazy(() => import('./pages/NetWorthHistory').then((m) => ({ default: m.NetWorthHistory })));
+const Invoices = lazy(() => import('./pages/Invoices').then((m) => ({ default: m.Invoices })));
+const TaxFolder = lazy(() => import('./pages/TaxFolder').then((m) => ({ default: m.TaxFolder })));
+const Goals = lazy(() => import('./pages/Goals').then((m) => ({ default: m.Goals })));
+const SharedExpenses = lazy(() => import('./pages/SharedExpenses').then((m) => ({ default: m.SharedExpenses })));
+const Today = lazy(() => import('./pages/Today').then((m) => ({ default: m.Today })));
 const Insights = lazy(() => import('./pages/Insights').then((m) => ({ default: m.Insights })));
 const BusinessTools = lazy(() => import('./pages/BusinessTools').then((m) => ({ default: m.BusinessTools })));
 const Planner = lazy(() => import('./pages/Planner').then((m) => ({ default: m.Planner })));
@@ -162,6 +181,25 @@ function Gate() {
                 <Route path="planner" element={<Planner />} />
                 <Route path="business-tools" element={<BusinessTools />} />
                 <Route path="insights" element={<Insights />} />
+                <Route path="today" element={<Today />} />
+                <Route path="shared" element={<SharedExpenses />} />
+                <Route path="goals" element={<Goals />} />
+                <Route path="tax-folder" element={<TaxFolder />} />
+                <Route path="invoices" element={<Invoices />} />
+                <Route path="net-worth" element={<NetWorthHistory />} />
+                <Route path="bills" element={<Bills />} />
+                <Route path="monthly-report" element={<MonthlyReport />} />
+                <Route path="budget-vs-actual" element={<BudgetVsActual />} />
+                <Route path="money-log" element={<MoneyLog />} />
+                <Route path="practice" element={<Practice />} />
+                <Route path="device-data" element={<DeviceData />} />
+                <Route path="growth-tools" element={<GrowthTools />} />
+                <Route path="analysis-lab" element={<AnalysisLab />} />
+                <Route path="bookkeeping" element={<Bookkeeping />} />
+                <Route path="protection" element={<Protection />} />
+                <Route path="life-stages" element={<LifeStages />} />
+                <Route path="borrowing" element={<Borrowing />} />
+                <Route path="everyday" element={<Everyday />} />
                 <Route path="learn" element={<Learning />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<EmptyState icon={<Compass size={22} />} title="Page not found" action={<Link className="btn" to="/">Go to Overview</Link>}>That address does not exist.</EmptyState>} />

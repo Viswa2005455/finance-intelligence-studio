@@ -5,7 +5,7 @@ export const AUTH_FILE = 'e2e/.auth/user.json';
 /** Every page of the signed-in app. */
 export const ALL_PAGES = ['/', '/all', '/my-money', '/protect', '/projects', '/upload', '/budgeting', '/forecasting', '/variance', '/costing', '/close', '/calendar', '/calculators', '/advisory', '/investing', '/accountant', '/glossary', '/self-check', '/accounting', '/investments', '/markets', '/income-tax', '/gst',
   '/statements', '/ratios', '/cash-flow', '/red-flags', '/model-check', '/peers', '/scenarios', '/sensitivity', '/dcf', '/investment', '/code-lab', '/assistant',
-  '/ai-health', '/reports', '/bottom-line', '/world-tax', '/planner', '/business-tools', '/insights', '/learn', '/settings'];
+  '/ai-health', '/reports', '/bottom-line', '/world-tax', '/planner', '/business-tools', '/insights', '/today', '/shared', '/goals', '/tax-folder', '/invoices', '/net-worth', '/bills', '/monthly-report', '/budget-vs-actual', '/money-log', '/practice', '/device-data', '/growth-tools', '/analysis-lab', '/bookkeeping', '/protection', '/life-stages', '/borrowing', '/everyday', '/learn', '/settings'];
 export const EMAIL = 'e2e-user@example.com';
 export const PASSWORD = 'e2e-correct-horse-battery-9';
 
