@@ -33,7 +33,7 @@ export const KEYS = [
   'Home', 'Upload', 'Menu', 'Search', 'Pinned', 'Language', 'Send feedback', 'Sign out', 'What it is', 'Why use it', 'About',
   'Every part of Finlight in one place. Tap a tile to open it.',
   // added later
-  'My Money', 'Protect My Money', 'Bottom Line', 'Tax around the world', 'Money planner', 'Business tools', 'Charts and insights', 'Borrowing tools', 'Everyday helpers', 'Insurance and protection', 'Life stages', 'Bookkeeping tools', 'Analysis lab', 'Growth tools', 'My data on this device', 'Practice quiz', 'Money log', 'Budget vs actual', 'Monthly report', 'Bills and reminders', 'Net worth history', 'Invoices: who owes me', 'Tax folder', 'Savings goals', 'Shared expenses', 'Today',
+  'My Money', 'Protect My Money', 'Bottom Line', 'Tax around the world', 'Money planner', 'Business tools', 'Charts and insights', 'Borrowing tools', 'Everyday helpers', 'Insurance and protection', 'Life stages', 'Bookkeeping tools', 'Analysis lab', 'Growth tools', 'My data on this device', 'Practice quiz', 'Money log', 'Budget vs actual', 'Monthly report', 'Bills and reminders', 'Net worth history', 'Invoices: who owes me', 'Tax folder', 'Savings goals', 'Shared expenses', 'Today', 'Holdings and debts', 'Household', 'Money log reports', 'All pages', 'Shop book', 'Money habits', 'About Finlight', 'Money lessons', 'Everyday calculators', 'Life events and help',
 ] as const;
 
 type Row = readonly string[];
@@ -49,6 +49,11 @@ const T: Record<string, Row> = {
     'होम', 'अपलोड', 'मेन्यू', 'खोजें', 'पिन किए गए', 'भाषा', 'प्रतिक्रिया भेजें', 'साइन आउट', 'यह क्या है', 'क्यों उपयोग करें', 'के बारे में',
     'Finlight का हर हिस्सा एक जगह। खोलने के लिए किसी टाइल पर टैप करें।',
     'मेरा पैसा', 'अपने पैसे की सुरक्षा', 'निचोड़ (सभी नतीजे)', 'दुनिया भर में टैक्स', 'पैसे की योजना', 'व्यापार उपकरण', 'चार्ट और जानकारी', 'उधार के उपकरण', 'रोज़मर्रा के सहायक', 'बीमा और सुरक्षा', 'जीवन के पड़ाव', 'बहीखाता उपकरण', 'विश्लेषण प्रयोगशाला', 'विकास के उपकरण', 'इस डिवाइस पर मेरा डेटा', 'अभ्यास प्रश्नोत्तरी', 'खर्च का लेखा', 'बजट बनाम वास्तविक', 'मासिक रिपोर्ट', 'बिल और रिमाइंडर', 'नेट वर्थ इतिहास', 'इनवॉइस: मुझे कौन देगा', 'टैक्स फ़ोल्डर', 'बचत लक्ष्य', 'साझा खर्च', 'आज',
+    'निवेश और कर्ज़',
+    'घर-परिवार', 'खर्च लेखा रिपोर्ट',
+    'सभी पेज',
+    'दुकान की बही', 'पैसे की आदतें', 'Finlight के बारे में', 'पैसे के पाठ',
+    'रोज़ के कैलकुलेटर', 'जीवन की घटनाएँ और मदद',
   ],
   ta: [
     'கண்ணோட்டம்', 'அனைத்து கருவிகள்', 'என் திட்டங்கள்', 'பதிவேற்றம் & பகுப்பாய்வு', 'வரவு செலவுத் திட்டம்', 'முன்கணிப்பு', 'மாறுபாடு பகுப்பாய்வு', 'செலவு & மேலாண்மைக் கணக்கியல்',
@@ -61,6 +66,11 @@ const T: Record<string, Row> = {
     'முகப்பு', 'பதிவேற்றம்', 'பட்டியல்', 'தேடல்', 'பொருத்தப்பட்டவை', 'மொழி', 'கருத்து அனுப்பு', 'வெளியேறு', 'இது என்ன', 'ஏன் பயன்படுத்த வேண்டும்', 'பற்றி',
     'Finlight-இன் அனைத்துப் பகுதிகளும் ஒரே இடத்தில். திறக்க ஒரு ஓடுவைத் தட்டவும்.',
     'என் பணம்', 'உங்கள் பணத்தைப் பாதுகாக்க', 'இறுதி முடிவு', 'உலக நாடுகளின் வரி', 'பண திட்டமிடல்', 'வணிக கருவிகள்', 'வரைபடங்கள் மற்றும் நுண்ணறிவு', 'கடன் கருவிகள்', 'அன்றாட உதவிகள்', 'காப்பீடு மற்றும் பாதுகாப்பு', 'வாழ்க்கை கட்டங்கள்', 'கணக்குப் பதிவு கருவிகள்', 'பகுப்பாய்வு ஆய்வகம்', 'வளர்ச்சி கருவிகள்', 'இந்தச் சாதனத்தில் என் தரவு', 'பயிற்சி வினாடி வினா', 'பணப் பதிவேடு', 'வரவுசெலவு vs உண்மை', 'மாதாந்திர அறிக்கை', 'பில்கள் மற்றும் நினைவூட்டல்கள்', 'நிகர மதிப்பு வரலாறு', 'விலைப்பட்டியல்: யார் தர வேண்டும்', 'வரி கோப்புறை', 'சேமிப்பு இலக்குகள்', 'பகிர்ந்த செலவுகள்', 'இன்று',
+    'முதலீடுகளும் கடன்களும்',
+    'குடும்பம்', 'செலவு பதிவு அறிக்கைகள்',
+    'அனைத்து பக்கங்கள்',
+    'கடை கணக்கு', 'பணப் பழக்கங்கள்', 'Finlight பற்றி', 'பணப் பாடங்கள்',
+    'தினசரி கணிப்பான்கள்', 'வாழ்க்கை நிகழ்வுகள் மற்றும் உதவி',
   ],
   te: [
     'అవలోకనం', 'అన్ని సాధనాలు', 'నా ప్రాజెక్టులు', 'అప్‌లోడ్ & విశ్లేషణ', 'బడ్జెట్', 'అంచనా', 'వ్యత్యాస విశ్లేషణ', 'వ్యయ & నిర్వహణ అకౌంటింగ్',
@@ -73,6 +83,11 @@ const T: Record<string, Row> = {
     'హోమ్', 'అప్‌లోడ్', 'మెనూ', 'శోధన', 'పిన్ చేసినవి', 'భాష', 'అభిప్రాయం పంపండి', 'సైన్ అవుట్', 'ఇది ఏమిటి', 'ఎందుకు ఉపయోగించాలి', 'గురించి',
     'Finlight యొక్క ప్రతి భాగం ఒకే చోట. తెరవడానికి ఒక టైల్‌ను నొక్కండి.',
     'నా డబ్బు', 'మీ డబ్బును రక్షించుకోండి', 'తుది ఫలితం', 'ప్రపంచ దేశాల పన్ను', 'డబ్బు ప్రణాళిక', 'వ్యాపార సాధనాలు', 'చార్టులు మరియు అంతర్దృష్టులు', 'రుణ సాధనాలు', 'రోజువారీ సహాయకాలు', 'బీమా మరియు రక్షణ', 'జీవిత దశలు', 'బుక్‌కీపింగ్ సాధనాలు', 'విశ్లేషణ ప్రయోగశాల', 'వృద్ధి సాధనాలు', 'ఈ పరికరంలో నా డేటా', 'సాధన క్విజ్', 'డబ్బు లాగ్', 'బడ్జెట్ vs వాస్తవం', 'నెలవారీ నివేదిక', 'బిల్లులు మరియు రిమైండర్లు', 'నికర విలువ చరిత్ర', 'ఇన్వాయిస్‌లు: నాకు ఎవరు ఇవ్వాలి', 'పన్ను ఫోల్డర్', 'పొదుపు లక్ష్యాలు', 'పంచుకున్న ఖర్చులు', 'ఈరోజు',
+    'పెట్టుబడులు మరియు అప్పులు',
+    'కుటుంబం', 'ఖర్చుల నివేదికలు',
+    'అన్ని పేజీలు',
+    'దుకాణం పుస్తకం', 'డబ్బు అలవాట్లు', 'Finlight గురించి', 'డబ్బు పాఠాలు',
+    'రోజువారీ కాలిక్యులేటర్లు', 'జీవిత సంఘటనలు మరియు సహాయం',
   ],
   bn: [
     'সারসংক্ষেপ', 'সব টুল', 'আমার প্রকল্প', 'আপলোড ও বিশ্লেষণ', 'বাজেট', 'পূর্বাভাস', 'পার্থক্য বিশ্লেষণ', 'খরচ ও ব্যবস্থাপনা হিসাব',
@@ -85,6 +100,11 @@ const T: Record<string, Row> = {
     'হোম', 'আপলোড', 'মেনু', 'খুঁজুন', 'পিন করা', 'ভাষা', 'মতামত পাঠান', 'সাইন আউট', 'এটি কী', 'কেন ব্যবহার করবেন', 'সম্পর্কে',
     'Finlight-এর সব অংশ এক জায়গায়। খুলতে একটি টাইলে ট্যাপ করুন।',
     'আমার টাকা', 'আপনার টাকা সুরক্ষিত রাখুন', 'চূড়ান্ত ফলাফল', 'বিশ্বের বিভিন্ন দেশের কর', 'অর্থ পরিকল্পনা', 'ব্যবসার সরঞ্জাম', 'চার্ট ও অন্তর্দৃষ্টি', 'ঋণের সরঞ্জাম', 'প্রতিদিনের সহায়ক', 'বীমা ও সুরক্ষা', 'জীবনের ধাপ', 'হিসাব লেখার সরঞ্জাম', 'বিশ্লেষণ ল্যাব', 'প্রবৃদ্ধির সরঞ্জাম', 'এই ডিভাইসে আমার ডেটা', 'অনুশীলন কুইজ', 'অর্থের খাতা', 'বাজেট বনাম প্রকৃত', 'মাসিক প্রতিবেদন', 'বিল ও অনুস্মারক', 'নিট সম্পদের ইতিহাস', 'ইনভয়েস: কে আমাকে দেবে', 'ট্যাক্স ফোল্ডার', 'সঞ্চয়ের লক্ষ্য', 'ভাগ করা খরচ', 'আজ',
+    'বিনিয়োগ ও ঋণ',
+    'পরিবার ও সংসার', 'খরচের হিসাবের রিপোর্ট',
+    'সব পাতা',
+    'দোকানের খাতা', 'টাকার অভ্যাস', 'Finlight সম্পর্কে', 'টাকার পাঠ',
+    'দৈনন্দিন ক্যালকুলেটর', 'জীবনের ঘটনা ও সাহায্য',
   ],
   es: [
     'Resumen', 'Todas las herramientas', 'Mis proyectos', 'Subir y analizar', 'Presupuestos', 'Previsiones', 'Análisis de desviaciones', 'Contabilidad de costes y de gestión',
@@ -97,6 +117,11 @@ const T: Record<string, Row> = {
     'Inicio', 'Subir', 'Menú', 'Buscar', 'Fijados', 'Idioma', 'Enviar comentarios', 'Cerrar sesión', 'Qué es', 'Para qué sirve', 'Acerca de',
     'Todo Finlight en un solo lugar. Toca un recuadro para abrirlo.',
     'Mi dinero', 'Protege tu dinero', 'Resultado final', 'Impuestos en el mundo', 'Planificador de dinero', 'Herramientas de negocio', 'Gráficos y análisis', 'Herramientas de préstamos', 'Ayudas cotidianas', 'Seguros y protección', 'Etapas de la vida', 'Herramientas de contabilidad básica', 'Laboratorio de análisis', 'Herramientas de crecimiento', 'Mis datos en este dispositivo', 'Cuestionario de práctica', 'Registro de dinero', 'Presupuesto vs real', 'Informe mensual', 'Facturas y recordatorios', 'Historial de patrimonio neto', 'Facturas: quién me debe', 'Carpeta fiscal', 'Metas de ahorro', 'Gastos compartidos', 'Hoy',
+    'Inversiones y deudas',
+    'Hogar', 'Informes del registro',
+    'Todas las páginas',
+    'Libro de la tienda', 'Hábitos de dinero', 'Acerca de Finlight', 'Lecciones de dinero',
+    'Calculadoras cotidianas', 'Eventos de vida y ayuda',
   ],
   fr: [
     'Vue d’ensemble', 'Tous les outils', 'Mes projets', 'Importer et analyser', 'Budgets', 'Prévisions', 'Analyse des écarts', 'Comptabilité de gestion et des coûts',
@@ -109,6 +134,11 @@ const T: Record<string, Row> = {
     'Accueil', 'Importer', 'Menu', 'Rechercher', 'Épinglés', 'Langue', 'Envoyer un avis', 'Se déconnecter', 'Ce que c’est', 'À quoi ça sert', 'À propos',
     'Tout Finlight au même endroit. Touchez une vignette pour l’ouvrir.',
     'Mon argent', 'Protégez votre argent', 'Bilan final', 'Impôts dans le monde', "Planificateur d'argent", 'Outils pour entreprise', 'Graphiques et analyses', "Outils d'emprunt", 'Aides du quotidien', 'Assurance et protection', 'Étapes de la vie', 'Outils de tenue de livres', 'Labo d\'analyse', 'Outils de croissance', 'Mes données sur cet appareil', 'Quiz d’entraînement', 'Journal d’argent', 'Budget et réel', 'Rapport mensuel', 'Factures et rappels', 'Historique du patrimoine net', 'Factures : qui me doit', 'Dossier fiscal', "Objectifs d'épargne", 'Dépenses partagées', 'Aujourd\'hui',
+    'Placements et dettes',
+    'Foyer', 'Rapports du journal',
+    'Toutes les pages',
+    'Livre de la boutique', 'Habitudes d\'argent', 'À propos de Finlight', 'Leçons d\'argent',
+    'Calculatrices du quotidien', 'Événements de vie et aide',
   ],
   de: [
     'Übersicht', 'Alle Werkzeuge', 'Meine Projekte', 'Hochladen und analysieren', 'Budgetierung', 'Prognosen', 'Abweichungsanalyse', 'Kosten- und Managementrechnung',
@@ -121,6 +151,11 @@ const T: Record<string, Row> = {
     'Start', 'Hochladen', 'Menü', 'Suchen', 'Angeheftet', 'Sprache', 'Feedback senden', 'Abmelden', 'Was es ist', 'Wozu es dient', 'Über',
     'Alles von Finlight an einem Ort. Tippen Sie auf eine Kachel, um sie zu öffnen.',
     'Mein Geld', 'Geld schützen', 'Fazit', 'Steuern weltweit', 'Geldplaner', 'Geschäftswerkzeuge', 'Diagramme und Einblicke', 'Kredit-Werkzeuge', 'Alltagshelfer', 'Versicherung und Schutz', 'Lebensphasen', 'Buchführungs-Werkzeuge', 'Analyse-Labor', 'Wachstums-Werkzeuge', 'Meine Daten auf diesem Gerät', 'Übungsquiz', 'Geldprotokoll', 'Budget und Ist', 'Monatsbericht', 'Rechnungen und Erinnerungen', 'Vermögensverlauf', 'Rechnungen: wer mir noch zahlt', 'Steuermappe', 'Sparziele', 'Gemeinsame Ausgaben', 'Heute',
+    'Anlagen und Schulden',
+    'Haushalt', 'Berichte aus dem Kassenbuch',
+    'Alle Seiten',
+    'Ladenbuch', 'Geldgewohnheiten', 'Über Finlight', 'Geldlektionen',
+    'Alltagsrechner', 'Lebensereignisse und Hilfe',
   ],
   pt: [
     'Visão geral', 'Todas as ferramentas', 'Meus projetos', 'Enviar e analisar', 'Orçamentos', 'Previsões', 'Análise de variações', 'Contabilidade de custos e gerencial',
@@ -133,6 +168,11 @@ const T: Record<string, Row> = {
     'Início', 'Enviar', 'Menu', 'Buscar', 'Fixados', 'Idioma', 'Enviar comentário', 'Sair', 'O que é', 'Para que serve', 'Sobre',
     'Todo o Finlight em um só lugar. Toque em um bloco para abri-lo.',
     'Meu dinheiro', 'Proteja seu dinheiro', 'Resultado final', 'Impostos pelo mundo', 'Planejador financeiro', 'Ferramentas de negócio', 'Gráficos e análises', 'Ferramentas de empréstimo', 'Ajudas do dia a dia', 'Seguros e proteção', 'Fases da vida', 'Ferramentas de escrituração', 'Laboratório de análise', 'Ferramentas de crescimento', 'Meus dados neste dispositivo', 'Questionário de prática', 'Registro de dinheiro', 'Orçamento vs real', 'Relatório mensal', 'Contas e lembretes', 'Histórico do patrimônio líquido', 'Faturas: quem me deve', 'Pasta de impostos', 'Metas de poupança', 'Despesas compartilhadas', 'Hoje',
+    'Investimentos e dívidas',
+    'Casa e família', 'Relatórios do registro',
+    'Todas as páginas',
+    'Livro da loja', 'Hábitos de dinheiro', 'Sobre o Finlight', 'Lições de dinheiro',
+    'Calculadoras do dia a dia', 'Eventos da vida e ajuda',
   ],
   ar: [
     'نظرة عامة', 'كل الأدوات', 'مشاريعي', 'الرفع والتحليل', 'الموازنة', 'التنبؤ', 'تحليل الانحرافات', 'محاسبة التكاليف والإدارة',
@@ -145,6 +185,11 @@ const T: Record<string, Row> = {
     'الرئيسية', 'رفع', 'القائمة', 'بحث', 'المثبتة', 'اللغة', 'إرسال ملاحظات', 'تسجيل الخروج', 'ما هو', 'لماذا تستخدمه', 'حول',
     'كل أجزاء Finlight في مكان واحد. اضغط على أي مربع لفتحه.',
     'أموالي', 'احمِ أموالك', 'الخلاصة', 'الضرائب حول العالم', 'مخطط المال', 'أدوات الأعمال', 'الرسوم والرؤى', 'أدوات الاقتراض', 'مساعدات يومية', 'التأمين والحماية', 'مراحل الحياة', 'أدوات مسك الدفاتر', 'مختبر التحليل', 'أدوات النمو', 'بياناتي على هذا الجهاز', 'اختبار تدريبي', 'سجل المال', 'الميزانية مقابل الفعلي', 'التقرير الشهري', 'الفواتير والتذكيرات', 'سجل صافي الثروة', 'الفواتير: من يدين لي', 'ملف الضرائب', 'أهداف الادخار', 'المصروفات المشتركة', 'اليوم',
+    'الاستثمارات والديون',
+    'الأسرة والمنزل', 'تقارير سجل المال',
+    'كل الصفحات',
+    'دفتر المتجر', 'عادات المال', 'حول Finlight', 'دروس في المال',
+    'حاسبات يومية', 'أحداث الحياة والمساعدة',
   ],
   zh: [
     '概览', '全部工具', '我的项目', '上传与分析', '预算', '预测', '差异分析', '成本与管理会计',
@@ -157,6 +202,11 @@ const T: Record<string, Row> = {
     '首页', '上传', '菜单', '搜索', '已固定', '语言', '发送反馈', '退出登录', '这是什么', '为何使用', '关于',
     'Finlight 的所有功能都在这里。点按一个方块即可打开。',
     '我的财务', '保护你的钱', '最终结果', '各国税务', '理财规划', '商业工具', '图表与洞察', '借贷工具', '日常助手', '保险与保障', '人生阶段', '记账工具', '分析实验室', '增长工具', '我在此设备上的数据', '练习测验', '收支记录', '预算与实际', '月度报告', '账单与提醒', '净资产历史', '发票：谁欠我钱', '税务文件夹', '储蓄目标', '共同开销', '今天',
+    '投资与债务',
+    '家庭', '记账报告',
+    '所有页面',
+    '店铺账本', '理财习惯', '关于 Finlight', '理财课程',
+    '日常计算器', '人生大事与帮助',
   ],
   ja: [
     '概要', 'すべてのツール', 'マイプロジェクト', 'アップロードと分析', '予算', '予測', '差異分析', '原価・管理会計',
@@ -169,6 +219,11 @@ const T: Record<string, Row> = {
     'ホーム', 'アップロード', 'メニュー', '検索', 'ピン留め', '言語', 'フィードバックを送る', 'サインアウト', 'これは何か', '使う理由', '概要について',
     'Finlight のすべてがここに。タイルをタップして開きます。',
     'マイマネー', 'お金を守る', '最終結果', '世界の税金', 'マネープランナー', 'ビジネスツール', 'グラフとインサイト', '借入ツール', '日常のお助け', '保険と保障', 'ライフステージ', '簿記ツール', '分析ラボ', '成長ツール', 'この端末の自分のデータ', '練習クイズ', 'お金の記録', '予算と実績', '月次レポート', '請求書とリマインダー', '純資産の推移', '請求書：誰が未払いか', '税務フォルダ', '貯蓄目標', '割り勘', '今日',
+    '投資と借入',
+    '家計と家族', '家計簿レポート',
+    'すべてのページ',
+    'お店の帳簿', 'お金の習慣', 'Finlight について', 'お金のレッスン',
+    '日常の計算機', 'ライフイベントとヘルプ',
   ],
 };
 

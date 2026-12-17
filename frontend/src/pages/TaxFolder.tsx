@@ -8,7 +8,9 @@ import {
 import { taxCandidates } from '../lib/links';
 import type { Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
+import { TaxExtras } from '../components/TaxInvestExtras';
 import { usePersisted } from '../lib/usePersisted';
+import { TaxTools } from '../components/TaxTools';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const id = () => Math.random().toString(36).slice(2, 10);
@@ -154,6 +156,8 @@ export function TaxFolder() {
             <tbody>{cmp.map((r) => <tr key={r.category}><td>{r.category}</td><td className="num">{fmt(r.now)}</td><td className="num">{fmt(r.before)}</td><td className="num">{r.change > 0 ? '+' : ''}{fmt(r.change)}</td></tr>)}</tbody></table></div>
         </Card>)}
 
+      <TaxTools today={today()} fmt={(n) => fmtMoney(n, cur, 0)} fyStart={startMonth === 4 ? year : +today().slice(0, 4) - (+today().slice(5, 7) < 4 ? 1 : 0)} folderCsv={toCsv(mine)} yearLabel={label.replace(/\W+/g, '-')} />
+      <TaxExtras />
       <p className="faint" style={{ fontSize: 12.5 }}>Receipts themselves are not stored here, only whether you have kept them. Keep the paper or photos somewhere safe. Use the backup page to keep a copy of this list.</p>
     </div>
   );

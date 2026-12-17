@@ -1,5 +1,5 @@
 /** A personal money log kept on this device: entries, summaries, recurring charges, CSV in and out. */
-export interface Txn { id: string; date: string; kind: 'in' | 'out'; amount: number; category: string; note: string }
+export interface Txn { id: string; date: string; kind: 'in' | 'out'; amount: number; category: string; note: string; account?: string; reimb?: 'owed' | 'paid' }
 
 export const CATEGORIES = ['Food', 'Rent', 'Bills', 'Transport', 'Health', 'Shopping', 'Fun', 'Education', 'Savings', 'Other'];
 const r2 = (n: number) => Math.round(n * 100) / 100;

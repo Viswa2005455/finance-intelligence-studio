@@ -1,5 +1,5 @@
 /** Savings goals kept on this device: what you are saving for, what is put aside, and when you would get there at the current pace. */
-export interface Deposit { date: string; amount: number }
+export interface Deposit { date: string; amount: number; by?: string; reason?: string }
 export interface Goal { id: string; name: string; target: number; deadline: string | null; monthly: number | null; deposits: Deposit[]; start: string }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -62,7 +62,7 @@ export const plannedPerMonth = (list: Goal[]) => r2(list.filter((g) => !isDone(g
 
 // ---------------------------------------------------------------- upgrades
 /** Optional fields kept on a goal: a priority (1 = first), an interest rate a year and a pause flag. */
-export interface GoalExtras { priority?: number; ratePct?: number | null; paused?: boolean }
+export interface GoalExtras { priority?: number; ratePct?: number | null; paused?: boolean; photo?: string; archived?: boolean; changes?: { date: string; text: string }[] }
 export type FullGoal = Goal & GoalExtras;
 
 /** Hands out a lump sum to goals in priority order, filling each before moving on. Paused and finished goals are skipped. */

@@ -1,7 +1,7 @@
 import {
   LayoutGrid, LayoutDashboard, FolderKanban, Wallet, TrendingUp, GitCompareArrows, FileSpreadsheet, Percent, Layers, SlidersHorizontal,
   Calculator, Landmark, Droplets, UploadCloud, Code2, Bot, FileText, GraduationCap, Settings as SettingsIcon, ShieldAlert, Users, FileSearch, Factory, BookOpenCheck, LineChart, ChartCandlestick, Receipt, ReceiptIndianRupee, Activity, ListChecks, CalendarClock, Globe, ClipboardCheck, Calculator as CalcIcon, Briefcase, PiggyBank, NotebookPen, HeartPulse, ShieldCheck, Target, Store, BarChart3, Banknote, Coffee, Compass, BookOpen, FlaskConical, Rocket, HardDrive, Brain, ScrollText, Gauge, CalendarRange, AlarmClock, Scale, FileClock, FolderArchive, Trophy, UsersRound, Sun,
-  type LucideIcon,
+  Coins, Home, ListTree, Sprout, BadgeInfo, Lightbulb, LifeBuoy, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem { to: string; label: string; icon: LucideIcon; ready: boolean; group: string }
@@ -10,6 +10,8 @@ export interface NavItem { to: string; label: string; icon: LucideIcon; ready: b
 export const NAV: NavItem[] = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, ready: true, group: 'Workspace' },
   { to: '/all', label: 'All tools', icon: LayoutGrid, ready: true, group: 'Workspace' },
+  { to: '/about', label: 'About Finlight', icon: BadgeInfo, ready: true, group: 'Workspace' },
+  { to: '/sitemap', label: 'All pages', icon: ListTree, ready: true, group: 'Workspace' },
   { to: '/today', label: 'Today', icon: Sun, ready: true, group: 'Workspace' },
   { to: '/my-money', label: 'My Money', icon: HeartPulse, ready: true, group: 'Workspace' },
   { to: '/projects', label: 'My Projects', icon: FolderKanban, ready: true, group: 'Workspace' },
@@ -27,6 +29,11 @@ export const NAV: NavItem[] = [
   { to: '/budget-vs-actual', label: 'Budget vs actual', icon: Gauge, ready: true, group: 'Planning' },
   { to: '/bills', label: 'Bills and reminders', icon: AlarmClock, ready: true, group: 'Planning' },
   { to: '/net-worth', label: 'Net worth history', icon: Scale, ready: true, group: 'Planning' },
+  { to: '/household', label: 'Household', icon: Home, ready: true, group: 'Planning' },
+  { to: '/review', label: 'Money log reports', icon: BarChart3, ready: true, group: 'Planning' },
+  { to: '/shop', label: 'Shop book', icon: Store, ready: true, group: 'Planning' },
+  { to: '/habits', label: 'Money habits', icon: Sprout, ready: true, group: 'Planning' },
+  { to: '/holdings', label: 'Holdings and debts', icon: Coins, ready: true, group: 'Planning' },
   { to: '/invoices', label: 'Invoices: who owes me', icon: FileClock, ready: true, group: 'Planning' },
   { to: '/tax-folder', label: 'Tax folder', icon: FolderArchive, ready: true, group: 'Planning' },
   { to: '/goals', label: 'Savings goals', icon: Trophy, ready: true, group: 'Planning' },
@@ -65,6 +72,9 @@ export const NAV: NavItem[] = [
   { to: '/ai-health', label: 'AI Model Health', icon: Activity, ready: true, group: 'Tools' },
   { to: '/monthly-report', label: 'Monthly report', icon: CalendarRange, ready: true, group: 'Tools' },
   { to: '/reports', label: 'Reports & Exports', icon: FileText, ready: true, group: 'Tools' },
+  { to: '/calcs', label: 'Everyday calculators', icon: Calculator, ready: true, group: 'Reference' },
+  { to: '/life', label: 'Life events and help', icon: LifeBuoy, ready: true, group: 'Reference' },
+  { to: '/lessons', label: 'Money lessons', icon: Lightbulb, ready: true, group: 'Reference' },
   { to: '/glossary', label: 'Glossary', icon: GraduationCap, ready: true, group: 'Reference' },
   { to: '/self-check', label: 'Self-check', icon: ShieldAlert, ready: true, group: 'Reference' },
   { to: '/learn', label: 'Methodology Library', icon: GraduationCap, ready: true, group: 'Reference' },

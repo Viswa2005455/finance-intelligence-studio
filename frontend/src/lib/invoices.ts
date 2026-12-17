@@ -1,7 +1,9 @@
 /** Invoices you have sent and who still owes you, kept on this device. Amounts are typed figures, nothing is fetched. */
 export interface Payment { date: string; amount: number }
 /** `writeOff` is an amount you have given up on collecting. `repeat` makes a copy each month when this one is marked paid. */
-export interface Invoice { id: string; customer: string; ref: string; issued: string; due: string; amount: number; payments: Payment[]; writeOff?: number; repeat?: 'monthly' }
+export interface Line { desc: string; qty: number; rate: number; discountPct?: number; taxPct?: number }
+export interface Credit { date: string; amount: number; reason: string }
+export interface Invoice { id: string; customer: string; ref: string; issued: string; due: string; amount: number; payments: Payment[]; writeOff?: number; repeat?: 'monthly'; lines?: Line[]; credits?: Credit[]; project?: string }
 
 const MS = 86400000;
 const utc = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
@@ -13,7 +15,8 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export const paidTotal = (i: Invoice) => r2(i.payments.reduce((s, p) => s + p.amount, 0));
 /** What is still owed. Never below zero, even if someone overpays. */
-export const balance = (i: Invoice) => Math.max(0, r2(i.amount - paidTotal(i) - (i.writeOff ?? 0)));
+export const creditTotal = (i: Invoice) => r2((i.credits ?? []).reduce((s, c) => s + c.amount, 0));
+export const balance = (i: Invoice) => Math.max(0, r2(i.amount - paidTotal(i) - (i.writeOff ?? 0) - creditTotal(i)));
 export const isSettled = (i: Invoice) => balance(i) === 0;
 
 export type State = 'settled' | 'overdue' | 'due-soon' | 'open';

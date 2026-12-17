@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { Badge, Callout, Card, Field, Kpi, PageHeader } from '../components/ui';
 import { buildBackup, decryptBackup, encryptBackup, parseBackup, restoreBackup, strongEnough, summarize, wipe, type Backup, type Encrypted } from '../lib/deviceData';
 import { downloadFile } from '../lib/format';
+import { StorageTools } from '../components/StorageTools';
+import { DataSafetyTools } from '../components/DataSafetyTools';
 
 const kb = (b: number) => (b < 1024 ? `${b} B` : `${(b / 1024).toFixed(1)} KB`);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -21,6 +23,8 @@ export function DeviceData() {
       <div className="stack mt">
         <Backup onDone={() => setVersion((v) => v + 1)} count={sum.items} />
         <Restore onDone={() => setVersion((v) => v + 1)} />
+        <StorageTools />
+      <DataSafetyTools onChange={() => setVersion((v) => v + 1)} />
         <Wipe count={sum.items} onDone={() => setVersion((v) => v + 1)} />
         <Card title="What is kept, by tool" flush>
           {sum.groups.length === 0 ? <p className="faint" style={{ padding: 16, margin: 0 }}>Nothing is saved on this device yet.</p> : (

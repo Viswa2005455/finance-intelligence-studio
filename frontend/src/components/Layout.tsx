@@ -1,4 +1,4 @@
-import { Menu, Moon, Sun, Activity, Home, Info, LayoutGrid, LogOut, Pin, PinOff, Printer, Search, UploadCloud } from 'lucide-react';
+import { ChevronDown, ChevronRight, Eye, EyeOff, Menu, Moon, Sun, Activity, Home, Info, LayoutGrid, LogOut, Pin, PinOff, Printer, Search, UploadCloud } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { NAV } from '../nav';
@@ -21,6 +21,9 @@ import { markRecent, markVisited } from '../lib/progress';
 import { loadRaw, save } from '../lib/storage';
 import { GROUP_HELP, SECTION_HELP } from '../lib/sectionHelp';
 import { AboutBox, TabHelpContext } from './ui';
+import { BackToTop, RelatedPages } from './PageExtras';
+import { loadAndApply } from '../lib/display';
+import { navCounts, toggle as toggleIn, visiblePages } from '../lib/navMore';
 
 export function Layout() {
   const [open, setOpen] = useState(false);
@@ -38,6 +41,14 @@ export function Layout() {
   const togglePin = (to: string) => setPins((p) => { const next = p.includes(to) ? p.filter((x) => x !== to) : [...p, to]; save('fis.pins', next); return next; });
   const pinned = pins.map((to) => NAV.find((n) => n.to === to)).filter((n): n is (typeof NAV)[number] => !!n);
   const [help, setHelp] = useState(false);
+  const hiddenPages = loadRaw<string[]>('fis.nav.hidden', []); // read each render so hiding a page on All pages shows at once
+  const [folded, setFolded] = useState<string[]>(() => loadRaw<string[]>('fis.nav.folded', []));
+  const foldGroup = (g: string) => setFolded((f) => { const n = toggleIn(f, g); save('fis.nav.folded', n); return n; });
+  const [priv, setPriv] = useState<boolean>(() => loadRaw<boolean>('fis.private', false));
+  useEffect(() => { loadAndApply(); }, []);
+  useEffect(() => { const h = (e: MouseEvent) => { if (document.documentElement.dataset.haptics === 'on' && (e.target as HTMLElement)?.closest?.('button') && typeof navigator.vibrate === 'function') navigator.vibrate(8); }; document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, []);
+  useEffect(() => { document.documentElement.dataset.private = priv ? 'on' : 'off'; save('fis.private', priv); }, [priv]);
+  const counts = navCounts(loadRaw('fis.bills.list', []), loadRaw('fis.invoices.list', []), new Date().toISOString().slice(0, 10));
   // Touch screens cannot hover: an info button beside each menu item opens its explanation in place.
   const [infoOpen, setInfoOpen] = useState<string | null>(null);
   const toggleInfo = (key: string) => setInfoOpen((k) => (k === key ? null : key));
@@ -126,11 +137,12 @@ export function Layout() {
         <nav className="nav" {...(resolveLang(settings.language).code !== 'en' ? { lang: resolveLang(settings.language).code, translate: 'no' } : {})}>
           {pinned.length > 0 && <div className="nav-group">{t('Pinned')}</div>}
           {pinned.map((n) => <NavLink key={`pin-${n.to}`} to={n.to} end={n.to === '/'}><n.icon size={17} /><span>{t(n.label)}</span></NavLink>)}
-          {NAV.map((n) => {
+          {visiblePages(NAV, hiddenPages).map((n) => {
             const gKey = `g:${n.group}`;
             const header = n.group !== lastGroup ? (
               <div key={gKey}>
                 <div className="nav-row">
+                  <button type="button" className="nav-info" aria-label={`${folded.includes(n.group) ? 'Show' : 'Hide'} the ${n.group} group`} aria-expanded={!folded.includes(n.group)} onClick={() => foldGroup(n.group)}>{folded.includes(n.group) ? <ChevronRight size={14} /> : <ChevronDown size={14} />}</button>
                   <div className="nav-group" tabIndex={0} aria-describedby={tip ? 'nav-tip' : undefined}
                     onMouseEnter={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{t(n.group)}</div>
                   <button type="button" className="nav-info" aria-label={`What is ${n.group}?`} aria-expanded={infoOpen === gKey} onClick={() => toggleInfo(gKey)}><Info size={14} /></button>
@@ -139,6 +151,7 @@ export function Layout() {
               </div>
             ) : null;
             lastGroup = n.group;
+            if (folded.includes(n.group) && !(current && current.to === n.to)) return [header];
             return [
               header,
               <div key={n.to}>
@@ -148,6 +161,7 @@ export function Layout() {
                 onFocus={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onBlur={hideTip} onClick={hideTip}>
                 <n.icon size={17} />
                 <span>{t(n.label)}</span>
+                {counts[n.to] ? <span className="nav-count" aria-label={`${counts[n.to]} need attention`}>{counts[n.to]}</span> : null}
                 {!n.ready && <span className="dev-dot" aria-label="under development" />}
                 {n.to === '/upload' && guide.isOn('nav-upload') && <span className="nav-arrow">&larr; Start here</span>}
               </NavLink>
@@ -185,6 +199,7 @@ export function Layout() {
         <button type="button" onClick={() => setPalette(true)}><Search size={21} aria-hidden="true" /><span>{t('Search')}</span></button>
         <button type="button" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={21} aria-hidden="true" /><span>{t('Menu')}</span></button>
       </nav>
+      <BackToTop />
       <div className="main">
         <header className="topbar">
           <button className="btn icon ghost menu-btn" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu size={20} /></button>
@@ -194,6 +209,7 @@ export function Layout() {
           </div>
           <div className="topbar-spacer" />
           {current && current.to !== '/' && <button className="btn sm ghost hide-sm" aria-pressed={pins.includes(current.to)} aria-label={pins.includes(current.to) ? 'Unpin this page' : 'Pin this page'} title={pins.includes(current.to) ? 'Unpin this page' : 'Pin this page to the top of the menu'} onClick={() => togglePin(current.to)}>{pins.includes(current.to) ? <PinOff size={15} aria-hidden="true" /> : <Pin size={15} aria-hidden="true" />}</button>}
+          <button className="btn sm ghost" aria-pressed={priv} aria-label={priv ? 'Show amounts' : 'Hide amounts'} title={priv ? 'Show amounts' : 'Blur amounts (tap one to reveal)'} onClick={() => setPriv((p) => !p)}>{priv ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}</button>
           <button className="btn sm ghost no-print hide-sm" aria-label="Print this page" title="Print this page" onClick={() => window.print()}><Printer size={15} aria-hidden="true" /></button>
           <button className="btn sm search-btn" aria-keyshortcuts="Control+K" title="Search pages (Ctrl+K)" onClick={() => setPalette(true)}><Search size={15} aria-hidden="true" /><span>{t('Search')}</span><kbd className="hide-md" aria-hidden="true">Ctrl K</kbd></button>
           <div className="topbar-controls">
@@ -229,6 +245,7 @@ export function Layout() {
           <TabHelpContext.Provider value={setTabHelp}>
             <Suspense fallback={<SkeletonCards n={4} />}><Outlet /></Suspense>
           </TabHelpContext.Provider>
+          {current && <RelatedPages path={current.to} />}
           {current && (
             <div className="page-about">
               {tabHelp && <AboutBox title={`About: ${tabHelp.label}`} help={tabHelp.help} />}

@@ -568,7 +568,7 @@ test('money log tags, searches, edits and undoes a delete', async ({ page }) => 
   await page.getByRole('button', { name: /Edit Taxi #goa/ }).click();
   await page.getByLabel('Edit amount').fill('350');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('cell', { name: /350/ })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /350\.00/ })).toBeVisible();
   await page.getByRole('button', { name: /Delete Taxi #goa/ }).click();
   await expect(page.getByText('Entry deleted.')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
@@ -587,4 +587,580 @@ test('monthly report shows tag and weekday sections that can be switched off', a
   await page.getByLabel('Tags', { exact: true }).uncheck();
   await expect(page.getByRole('cell', { name: '#work', exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Report text')).not.toHaveValue(/- #work:/);
+});
+
+test('today adds and removes sample data, shows a setup list and hides an alert', async ({ page }) => {
+  await page.goto('/today');
+  await expect(page.getByText('Get set up')).toBeVisible();
+  await page.getByRole('button', { name: 'Try with sample data' }).click();
+  await expect(page.getByText(/Sample data added/)).toBeVisible();
+  await expect(page.getByText(/Phone recharge \(sample\) bill is due in 2 days/)).toBeVisible();
+  await page.getByRole('button', { name: /Hide for 3 days: Phone recharge/ }).click();
+  await expect(page.getByText(/Phone recharge \(sample\) bill is due/)).toHaveCount(0);
+  await expect(page.getByText('1 hidden for now.')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove sample data' }).first().click();
+  await expect(page.getByText(/Sample data removed/)).toBeVisible();
+  await page.goto('/money-log');
+  await expect(page.getByText(/\(sample\)/)).toHaveCount(0);
+});
+
+test('money log keeps accounts, transfers, rules, repeats, splits and quick adds', async ({ page }) => {
+  await page.goto('/money-log');
+  await page.getByRole('tab', { name: 'Accounts, rules, repeats' }).click();
+  for (const [n, o] of [['Bank', '10000'], ['Cash', '0']]) {
+    await page.getByLabel('Account name').fill(n);
+    await page.getByLabel('Starting balance').fill(o);
+    await page.getByRole('button', { name: 'Add account' }).click();
+  }
+  await page.getByLabel('Transfer from').selectOption({ label: 'Bank' });
+  await page.getByLabel('Transfer to').selectOption({ label: 'Cash' });
+  await page.getByLabel('Transfer amount').fill('2000');
+  await page.getByRole('button', { name: 'Save transfer' }).click();
+  await expect(page.getByRole('cell', { name: /8,?000/ })).toBeVisible();
+  await page.getByLabel('Note contains').fill('zomato');
+  await page.getByLabel('Use category').selectOption('Food');
+  await page.getByRole('button', { name: 'Add rule' }).click();
+  await page.getByRole('tab', { name: 'Add and list' }).click();
+  for (let i = 0; i < 2; i++) {
+    await page.getByLabel('Note').fill('Zomato lunch');
+    await page.getByLabel('Amount', { exact: true }).fill('300');
+    await page.getByLabel('Account', { exact: true }).selectOption({ label: 'Cash' });
+    await page.getByRole('button', { name: 'Add entry' }).click();
+  }
+  await expect(page.getByRole('cell', { name: 'Food' }).first()).toBeVisible();
+  await page.getByRole('button', { name: /Quick add Zomato lunch/ }).click();
+  await expect(page.getByRole('cell', { name: 'Zomato lunch', exact: true })).toHaveCount(3);
+  await page.getByLabel('Note').fill('Big shop');
+  await page.getByLabel('Amount', { exact: true }).fill('1000');
+  await page.getByLabel('Split across categories').check();
+  await page.getByLabel('Split part 1 amount').fill('600');
+  await page.getByLabel('Split part 2 amount').fill('400');
+  await page.getByRole('button', { name: 'Add entry' }).click();
+  await expect(page.getByRole('cell', { name: 'Big shop (split)', exact: true })).toHaveCount(2);
+  await page.getByRole('tab', { name: 'Accounts, rules, repeats' }).click();
+  await expect(page.getByText(/Zomato lunch · .*300.* on/).first()).toBeVisible();
+});
+
+test('budgets start from a plan, explain an overspend, pause and track a tag', async ({ page }) => {
+  await page.goto('/money-log');
+  for (const [note, amt] of [['Hotel #goa', '3000'], ['Big dinner', '5000']]) {
+    await page.getByLabel('Note').fill(note);
+    await page.getByLabel('Amount', { exact: true }).fill(amt);
+    await page.getByLabel('Category', { exact: true }).selectOption('Food');
+    await page.getByRole('button', { name: 'Add entry' }).click();
+  }
+  await page.goto('/budget-vs-actual');
+  await page.getByLabel('Monthly income').fill('40000');
+  await page.getByRole('button', { name: 'Use this plan' }).click();
+  await expect(page.getByText(/About 20% of income is left for saving/)).toBeVisible();
+  await expect(page.getByLabel('Food', { exact: true })).toHaveValue(/4,?800/);
+  await page.getByRole('button', { name: 'Why over?' }).click();
+  await expect(page.getByText(/Biggest entries behind it: Big dinner/)).toBeVisible();
+  await page.getByLabel('Budget tag').fill('goa');
+  await page.getByLabel('Tag limit').fill('5000');
+  await page.getByRole('button', { name: 'Add tag budget' }).click();
+  await expect(page.getByText(/#goa: .*3,?000 of .*5,?000/)).toBeVisible();
+  await page.getByRole('button', { name: 'Pause Food for this month' }).click();
+  await expect(page.getByRole('button', { name: 'Food (resume)' })).toBeVisible();
+});
+
+test('bills handle kinds, variable amounts, shares, cancel plans and autopay', async ({ page }) => {
+  await page.goto('/bills');
+  await page.getByLabel('Bill name').fill('Electricity');
+  await page.getByLabel('Amount', { exact: true }).fill('1200');
+  await page.getByLabel('Amount changes each time').check();
+  await page.getByLabel('Shared between (people)').fill('3');
+  await page.getByRole('button', { name: 'Add bill' }).click();
+  await expect(page.getByText(/your share .*400/)).toBeVisible();
+  await page.getByRole('button', { name: 'Mark Electricity paid' }).click();
+  await page.getByLabel('Amount paid for Electricity').fill('1500');
+  await page.getByRole('button', { name: 'Save payment for Electricity' }).click();
+  await expect(page.getByText(/Electricity marked paid\. Next due .*estimated/)).toBeVisible();
+  await page.getByLabel('Bill name').fill('Music app');
+  await page.getByLabel('Amount', { exact: true }).fill('100');
+  await page.getByLabel('What kind').selectOption('subscription');
+  await page.getByRole('button', { name: 'Add bill' }).click();
+  await page.getByRole('button', { name: 'Plan to cancel Music app' }).click();
+  await expect(page.getByText(/would save .*1,?200 a year/)).toBeVisible();
+  await page.getByLabel('Bill name').fill('Internet');
+  await page.getByLabel('Amount', { exact: true }).fill('700');
+  await page.getByLabel('Next due date').fill('2020-01-05');
+  await page.getByLabel(/Paid automatically/).check();
+  await page.getByRole('button', { name: 'Add bill' }).click();
+  await page.reload();
+  await expect(page.getByText(/autopay payments? recorded/)).toBeVisible();
+});
+
+test('savings goals use ideas, inflation, family deposits, withdrawals and a trophy shelf', async ({ page }) => {
+  await page.goto('/goals');
+  await page.getByRole('button', { name: 'Holiday', exact: true }).click();
+  await expect(page.getByLabel('Goal name')).toHaveValue('Holiday');
+  await page.getByLabel('Target amount').fill('10000');
+  await page.getByLabel('Goal deadline').fill(`${new Date().getFullYear() + 2}-01-01`);
+  await page.getByLabel(/Prices rise each year/).fill('10');
+  await expect(page.getByText(/aim for/)).toBeVisible();
+  await page.getByLabel(/Prices rise each year/).fill('');
+  await page.getByRole('button', { name: 'Add goal' }).click();
+  await page.getByLabel('Who is adding money').fill('Asha');
+  await page.getByRole('button', { name: 'Put money towards Holiday' }).click();
+  await page.getByLabel('Amount to add to Holiday').fill('10000');
+  await page.getByRole('button', { name: 'Save deposit to Holiday' }).click();
+  await page.getByText('History and who added').click();
+  await expect(page.getByText(/Added by: Asha/)).toBeVisible();
+  await page.getByRole('button', { name: 'Take money out of Holiday' }).click();
+  await page.getByLabel('Amount to take out of Holiday').fill('2000');
+  await page.getByLabel('Reason').fill('Doctor');
+  await page.getByRole('button', { name: 'Take out' }).click();
+  await expect(page.getByText(/Took .*2,?000 out of Holiday/)).toBeVisible();
+  await page.getByRole('button', { name: 'Put money towards Holiday' }).click();
+  await page.getByLabel('Amount to add to Holiday').fill('2000');
+  await page.getByRole('button', { name: 'Save deposit to Holiday' }).click();
+  await page.getByRole('button', { name: 'Move Holiday to the trophy shelf' }).click();
+  await expect(page.getByText('Trophy shelf')).toBeVisible();
+});
+
+test('invoices use line items, numbering, quotes, credit notes, statements and hours', async ({ page }) => {
+  await page.goto('/invoices');
+  await page.getByLabel('Customer', { exact: true }).fill('Asha');
+  await page.getByRole('button', { name: 'Next number' }).click();
+  await expect(page.getByLabel('Invoice number')).toHaveValue(/^INV-\d{4}-001$/);
+  await page.getByLabel(/Use line items/).check();
+  await page.getByLabel('Line 1 description').fill('Design');
+  await page.getByLabel('Line 1 quantity').fill('2');
+  await page.getByLabel('Line 1 rate').fill('500');
+  await page.getByLabel('Line 1 tax %').fill('18');
+  await expect(page.getByText(/Total .*1,?180/)).toBeVisible();
+  await page.getByRole('button', { name: 'Add invoice' }).click();
+  await page.getByRole('button', { name: /Credit note for Asha/ }).click();
+  await page.getByLabel('Credit note amount for Asha').fill('180');
+  await page.getByLabel('Credit note reason').fill('Discount');
+  await page.getByRole('button', { name: 'Save credit' }).click();
+  await expect(page.getByText(/Credit note of .*180.* added for Asha/)).toBeVisible();
+  await page.getByLabel(/Use line items/).uncheck();
+  await page.getByLabel('Customer', { exact: true }).fill('Ravi');
+  await page.getByLabel('Amount', { exact: true }).fill('5000');
+  await page.getByLabel(/This is a quote/).check();
+  await page.getByRole('button', { name: 'Save quote' }).click();
+  await page.getByRole('button', { name: 'Turn quote for Ravi into an invoice' }).click();
+  await expect(page.getByText(/Quote for Ravi is now invoice INV-\d{4}-002/)).toBeVisible();
+  await page.getByLabel('Statement customer').selectOption('Asha');
+  await expect(page.getByText(/Closing balance: .*1,?000/)).toBeVisible();
+  await page.getByLabel('Time client').fill('Meera');
+  await page.getByLabel('Hours', { exact: true }).fill('3');
+  await page.getByLabel('Rate an hour').fill('1000');
+  await page.getByRole('button', { name: 'Log hours' }).click();
+  await page.getByRole('button', { name: 'Bill hours for Meera' }).click();
+  await expect(page.getByText(/made for Meera: .*3,?000/)).toBeVisible();
+});
+
+test('tax folder works out HRA, tracks TDS, makes rent receipts and a year-end zip', async ({ page }) => {
+  await page.goto('/tax-folder');
+  await page.getByLabel('Basic + DA a year').fill('600000');
+  await page.getByLabel('HRA received a year').fill('300000');
+  await page.getByLabel('Rent paid a year').fill('200000');
+  await expect(page.getByText(/Tax-free HRA: .*1,40,000/)).toBeVisible();
+  await page.getByLabel('TDS payer').fill('Bank');
+  await page.getByLabel('Deducted', { exact: true }).fill('1000');
+  await page.getByLabel('Shown in 26AS').fill('600');
+  await page.getByRole('button', { name: 'Add TDS' }).click();
+  await expect(page.getByText(/To follow up: Bank .*400 missing/)).toBeVisible();
+  await page.getByLabel('Tenant name').fill('Asha');
+  await page.getByLabel('Landlord name').fill('Ravi');
+  await page.getByLabel('Rent a month').fill('15000');
+  await page.getByLabel('Receipts from month').fill('2026-04');
+  await page.getByLabel('Receipts to month').fill('2026-06');
+  await page.getByRole('button', { name: 'Make receipts' }).click();
+  await expect(page.getByText('3 receipts ready.')).toBeVisible();
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Download year-end pack/ }).click();
+  expect((await dl).suggestedFilename()).toMatch(/^finlight-year-end-.*\.zip$/);
+});
+
+test('holdings and debts show mix, rebalancing, payoff plans and money lent', async ({ page }) => {
+  await page.goto('/holdings');
+  await page.getByLabel('Holding name').fill('Index fund');
+  await page.getByLabel(/How many/).fill('100');
+  await page.getByLabel('Price paid each').fill('100');
+  await page.getByLabel('Price now each').fill('120');
+  await page.getByRole('button', { name: 'Add holding' }).click();
+  await expect(page.getByText('+20%')).toBeVisible();
+  await page.getByLabel('Mutual funds %').fill('60');
+  await page.getByLabel('Shares %').fill('40');
+  await expect(page.getByText(/Shares: add .*4,?800/)).toBeVisible();
+  await page.getByRole('tab', { name: 'What I owe' }).click();
+  await page.getByLabel('Debt name').fill('Card');
+  await page.getByLabel('Debt kind').selectOption('card');
+  await page.getByLabel('Owed now').fill('50000');
+  await page.getByLabel('Interest a year, %').fill('36');
+  await page.getByLabel(/Monthly payment/).fill('5000');
+  await page.getByRole('button', { name: 'Add debt' }).click();
+  await expect(page.getByText(/debt-free by/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Prepay or refinance Card' }).click();
+  await page.getByLabel('Pay a lump sum now').fill('10000');
+  await expect(page.getByText(/months sooner and saves about/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Lent and borrowed' }).click();
+  await page.getByLabel('Lent to').fill('Ravi');
+  await page.getByLabel('Amount', { exact: true }).fill('500');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Record money back from Ravi' }).click();
+  await page.getByLabel('Amount back from Ravi').fill('200');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText(/Ravi: .*300 left of/)).toBeVisible();
+});
+
+test('household keeps kids jars, grocery prices, staff pay, medicines and gifts', async ({ page }) => {
+  await page.goto('/household');
+  await page.getByLabel('Member name').fill('Riya');
+  await page.getByLabel('Member role').selectOption('child');
+  await page.getByRole('button', { name: 'Add member' }).click();
+  await page.getByRole('button', { name: "Add to Riya's jar" }).click();
+  await page.getByLabel('Jar amount for Riya').fill('100');
+  await page.getByLabel('Jar reason').fill('Chore: dishes');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText(/Chores this month: .*100/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Home' }).click();
+  for (const [shop, price] of [['A', '400'], ['B', '380']]) {
+    await page.getByLabel('Grocery item').fill('Rice 5kg');
+    await page.getByLabel('Shop', { exact: true }).fill(shop);
+    await page.getByLabel('Grocery price').fill(price);
+    await page.getByRole('button', { name: 'Save price' }).click();
+  }
+  await expect(page.getByText(/Cheapest: B at .*380/)).toBeVisible();
+  await page.getByLabel('Staff name').fill('Lata');
+  await page.getByLabel('Monthly salary').fill('8000');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Give an advance to Lata' }).click();
+  await page.getByLabel('Advance for Lata').fill('2000');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText(/Pay due .*6,?000/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Care, school and car' }).click();
+  await page.getByLabel('Medicine name').fill('BP tablet');
+  await page.getByLabel('Tablets a day').fill('2');
+  await page.getByLabel('Tablets in stock now').fill('8');
+  await page.getByRole('button', { name: 'Add medicine' }).click();
+  await expect(page.getByText(/BP tablet — 4 days left/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Events and gifts' }).click();
+  await page.getByLabel('Gift person').fill('Meena');
+  await page.getByLabel('Amount or value').fill('2000');
+  await page.getByRole('button', { name: 'Add gift' }).click();
+  await expect(page.getByText(/Meena: gave .*2,?000, received/)).toBeVisible();
+});
+
+test('money log reports show a year in review, comparisons, a date range and a cash forecast', async ({ page }) => {
+  const now = new Date(), ym = now.toISOString().slice(0, 7), prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 10)).toISOString().slice(0, 10);
+  await page.goto('/');
+  await page.evaluate(([ym, prev]) => localStorage.setItem('fis.ledger.txns', JSON.stringify([
+    { id: '1', date: `${ym}-01`, kind: 'in', amount: 50000, category: 'Salary', note: 'Pay' },
+    { id: '2', date: `${ym}-02`, kind: 'out', amount: 3000, category: 'Food', note: 'Big Bazaar #home' },
+    { id: '3', date: prev, kind: 'out', amount: 1000, category: 'Food', note: 'Big Bazaar' },
+  ])), [ym, prev]);
+  await page.goto('/review');
+  await expect(page.getByText(/Your favourite place was “big bazaar”/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Compare' }).click();
+  await expect(page.getByRole('table', { name: 'Comparison by category' }).getByRole('row', { name: /Food/ })).toContainText('+200%');
+  await page.getByRole('tab', { name: 'Any dates' }).click();
+  await page.getByLabel('Breakdown by').selectOption('tags');
+  await expect(page.getByRole('cell', { name: '#home', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Looking ahead' }).click();
+  await page.getByLabel('Money in the bank today').fill('5000');
+  await expect(page.getByText(/Lowest point:/)).toBeVisible();
+});
+
+test('today shows alerts from the household page and lets you turn a kind off', async ({ page }) => {
+  const d = new Date().toISOString().slice(0, 10);
+  await page.goto('/');
+  await page.evaluate((d) => localStorage.setItem('fis.household.meds', JSON.stringify([{ id: 'm', person: 'Dad', name: 'BP tablet', perDay: 2, stock: 4, counted: d, times: '' }])), d);
+  await page.goto('/today');
+  await expect(page.getByText(/Dad's BP tablet: 2 days of tablets left/)).toBeVisible();
+  await page.getByText('Alert settings').click();
+  await page.getByLabel('Household (medicines, fees, warranties)', { exact: true }).uncheck();
+  await expect(page.getByText(/BP tablet: 2 days/)).toHaveCount(0);
+});
+
+test('all pages lists everything and hides a page from the menu', async ({ page }) => {
+  await page.goto('/sitemap');
+  await page.getByLabel('Hide Household from the menu').click();
+  await expect(page.getByText(/1 page is hidden from the menu/)).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Household' })).toHaveCount(0);
+  await page.goto('/sitemap');
+  await page.getByRole('button', { name: 'Show all in the menu' }).click();
+});
+
+test('my data page checks health and warns about card numbers in notes', async ({ page }) => {
+  await page.goto('/money-log');
+  await page.getByLabel('Note', { exact: true }).fill('card 4111 1111 1111 1111');
+  await expect(page.getByText(/looks like a card number/)).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('fis.ledger.txns', JSON.stringify([{ id: '1', date: 'bad', kind: 'out', amount: 5, category: 'Food', note: '' }])));
+  await page.goto('/device-data');
+  await page.getByRole('button', { name: 'Run a health check' }).click();
+  await expect(page.getByText(/1 entry cannot be used/)).toBeVisible();
+  await page.getByRole('button', { name: 'Remove the unusable entries' }).click();
+  await expect(page.getByText(/Removed 1 unusable entries/)).toBeVisible();
+});
+
+test('shop book tracks sales, the cash drawer, credit book and supplier bills', async ({ page }) => {
+  await page.goto('/shop');
+  await page.getByLabel('Shop name').fill('Raj Stores');
+  await page.getByLabel('Cash sales').fill('3000');
+  await page.getByLabel('UPI sales').fill('1000');
+  await page.getByRole('button', { name: 'Save the day' }).click();
+  await page.getByLabel('Opening float').fill('500');
+  await page.getByLabel('Cash counted in drawer').fill('3400');
+  await expect(page.getByText(/The drawer is short by .*100/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Credit book' }).click();
+  await page.getByLabel('Credit customer').fill('Ravi');
+  await page.getByLabel('Credit amount').fill('300');
+  await page.getByRole('button', { name: 'Save entry' }).click();
+  await expect(page.getByText(/Ravi owes .*300/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Supplier bills' }).click();
+  await page.getByLabel('Supplier name').fill('Agro Co');
+  await page.getByLabel('Bill amount').fill('2000');
+  await page.getByRole('button', { name: 'Add bill' }).click();
+  await page.getByLabel('Paid to Agro Co').fill('500');
+  await page.getByRole('button', { name: 'Save payment to Agro Co' }).click();
+  await expect(page.getByRole('table', { name: 'Supplier bills' })).toContainText('1,500');
+});
+
+test('money habits keeps a wishlist wait, hours of work and a monthly review', async ({ page }) => {
+  await page.goto('/habits');
+  await page.getByLabel('Wish name').fill('Shoes');
+  await page.getByLabel('Price', { exact: true }).first().fill('3000');
+  await page.getByRole('button', { name: 'Add to wishlist' }).click();
+  await expect(page.getByText(/30 days left to wait/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'I bought Shoes' })).toBeDisabled();
+  await page.getByLabel('Take-home pay a month').fill('40000');
+  await page.getByLabel('Price to check').fill('3000');
+  await expect(page.getByText(/about 12 hours of work/)).toBeVisible();
+  await page.getByLabel('Review question 1').fill('Lunch with friends');
+  await page.getByLabel('Review question 2').fill('Impulse buys');
+  await page.getByLabel('Review question 3').fill('None');
+  await expect(page.getByText('Done', { exact: true })).toBeVisible();
+});
+
+test('money lessons answers a question offline and shows lessons from your figures', async ({ page }) => {
+  const ym = new Date().toISOString().slice(0, 7);
+  await page.goto('/');
+  await page.evaluate((ym) => localStorage.setItem('fis.ledger.txns', JSON.stringify([
+    { id: '1', date: `${ym}-01`, kind: 'in', amount: 50000, category: 'Salary', note: 'Pay' },
+    { id: '2', date: `${ym}-02`, kind: 'out', amount: 48000, category: 'Rent', note: 'Rent' },
+  ])), ym);
+  await page.goto('/lessons');
+  await expect(page.getByText(/You kept 4% of your income/)).toBeVisible();
+  await page.getByLabel('Search lessons').fill('upi pin');
+  await expect(page.getByText(/You never need a PIN or OTP to receive money/)).toBeVisible();
+  await page.getByRole('tab', { name: '30-day challenge' }).click();
+  await page.getByLabel(/^Day 1:/).check();
+  await expect(page.getByText(/1 of 30 done/)).toBeVisible();
+});
+
+test('about page lists what the app does not do', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.getByText(/does not connect to your bank/)).toBeVisible();
+  await expect(page.getByText(/Known issues/)).toBeVisible();
+});
+
+test('money log quick add reads a typed sentence and a pasted list', async ({ page }) => {
+  await page.goto('/money-log');
+  await page.getByLabel('Quick sentence').fill('tea 20 yesterday');
+  await expect(page.getByText(/Money out · .*20\.00/)).toBeVisible();
+  await page.getByRole('button', { name: 'Add this entry' }).click();
+  await expect(page.getByText(/Added .*20\.00 to/)).toBeVisible();
+  await page.getByText('Paste many lines').click();
+  await page.getByLabel('Paste many entries').fill('rent 12000\nnonsense\nsalary 50k');
+  await expect(page.getByText(/2 lines read, 1 could not be read \(line 2\)/)).toBeVisible();
+  await page.getByRole('button', { name: 'Add all readable lines' }).click();
+  await expect(page.getByText(/Added 2 entries; 1 lines could not be read/)).toBeVisible();
+  await page.getByText('Calculator for an amount').click();
+  await page.getByLabel('Sum', { exact: true }).fill('250+80*2');
+  await expect(page.getByText(/410\.00 — four hundred ten rupees/)).toBeVisible();
+});
+
+test('everyday calculators and life events work', async ({ page }) => {
+  await page.goto('/calcs');
+  await expect(page.getByText('Your lowest balance in the next 30 days').or(page.getByRole('tab', { name: 'Plan and what if' }))).toBeVisible();
+  await page.getByRole('tab', { name: 'Shopping and splitting' }).click();
+  await expect(page.getByText(/Each pays/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Plan and what if' }).click();
+  await expect(page.getByText(/Runway/).first()).toBeVisible();
+  await page.goto('/life');
+  await page.getByLabel('Life event', { exact: true }).selectOption('wedding');
+  await page.getByLabel('Agree a total with the family.').check();
+  await expect(page.getByText('1 of 6 steps')).toBeVisible();
+  await page.getByRole('tab', { name: 'Help and questions' }).click();
+  await page.getByLabel('Search help').fill('new phone');
+  await expect(page.getByText('How do I move to a new phone or computer?')).toBeVisible();
+});
+
+test('display choices apply at once and survive a reload', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByLabel('Dyslexia-friendly font and spacing').check();
+  await page.getByLabel('Sepia (warm paper) colours').check();
+  await expect(page.locator('html')).toHaveAttribute('data-dyslexia', 'on');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-sepia', 'on');
+  await page.getByRole('button', { name: 'Reset display choices' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-dyslexia', 'off');
+});
+
+test('a bank file with odd headers is mapped, previewed, imported and undone', async ({ page }) => {
+  await page.goto('/money-log');
+  await page.getByRole('tab', { name: 'Import and export' }).click();
+  await page.getByLabel('Bank file to map').setInputFiles({ name: 'odd.csv', mimeType: 'text/csv', buffer: Buffer.from('Txn Date,Narration,Withdrawal Amt.,Deposit Amt.\n05/03/2026,UPI-SWIGGY,450.00,\n06/03/2026,SALARY,,50000.00\n') });
+  await expect(page.getByText(/2 would be added/)).toBeVisible();
+  await page.getByRole('button', { name: 'Import this file' }).click();
+  await expect(page.getByText(/Added 2 entries/)).toBeVisible();
+  await page.getByRole('button', { name: /Undo the last import \(2 entries\)/ }).click();
+  await expect(page.getByText('Took back 2 entries.')).toBeVisible();
+});
+
+test('shared costs settle with the fewest payments and the menu can be shortened', async ({ page }) => {
+  await page.goto('/household');
+  await page.getByRole('tab', { name: 'Shared costs and papers' }).click();
+  await page.getByLabel('People sharing costs').fill('Asha, Ben');
+  await page.getByLabel('Shared cost description').fill('Groceries');
+  await page.getByLabel('Shared cost amount').fill('1000');
+  await page.getByRole('button', { name: 'Add cost' }).click();
+  await expect(page.getByText(/Ben pays Asha/)).toBeVisible();
+  await page.goto('/sitemap');
+  await page.getByRole('radio', { name: /^Student or first job/ }).check();
+  await expect(page.getByText(/pages? (is|are) hidden from the menu/)).toBeVisible();
+  await page.getByRole('radio', { name: /^Everything/ }).check();
+  await expect(page.getByText(/pages? (is|are) hidden from the menu/)).toHaveCount(0);
+});
+
+test('my data lists what is stored and takes a snapshot', async ({ page }) => {
+  await page.goto('/device-data');
+  await expect(page.getByText(/items, about/)).toBeVisible();
+  await page.getByRole('button', { name: 'Take a snapshot now' }).click();
+  await expect(page.getByText('Snapshot saved.')).toBeVisible();
+});
+
+test('monthly report compares months and writes an income summary', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('fis.ledger.txns', JSON.stringify([
+      { id: 'a', date: '2026-01-05', kind: 'in', amount: 50000, category: 'Salary', note: 'pay' },
+      { id: 'b', date: '2026-01-09', kind: 'out', amount: 20000, category: 'Rent', note: 'rent' },
+      { id: 'c', date: '2026-02-05', kind: 'in', amount: 60000, category: 'Salary', note: 'pay' },
+      { id: 'd', date: '2026-02-09', kind: 'out', amount: 30000, category: 'Rent', note: 'rent' }]));
+    localStorage.setItem('fis.mreport.month', JSON.stringify('2026-02'));
+  });
+  await page.goto('/monthly-report');
+  await expect(page.getByLabel('Income summary text')).toContainText('Average monthly income');
+  await page.getByLabel('How exact amounts are').selectOption('hide');
+  await expect(page.getByLabel('Income summary text')).toContainText('••••');
+  await expect(page.getByText(/Income rose by/)).toBeVisible();
+});
+
+test('lent money gets a reminder text and debt to income is banded', async ({ page }) => {
+  await page.goto('/borrowing');
+  await page.getByRole('tab', { name: 'Lent money, gold loan and more' }).click();
+  await page.getByLabel('Person you lent to').fill('Ravi');
+  await page.getByLabel('Amount lent').fill('5000');
+  await page.getByRole('button', { name: 'Add lent money' }).click();
+  await page.getByRole('button', { name: 'Write reminder for Ravi' }).click();
+  await expect(page.getByLabel('Reminder text')).toContainText('Ravi');
+  await expect(page.getByText('comfortable')).toBeVisible();
+});
+
+test('goals page plans a gift and estimates retirement', async ({ page }) => {
+  await page.goto('/goals');
+  await page.getByLabel('Gift for').fill('Mum');
+  await page.getByLabel('Gift budget').fill('6000');
+  await page.getByLabel('Gift date').fill(`${new Date().getFullYear() + 1}-12-01`);
+  await page.getByRole('button', { name: 'Add gift' }).click();
+  await expect(page.getByText(/Mum,/)).toBeVisible();
+  await expect(page.getByText('Money needed')).toBeVisible();
+});
+
+test('tax folder tracks a notice and holdings shows a risk reading', async ({ page }) => {
+  await page.goto('/tax-folder');
+  await page.getByLabel('Notice from').fill('Income tax dept');
+  await page.getByLabel('Reply by date').fill(`${new Date().getFullYear() + 1}-01-15`);
+  await page.getByRole('button', { name: 'Add notice' }).click();
+  await expect(page.getByText(/Income tax dept:/)).toBeVisible();
+  await page.goto('/holdings');
+  await page.getByRole('tab', { name: /plans/i }).click();
+  await page.getByLabel('Your age').fill('40');
+  await expect(page.getByText('60%').first()).toBeVisible();
+  await page.getByLabel('How long before you need this money?').selectOption({ label: 'Under 3 years' });
+  await page.getByLabel(/If it fell by a fifth/).selectOption({ label: 'Wait and watch' });
+  await page.getByLabel(/6 months of costs/).selectOption({ label: 'Some' });
+  await page.getByLabel('How steady is your income?').selectOption({ label: 'Mostly steady' });
+  await expect(page.getByText(/does not recommend a product/)).toBeVisible();
+});
+
+test('shop more tools track deliveries and keep owner drawings apart', async ({ page }) => {
+  await page.goto('/shop');
+  await page.getByRole('tab', { name: 'More shop tools' }).click();
+  await page.getByLabel('Delivery customer').fill('Meena');
+  await page.getByLabel('Cash to collect').fill('800');
+  await page.getByRole('button', { name: 'Add delivery' }).click();
+  await expect(page.getByText(/Meena: .*800.*\(out\)/)).toBeVisible();
+  await page.getByRole('button', { name: 'Move delivery for Meena on' }).click();
+  await expect(page.getByText(/\(delivered\)/)).toBeVisible();
+  await page.getByLabel('Owner took out').fill('5000');
+  await page.getByRole('button', { name: 'Add drawing' }).click();
+  await expect(page.getByText(/took out more than the profit/)).toBeVisible();
+});
+
+test('invoice page offers a print-ready document and saves bank details', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('fis.invoices.list', JSON.stringify([{ id: 'x', customer: 'Asha', ref: 'INV-1', issued: '2026-06-01', due: '2026-06-15', amount: 1180, payments: [] }]));
+  });
+  await page.goto('/invoices');
+  await page.getByLabel('Bank details').fill('Asha Traders, SBI, IFSC SBIN0000001');
+  await page.getByLabel('Document type').selectOption('Proforma invoice');
+  await expect(page.getByRole('button', { name: 'Year-end list for the accountant' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Bank details')).toHaveValue(/Asha Traders/);
+});
+
+test('text size and vibration choices apply and a problem report is written', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByLabel('Text size slider').fill('130');
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.zoom)).toBe('130%');
+  await page.getByLabel('Small vibration when you tap a button (phones that support it)').check();
+  await expect(page.locator('html')).toHaveAttribute('data-haptics', 'on');
+  await page.getByRole('button', { name: 'Reset display choices' }).click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.zoom)).toBe('');
+  await page.goto('/accessibility');
+  await page.getByLabel('Page with the problem').fill('Bills');
+  await expect(page.getByLabel('Report text')).toContainText('Page: Bills');
+  await page.goto('/life');
+  await page.getByRole('tab', { name: 'Help and questions' }).click();
+  await expect(page.getByText(/Add to Home Screen/).first()).toBeVisible();
+});
+
+test('key pages do not scroll sideways on a 320px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/today', '/money-log', '/shop', '/invoices', '/borrowing', '/goals', '/life']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, `${path} overflows by ${over}px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('today shows a tip and my dates; unknown address suggests pages; money log finds and merges', async ({ page }) => {
+  await page.goto('/today');
+  await expect(page.getByText('Tip for today')).toBeVisible();
+  await page.getByLabel('Festival name').fill('Pongal');
+  await page.getByLabel('Festival date').fill(new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10));
+  await page.getByRole('button', { name: 'Add date' }).click();
+  await expect(page.getByText(/Pongal is in 5 days/)).toBeVisible();
+  await page.goto('/invoice-reminders');
+  await expect(page.getByText('That address does not exist.')).toBeVisible();
+  await expect(page.getByText('Did you mean:')).toBeVisible();
+  await page.addInitScript(() => localStorage.setItem('fis.ledger.txns', JSON.stringify([
+    { id: 'a', date: '2026-12-01', kind: 'out', amount: 200, category: 'Food', note: 'tea' },
+    { id: 'b', date: '2026-12-02', kind: 'out', amount: 5000, category: 'Shopping', note: 'shoes' }])));
+  await page.goto('/money-log');
+  await page.getByLabel('Find words').fill('shoes');
+  await expect(page.getByText('1 entry found of 2.')).toBeVisible();
+  await page.getByLabel(/Choose shoes/).check();
+  await page.getByRole('button', { name: /Set category/ }).click();
+  await expect(page.getByText(/Changed 1 to/)).toBeVisible();
+  await page.getByRole('button', { name: 'Undo last change' }).click();
+  await expect(page.getByText('Undone.')).toBeVisible();
 });

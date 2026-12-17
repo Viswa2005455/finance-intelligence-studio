@@ -7,8 +7,12 @@ import {
   totalOutstanding, totalOverdue, validDate, type Invoice, type State, type Tone,
 } from '../lib/invoices';
 import { invoiceTxn } from '../lib/links';
+import { addCredit, findCustomer, lineNet, lineTotals, nextNumber, quoteToInvoice, upiLink, whatsappLink, type Customer } from '../lib/invoiceMore';
+import type { Line } from '../lib/invoices';
+import { InvoiceTools } from '../components/InvoiceTools';
 import type { Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
+import { InvoiceDoc } from '../components/InvoiceDoc';
 import { usePersisted } from '../lib/usePersisted';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -36,13 +40,27 @@ export function Invoices() {
   const [feeRate, setFeeRate] = usePersisted<number | null>('invoices.feerate', 18);
   const [myDetails, setMyDetails] = usePersisted<string>('invoices.from', '');
   const [confirmOff, setConfirmOff] = useState<string | null>(null);
+  const [quotes, setQuotes] = usePersisted<Invoice[]>('invoices.quotes', []);
+  const [customers] = usePersisted<Customer[]>('invoices.customers', []);
+  const [prefix, setPrefix] = usePersisted<string>('invoices.prefix', 'INV');
+  const [upi, setUpi] = usePersisted<string>('invoices.upi', '');
+  const [useLines, setUseLines] = useState(false);
+  const [lines, setLines] = useState<Line[]>([{ desc: '', qty: 1, rate: 0 }]);
+  const [isQuote, setIsQuote] = useState(false);
+  const [credit, setCredit] = useState<{ id: string; amount: number | null; reason: string } | null>(null);
+  const lt = lineTotals(lines);
+  const nextRef = () => nextNumber([...list, ...quotes].map((x) => x.ref), prefix.trim() || 'INV', +t.slice(0, 4));
+  const setLine = (k: number, p: Partial<Line>) => setLines(lines.map((l, i) => (i === k ? { ...l, ...p } : l)));
 
   const due = validDate(f.issued) ? addDays(f.issued, f.days ?? 0) : '';
-  const valid = f.customer.trim() !== '' && (f.amount ?? 0) > 0 && validDate(f.issued) && (f.days ?? -1) >= 0;
+  const amountNow = useLines ? lt.total : f.amount ?? 0;
+  const valid = f.customer.trim() !== '' && amountNow > 0 && validDate(f.issued) && (f.days ?? -1) >= 0;
   const add = () => {
     if (!valid) return;
-    setList([...list, { id: id(), customer: f.customer.trim(), ref: f.ref.trim(), issued: f.issued, due, amount: f.amount!, payments: [], ...(repeat ? { repeat: 'monthly' as const } : {}) }]);
+    const inv: Invoice = { id: id(), customer: f.customer.trim(), ref: f.ref.trim(), issued: f.issued, due, amount: amountNow, payments: [], ...(repeat ? { repeat: 'monthly' as const } : {}), ...(useLines ? { lines: lines.filter((l) => l.qty > 0) } : {}) };
+    if (isQuote) setQuotes([...quotes, inv]); else setList([...list, inv]);
     setF({ ...f, customer: '', ref: '', amount: null });
+    setLines([{ desc: '', qty: 1, rate: 0 }]);
     setMsg(null);
   };
   const update = (n: Invoice) => setList(list.map((x) => (x.id === n.id ? n : x)));
@@ -90,18 +108,47 @@ export function Invoices() {
 
       <Card title="Add an invoice">
         <div className="grid cols-3">
-          <Field label="Customer"><input className="input" aria-label="Customer" value={f.customer} onChange={(e) => setF({ ...f, customer: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && add()} /></Field>
-          <Field label="Invoice number (optional)"><input className="input" aria-label="Invoice number" value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} /></Field>
-          <NumberField label="Amount" value={f.amount} min={0} onChange={(v) => setF({ ...f, amount: v })} />
+          <Field label="Customer"><input className="input" aria-label="Customer" list="inv-customers" value={f.customer} onChange={(e) => { const cu = findCustomer(customers, e.target.value); setF({ ...f, customer: e.target.value, ...(cu && cu.termsDays !== null ? { days: cu.termsDays } : {}) }); }} onKeyDown={(e) => e.key === 'Enter' && add()} /></Field>
+          <Field label="Invoice number (optional)"><div className="row" style={{ gap: 6 }}><input className="input" aria-label="Invoice number" value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} /><button className="btn sm" type="button" onClick={() => setF({ ...f, ref: nextRef() })}>Next number</button></div></Field>
+          {useLines ? <Field label="Amount"><div className="input" aria-label="Line items total" style={{ display: 'flex', alignItems: 'center' }}>{fmt(lt.total)}</div></Field>
+            : <NumberField label="Amount" value={f.amount} min={0} onChange={(v) => setF({ ...f, amount: v })} />}
           <Field label="Invoice date"><input className="input" type="date" aria-label="Invoice date" value={f.issued} onChange={(e) => setF({ ...f, issued: e.target.value })} /></Field>
           <NumberField label="Days to pay" value={f.days} min={0} onChange={(v) => setF({ ...f, days: v })} />
           <Field label="Due date"><div className="input" aria-label="Computed due date" style={{ display: 'flex', alignItems: 'center' }}>{due || 'Enter a valid date'}</div></Field>
         </div>
-        <label className="row mt" style={{ gap: 8, fontSize: 14 }}><input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} /> Repeats every month (next one is added when this is paid)</label>
-        <button className="btn primary mt" disabled={!valid} onClick={add}><Plus size={14} aria-hidden="true" /> Add invoice</button>
+        <datalist id="inv-customers">{customers.map((c) => <option key={c.name} value={c.name} />)}</datalist>
+        <div className="row mt" style={{ gap: 16, flexWrap: 'wrap', fontSize: 14 }}>
+          <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} /> Repeats every month (next one is added when this is paid)</label>
+          <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={useLines} onChange={(e) => setUseLines(e.target.checked)} /> Use line items (quantity, rate, discount, tax)</label>
+          <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={isQuote} onChange={(e) => setIsQuote(e.target.checked)} /> This is a quote, not an invoice yet</label>
+        </div>
+        {useLines && (
+          <div className="mt">
+            {lines.map((l, k) => (
+              <div key={k} className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 6, alignItems: 'center' }}>
+                <input className="input" aria-label={`Line ${k + 1} description`} placeholder="Description" value={l.desc} onChange={(e) => setLine(k, { desc: e.target.value })} style={{ flex: 2, minWidth: 140 }} />
+                <NumberField label="" compact ariaLabel={`Line ${k + 1} quantity`} value={l.qty} min={0} onChange={(v) => setLine(k, { qty: v ?? 0 })} />
+                <NumberField label="" compact ariaLabel={`Line ${k + 1} rate`} value={l.rate} min={0} onChange={(v) => setLine(k, { rate: v ?? 0 })} />
+                <NumberField label="" compact ariaLabel={`Line ${k + 1} discount %`} value={l.discountPct ?? null} min={0} onChange={(v) => setLine(k, { discountPct: v ?? undefined })} />
+                <NumberField label="" compact ariaLabel={`Line ${k + 1} tax %`} value={l.taxPct ?? null} min={0} onChange={(v) => setLine(k, { taxPct: v ?? undefined })} />
+                <span className="faint" style={{ fontSize: 13 }}>{fmt(lineNet(l))}</span>
+                {lines.length > 1 && <button className="btn sm ghost" aria-label={`Remove line ${k + 1}`} onClick={() => setLines(lines.filter((_, i) => i !== k))}><Trash2 size={14} aria-hidden="true" /></button>}
+              </div>))}
+            <button className="btn sm" onClick={() => setLines([...lines, { desc: '', qty: 1, rate: 0 }])}><Plus size={14} aria-hidden="true" /> Add a line</button>
+            <p style={{ fontSize: 13.5, margin: '6px 0 0' }}>Subtotal {fmt(lt.sub)}{lt.discount > 0 ? ` (after ${fmt(lt.discount)} discount)` : ''}{lt.byRate.map((r) => ` · tax ${r.rate}% ${fmt(r.amount)}`).join('')} · <strong>Total {fmt(lt.total)}</strong></p>
+          </div>)}
+        <button className="btn primary mt" disabled={!valid} onClick={add}><Plus size={14} aria-hidden="true" /> {isQuote ? 'Save quote' : 'Add invoice'}</button>
       </Card>
 
       {msg && <div className="mt"><Callout tone="success">{msg}</Callout></div>}
+      {quotes.length > 0 && (
+        <Card title="Quotes" subtitle="Turn a quote into an invoice when the customer says yes." flush>
+          <div className="table-wrap"><table className="table"><thead><tr><th>Customer</th><th className="num">Amount</th><th /></tr></thead>
+            <tbody>{quotes.map((q) => <tr key={q.id}><td>{q.customer}<div className="faint" style={{ fontSize: 12 }}>{q.ref || 'No number'} · quoted {q.issued}</div></td><td className="num">{fmt(q.amount)}</td>
+              <td className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                <button className="btn sm primary" aria-label={`Turn quote for ${q.customer} into an invoice`} onClick={() => { const terms = findCustomer(customers, q.customer)?.termsDays ?? 30; const inv = quoteToInvoice(q, t, addDays(t, terms), nextRef(), id()); setList([...list, inv]); setQuotes(quotes.filter((x) => x.id !== q.id)); setMsg(`Quote for ${q.customer} is now invoice ${inv.ref}, due ${inv.due}.`); }}>Make invoice</button>
+                <button className="btn sm ghost" aria-label={`Delete quote for ${q.customer}`} onClick={() => setQuotes(quotes.filter((x) => x.id !== q.id))}><Trash2 size={14} aria-hidden="true" /></button></td></tr>)}</tbody></table></div>
+        </Card>)}
 
       <Card title="Invoices" flush actions={
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -115,12 +162,19 @@ export function Invoices() {
               const s = stateOf(i, t), late = daysOverdue(i, t);
               return (
                 <tr key={i.id}>
-                  <td>{i.customer}<div className="faint" style={{ fontSize: 12 }}>{i.ref || 'No number'} · {fmt(i.amount)}{paidTotal(i) > 0 ? ` · ${fmt(paidTotal(i))} paid` : ''}{i.writeOff ? ` · ${fmt(i.writeOff)} written off` : ''}{i.repeat ? ' · repeats monthly' : ''}</div></td>
+                  <td>{i.customer}<div className="faint" style={{ fontSize: 12 }}>{i.ref || 'No number'} · {fmt(i.amount)}{paidTotal(i) > 0 ? ` · ${fmt(paidTotal(i))} paid` : ''}{i.writeOff ? ` · ${fmt(i.writeOff)} written off` : ''}{(i.credits ?? []).length ? ` · ${fmt(i.credits!.reduce((a, c) => a + c.amount, 0))} credited` : ''}{i.repeat ? ' · repeats monthly' : ''}</div></td>
                   <td>{i.due}</td>
                   <td><Badge tone={TONE[s]}>{s === 'overdue' ? `${late} day${late === 1 ? '' : 's'} late` : LABEL[s]}</Badge></td>
                   <td className="num">{fmt(balance(i))}</td>
                   <td>
-                    {payFor?.id === i.id ? (
+                    {credit?.id === i.id ? (
+                      <div className="row" style={{ gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        <NumberField label="" ariaLabel={`Credit note amount for ${i.customer}`} compact value={credit.amount} min={0} onChange={(v) => setCredit({ ...credit, amount: v })} />
+                        <input className="input" aria-label="Credit note reason" placeholder="Reason" value={credit.reason} onChange={(e) => setCredit({ ...credit, reason: e.target.value })} style={{ maxWidth: 160 }} />
+                        <button className="btn sm primary" disabled={!((credit.amount ?? 0) > 0)} onClick={() => { update(addCredit(i, { date: t, amount: credit.amount!, reason: credit.reason })); setMsg(`Credit note of ${fmt(Math.min(credit.amount!, balance(i)))} added for ${i.customer}.`); setCredit(null); }}>Save credit</button>
+                        <button className="btn sm ghost" onClick={() => setCredit(null)}>Cancel</button>
+                      </div>
+                    ) : payFor?.id === i.id ? (
                       <div className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
                         <NumberField label="" ariaLabel={`Payment received from ${i.customer}`} compact value={payFor.amount} min={0} onChange={(v) => setPayFor({ id: i.id, amount: v })} />
                         <button className="btn sm primary" aria-label={`Save payment from ${i.customer}`} disabled={!((payFor.amount ?? 0) > 0)} onClick={() => receive(i, payFor.amount ?? 0)}>Save</button>
@@ -131,6 +185,7 @@ export function Invoices() {
                         {s !== 'settled' && <button className="btn sm" aria-label={`Mark ${i.customer} ${i.ref} paid in full`} onClick={() => receive(i, balance(i))}><Check size={14} aria-hidden="true" /> Paid</button>}
                         {s !== 'settled' && <button className="btn sm" aria-label={`Record a part payment from ${i.customer}`} onClick={() => setPayFor({ id: i.id, amount: null })}>Part payment</button>}
                         <button className="btn sm" aria-label={`Write a reminder to ${i.customer}`} onClick={() => setRemindId(i.id)}>Reminder</button>
+                        {s !== 'settled' && <button className="btn sm ghost" aria-label={`Credit note for ${i.customer} ${i.ref}`} onClick={() => setCredit({ id: i.id, amount: null, reason: '' })}>Credit</button>}
                         <button className="btn sm ghost" aria-label={`Print invoice ${i.customer} ${i.ref}`} onClick={() => printOne(i)}><Printer size={14} aria-hidden="true" /></button>
                         {s !== 'settled' && (confirmOff === i.id
                           ? <button className="btn sm danger" aria-label={`Confirm write off ${i.customer} ${i.ref}`} onClick={() => { update(writeOffRest(i)); setConfirmOff(null); setMsg(`Wrote off ${fmt(balance(i))} from ${i.customer}. It no longer counts as owed.`); }}>Confirm write off</button>
@@ -154,7 +209,9 @@ export function Invoices() {
           <div className="row mt" style={{ gap: 8 }}>
             <button className="btn" onClick={copy}><Copy size={14} aria-hidden="true" /> Copy</button>
             {canShare && <button className="btn" onClick={share}><Share2 size={14} aria-hidden="true" /> Share</button>}
+            {(() => { const ph = findCustomer(customers, remind.customer)?.phone; return ph ? <a className="btn" href={whatsappLink(ph, text)} target="_blank" rel="noopener noreferrer">Open in WhatsApp</a> : null; })()}
           </div>
+          {(() => { const link = upi ? upiLink(upi, myDetails.split('\n')[0] ?? '', balance(remind), remind.ref || remind.customer) : null; return upi && !link ? <p className="faint" style={{ fontSize: 13 }}>That UPI ID does not look right (it should be like name@bank).</p> : link ? <p style={{ fontSize: 13 }}>UPI pay link to paste into your message: <code style={{ wordBreak: 'break-all' }}>{link}</code></p> : null; })()}
           {!allForCustomer && daysOverdue(remind, t) > 0 && (
             <div className="row mt" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
               <NumberField label="" ariaLabel="Late fee rate a year (%)" compact value={feeRate} min={0} onChange={setFeeRate} />
@@ -197,10 +254,18 @@ export function Invoices() {
             <div className="table-wrap"><table className="table"><thead><tr><th>Customer</th><th className="num">Invoices</th><th className="num">Usually</th></tr></thead>
               <tbody>{habits.map((h) => <tr key={h.customer}><td>{h.customer}</td><td className="num">{h.invoices}</td><td className="num">{h.avgLate > 0 ? `${h.avgLate} days late` : h.avgLate < 0 ? `${-h.avgLate} days early` : 'On time'}</td></tr>)}</tbody></table></div>)}
         </Card>
+        <Card title="Numbering and payment links" subtitle="The Next number button counts on from the last number used this year. A UPI ID adds a pay link to reminders.">
+          <div className="grid cols-2">
+            <Field label="Number prefix"><input className="input" aria-label="Numbering prefix" value={prefix} onChange={(e) => setPrefix(e.target.value.replace(/[^\w-]/g, '').slice(0, 10))} /></Field>
+            <Field label="Your UPI ID (optional)"><input className="input" aria-label="Your UPI ID" placeholder="name@bank" value={upi} onChange={(e) => setUpi(e.target.value)} /></Field>
+          </div>
+        </Card>
         <Card title="Your details for printing" subtitle={writtenOffTotal(list) > 0 ? `Written off so far: ${fmt(writtenOffTotal(list))}` : 'Shown at the top of a printed invoice.'}>
           <textarea className="input" aria-label="Your details for printing" rows={4} placeholder={'Your name or shop\nAddress\nPhone or email'} value={myDetails} onChange={(e) => setMyDetails(e.target.value)} style={{ width: '100%' }} />
         </Card>
       </div>
+      <InvoiceDoc />
+      <InvoiceTools list={list} setList={setList} txns={txns} today={t} fmt={fmt} nextRef={nextRef} />
       <p className="faint" style={{ fontSize: 12.5 }}>This is a simple record kept in this browser. It is not an accounting system and does not issue tax invoices. Use the backup page to keep a copy.</p>
     </div>
   );

@@ -12,6 +12,7 @@ import { useSettings, type ThemePref } from '../lib/settings';
 import { LANGS, resolveLang } from '../lib/i18n';
 import { canTranslateOnDevice } from '../lib/pageTranslate';
 import { useToast } from '../lib/toast';
+import { DisplayPrefs } from '../components/DisplayPrefs';
 import { useAsync } from '../lib/useApi';
 
 export function SettingsPage() {
@@ -79,6 +80,7 @@ export function SettingsPage() {
             </Field>
           </div>
         </Card>
+        <DisplayPrefs />
         <Card title="Display defaults">
           <div className="form-grid">
             <Field label="Currency">

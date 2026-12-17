@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { PublicShell } from '../components/PublicShell';
+import { ReportA11y } from '../components/PhoneA11y';
 import { Card } from '../components/ui';
 
 /** Public page: what has been done and tested for accessibility, what has not, and how to report a barrier. */
@@ -35,6 +36,7 @@ export function Accessibility() {
       <Card title="Report a barrier">
         <p style={{ margin: 0 }}>Use the Send feedback button inside the app and choose "Problem". Say which page and what got in the way.</p>
       </Card>
+    <ReportA11y />
     </PublicShell>
   );
 }

@@ -1351,7 +1351,9 @@ dialog.palette::backdrop { background: rgba(2, 6, 15, .45); }
 @media (max-width: 640px) {
   .topbar { gap: 6px; }
   .topbar-controls { gap: 6px; }
-  .topbar-controls .project-select { max-width: 30vw; min-width: 0; text-overflow: ellipsis; }
+  .topbar-controls .project-select { max-width: 24vw; min-width: 0; text-overflow: ellipsis; }
+  .topbar > .btn.sm { padding: 0 8px; min-width: 0; }
+  .topbar-controls select.input.compact:not(.project-select) { max-width: 20vw; min-width: 0; }
   /* The 3D shapes stay, but softer, so they never get in the way of text on a narrow screen. */
   .bg-solids { opacity: .4; }
 }
@@ -1488,3 +1490,23 @@ dialog.palette::backdrop { background: rgba(2, 6, 15, .45); }
 .wt-guide dd { margin: 0; }
 @media (max-width: 640px) { .wt-guide > div { grid-template-columns: 1fr; gap: 2px; } }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-align: left; text-decoration: underline; min-height: 24px; }
+
+/* Menu counts, back-to-top and hide-amounts */
+.nav-count { margin-left: auto; min-width: 18px; padding: 0 6px; border-radius: 9px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; text-align: center; line-height: 18px; }
+.back-to-top { position: fixed; right: 16px; bottom: 76px; z-index: 40; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+:root[data-private='on'] .kpi-value, :root[data-private='on'] td.num, :root[data-private='on'] .table td.num { filter: blur(7px); cursor: pointer; transition: filter .15s; }
+:root[data-private='on'] .kpi-value:hover, :root[data-private='on'] td.num:hover, :root[data-private='on'] .kpi-value:focus, :root[data-private='on'] td.num:active { filter: none; }
+@media print { .back-to-top, .nav-count { display: none; } :root[data-private='on'] .kpi-value, :root[data-private='on'] td.num { filter: blur(7px); } }
+
+/* Display choices (My display on the Settings page) */
+[data-dyslexia='on'] body, [data-dyslexia='on'] button, [data-dyslexia='on'] input, [data-dyslexia='on'] select, [data-dyslexia='on'] textarea { font-family: 'Atkinson Hyperlegible', 'Lexend', 'Verdana', 'Trebuchet MS', sans-serif; letter-spacing: .02em; word-spacing: .08em; }
+[data-spacing='wide'] body { line-height: 1.75; }
+[data-spacing='wider'] body { line-height: 2; letter-spacing: .01em; }
+[data-bigbuttons='on'] .btn, [data-bigbuttons='on'] .input, [data-bigbuttons='on'] select.input { min-height: 48px; font-size: 16px; }
+[data-density='compact'] .card { padding: 10px 12px; }
+[data-density='compact'] .stack { gap: 8px; }
+[data-sepia='on'] body { background: #f4ecd8; color: #3b2f1e; }
+[data-sepia='on'] .card, [data-sepia='on'] .app-bg { background-color: #fbf5e6; }
+[data-lefthand='on'] .back-to-top { right: auto; left: 16px; }
+[data-simple='on'] .faint.tech, [data-simple='on'] details.tech { display: none; }
+@media print { [data-sepia='on'] body { background: #fff; color: #000; } }

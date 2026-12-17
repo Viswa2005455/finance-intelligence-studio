@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { BrowserRouter, Route, Routes, Link } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { DCFModelProvider } from './lib/dcfModel';
 import { SettingsProvider } from './lib/settings';
@@ -12,8 +12,7 @@ import { Landing } from './pages/Landing';
 import { Methodology } from './pages/Methodology';
 import { WhatsNew } from './pages/WhatsNew';
 import { Activity } from 'lucide-react';
-import { EmptyState } from './components/ui';
-import { Compass } from 'lucide-react';
+import { NotFoundSuggest } from './components/NotFoundSuggest';
 
 const Overview = lazy(() => import('./pages/Overview').then((m) => ({ default: m.Overview })));
 const UploadPage = lazy(() => import('./pages/Upload').then((m) => ({ default: m.UploadPage })));
@@ -71,6 +70,16 @@ const Invoices = lazy(() => import('./pages/Invoices').then((m) => ({ default: m
 const TaxFolder = lazy(() => import('./pages/TaxFolder').then((m) => ({ default: m.TaxFolder })));
 const Goals = lazy(() => import('./pages/Goals').then((m) => ({ default: m.Goals })));
 const SharedExpenses = lazy(() => import('./pages/SharedExpenses').then((m) => ({ default: m.SharedExpenses })));
+const Holdings = lazy(() => import('./pages/Holdings').then((m) => ({ default: m.Holdings })));
+const Household = lazy(() => import('./pages/Household').then((m) => ({ default: m.Household })));
+const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Review })));
+const Sitemap = lazy(() => import('./pages/Sitemap').then((m) => ({ default: m.Sitemap })));
+const Shop = lazy(() => import('./pages/Shop').then((m) => ({ default: m.Shop })));
+const Habits = lazy(() => import('./pages/Habits').then((m) => ({ default: m.Habits })));
+const EverydayCalcs = lazy(() => import('./pages/EverydayCalcs').then((m) => ({ default: m.EverydayCalcs })));
+const LifeHelp = lazy(() => import('./pages/LifeHelp').then((m) => ({ default: m.LifeHelp })));
+const Lessons = lazy(() => import('./pages/Lessons').then((m) => ({ default: m.Lessons })));
+const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Today = lazy(() => import('./pages/Today').then((m) => ({ default: m.Today })));
 const Insights = lazy(() => import('./pages/Insights').then((m) => ({ default: m.Insights })));
 const BusinessTools = lazy(() => import('./pages/BusinessTools').then((m) => ({ default: m.BusinessTools })));
@@ -182,6 +191,16 @@ function Gate() {
                 <Route path="business-tools" element={<BusinessTools />} />
                 <Route path="insights" element={<Insights />} />
                 <Route path="today" element={<Today />} />
+                <Route path="holdings" element={<Holdings />} />
+                <Route path="household" element={<Household />} />
+                <Route path="review" element={<Review />} />
+                <Route path="sitemap" element={<Sitemap />} />
+                <Route path="shop" element={<Shop />} />
+                <Route path="habits" element={<Habits />} />
+                <Route path="about" element={<About />} />
+                <Route path="lessons" element={<Lessons />} />
+                <Route path="calcs" element={<EverydayCalcs />} />
+                <Route path="life" element={<LifeHelp />} />
                 <Route path="shared" element={<SharedExpenses />} />
                 <Route path="goals" element={<Goals />} />
                 <Route path="tax-folder" element={<TaxFolder />} />
@@ -202,7 +221,7 @@ function Gate() {
                 <Route path="everyday" element={<Everyday />} />
                 <Route path="learn" element={<Learning />} />
                 <Route path="settings" element={<SettingsPage />} />
-                <Route path="*" element={<EmptyState icon={<Compass size={22} />} title="Page not found" action={<Link className="btn" to="/">Go to Overview</Link>}>That address does not exist.</EmptyState>} />
+                <Route path="*" element={<NotFoundSuggest />} />
               </Route>
             </Routes>
           </BrowserRouter>

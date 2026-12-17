@@ -1,6 +1,7 @@
 /** Bills and due dates kept on this device, with an iCalendar export for a phone or desktop calendar. */
 export type Freq = 'monthly' | 'quarterly' | 'yearly' | 'once';
-export interface Bill { id: string; name: string; amount: number; freq: Freq; due: string; autopay: boolean; anchor?: number }
+export type Kind = 'bill' | 'subscription' | 'trial' | 'insurance' | 'warranty' | 'vehicle' | 'rent';
+export interface Bill { id: string; name: string; amount: number; freq: Freq; due: string; autopay: boolean; anchor?: number; kind?: Kind; cancel?: boolean; variable?: boolean; note?: string; account?: string; people?: number; history?: { date: string; amount: number }[]; lastPaid?: string }
 
 const MS = 86400000;
 const utc = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };

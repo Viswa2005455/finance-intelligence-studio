@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { LendingTools } from '../components/LendingTools';
 import { Badge, Callout, Card, Kpi, NumberField, PageHeader, Tabs } from '../components/ui';
 import { balanceTransfer, consolidation, eligibility, fixedVsFloating, loanTrueCost, overdraftCost, payLater, type LoanOffer } from '../lib/borrowing';
 import { fmtMoney } from '../lib/format';
@@ -6,10 +7,10 @@ import type { Debt } from '../lib/planner';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
 
-type Tab = 'cost' | 'eligible' | 'fixed' | 'transfer' | 'merge' | 'later' | 'overdraft';
+type Tab = 'cost' | 'eligible' | 'fixed' | 'transfer' | 'merge' | 'later' | 'overdraft' | 'lent';
 const TABS: { value: Tab; label: string }[] = [
   { value: 'cost', label: 'True cost of a loan' }, { value: 'eligible', label: 'How much can I borrow?' }, { value: 'fixed', label: 'Fixed or floating' },
-  { value: 'transfer', label: 'Card balance transfer' }, { value: 'merge', label: 'Merge my debts' }, { value: 'later', label: 'Buy now, pay later' }, { value: 'overdraft', label: 'Overdraft cost' },
+  { value: 'transfer', label: 'Card balance transfer' }, { value: 'merge', label: 'Merge my debts' }, { value: 'later', label: 'Buy now, pay later' }, { value: 'overdraft', label: 'Overdraft cost' }, { value: 'lent', label: 'Lent money, gold loan and more' },
 ];
 const n = (v: number | null) => v ?? 0;
 const useCur = () => useSettings().settings.currency;
@@ -24,7 +25,7 @@ export function Borrowing() {
       <Tabs label="Borrowing tool" value={tab} onChange={setTab} options={TABS} />
       <div className="mt">
         {tab === 'cost' && <CostTool />}{tab === 'eligible' && <EligibleTool />}{tab === 'fixed' && <FixedTool />}{tab === 'transfer' && <TransferTool />}
-        {tab === 'merge' && <MergeTool />}{tab === 'later' && <LaterTool />}{tab === 'overdraft' && <OverdraftTool />}
+        {tab === 'merge' && <MergeTool />}{tab === 'later' && <LaterTool />}{tab === 'overdraft' && <OverdraftTool />}{tab === 'lent' && <LendingTools />}
       </div>
     </div>
   );
