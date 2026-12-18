@@ -27,3 +27,7 @@ backend/storage/
 frontend/e2e/.auth/
 frontend/test-results/
 frontend/playwright-report/
+
+# trading terminal secrets / paper-trading state
+trading_terminal/.env
+trading_terminal/state/
