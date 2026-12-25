@@ -5,6 +5,7 @@
  * inputs to send, and formats what comes back with the app's formatters.
  */
 import { api } from './api';
+import { AVERAGEABLE, RATIO_ITEMS } from './company';
 import { fmtNum, fmtPctPoints, fmtRatio, isNum } from './format';
 
 export type Stmt = 'income' | 'balance' | 'cashflow';
@@ -86,7 +87,6 @@ function integrityBlock(rep: StatementReport): Block | null {
 
 export const MAX_ROWS = 12;
 // Balance-sheet items the ratio engine averages when an opening (prior) value is supplied.
-const AVERAGEABLE = new Set(['receivables', 'inventory', 'total_assets', 'accounts_payable', 'total_equity', 'total_debt']);
 
 // ---------------------------------------------------------------- mapping certainty
 
@@ -336,10 +336,6 @@ export function ratioData(inp: EngineInput): { data: Record<string, number>; sou
   }
   return { data, sources };
 }
-
-const RATIO_ITEMS = new Set(['revenue', 'cogs', 'operating_income', 'depreciation_amortization', 'interest_expense', 'net_income', 'operating_cash_flow', 'cash',
-  'marketable_securities', 'receivables', 'inventory', 'current_assets', 'total_assets', 'current_liabilities', 'accounts_payable', 'total_debt',
-  'total_liabilities', 'total_equity', 'tax_rate', 'income_tax', 'pretax_income', 'wacc', 'debt_service', 'shares_outstanding', 'share_price']);
 
 async function ratiosBlock(data: Record<string, number>, sources: Record<string, string>, route: string | null, signal?: AbortSignal): Promise<Block> {
   const body = Object.fromEntries(Object.entries(data).filter(([k]) => RATIO_ITEMS.has(k.replace(/_prior$/, ''))));

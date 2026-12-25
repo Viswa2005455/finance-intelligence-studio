@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { statedUnits, statementDataFromUpload, toCompany, type SuggestedSheet } from './company';
+import { ratioInputs, statedUnits, statementDataFromUpload, toCompany, type SuggestedSheet } from './company';
 
 const line = (label: string, key: string | null, values: (number | null)[]) => ({ label, key, values, source: null });
 
@@ -37,5 +37,13 @@ describe('statementDataFromUpload', () => {
     expect(d.currency).toBe('$');
     expect(d.units).toBe('millions');
     expect(statedUnits(null)).toEqual({ currency: undefined, units: undefined });
+  });
+});
+
+describe('ratioInputs', () => {
+  it('leaves out lines the ratio engine refuses, and takes the latest value with the year before where it is averaged', () => {
+    expect(ratioInputs({ periods: ['FY1', 'FY2', 'FY3'], items: {
+      revenue: [1200, 1500, null], gross_profit: [500, 600, 700], capex: [-50, -60, -70], total_assets: [1100, 1300, 1400], inventory: [null, null, 90], cash: [null, null, null],
+    } })).toEqual({ revenue: 1500, total_assets: 1400, total_assets_prior: 1300, inventory: 90 });
   });
 });

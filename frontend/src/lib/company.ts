@@ -26,6 +26,27 @@ export function toCompany(d: StatementData): CompanyData {
   return { periods: d.periods, items };
 }
 
+/** The statement lines the ratio engine knows (`ITEMS` and `AVERAGEABLE` in backend/app/finance/ratios.py; a backend test
+ * keeps the lists the same). It refuses a request holding any other line, such as gross profit or capital expenditure. */
+export const RATIO_ITEMS = new Set(['revenue', 'cogs', 'operating_income', 'depreciation_amortization', 'interest_expense', 'net_income', 'operating_cash_flow', 'cash',
+  'marketable_securities', 'receivables', 'inventory', 'current_assets', 'total_assets', 'current_liabilities', 'accounts_payable', 'total_debt',
+  'total_liabilities', 'total_equity', 'tax_rate', 'income_tax', 'pretax_income', 'wacc', 'debt_service', 'shares_outstanding', 'share_price']);
+export const AVERAGEABLE = new Set(['receivables', 'inventory', 'total_assets', 'accounts_payable', 'total_equity', 'total_debt']);
+
+/** The latest value of each line the ratio engine uses, with the year before for those it averages. */
+export function ratioInputs(c: CompanyData): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, vals] of Object.entries(c.items)) {
+    if (!RATIO_ITEMS.has(k)) continue;
+    let i = vals.length - 1;
+    while (i >= 0 && typeof vals[i] !== 'number') i--;
+    if (i < 0) continue;
+    out[k] = vals[i] as number;
+    if (AVERAGEABLE.has(k) && i > 0 && typeof vals[i - 1] === 'number') out[`${k}_prior`] = vals[i - 1] as number;
+  }
+  return out;
+}
+
 /**
  * One company from an upload's statement sheets, built the way the Financial Statements page imports them:
  * when a statement appears with several reporting lengths (for example 3-month and 12-month columns) the

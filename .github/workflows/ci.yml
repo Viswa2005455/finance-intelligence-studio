@@ -110,7 +110,11 @@ jobs:
         run: npm ci
       - name: Install the iPhone test browser (WebKit)
         working-directory: frontend
-        run: npx playwright install --with-deps webkit
+        # Only the groups holding iPhone tests need it; the download can be slow.
+        run: |
+          npx playwright test --list --shard=${{ matrix.group }}/6 > "$RUNNER_TEMP/tests.txt"
+          tail -1 "$RUNNER_TEMP/tests.txt"
+          if grep -qF '[iphone]' "$RUNNER_TEMP/tests.txt"; then npx playwright install --with-deps webkit; fi
       - name: Run browser tests
         working-directory: frontend
         run: npx playwright test --shard=${{ matrix.group }}/6

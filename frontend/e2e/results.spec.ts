@@ -7,9 +7,9 @@ test.use({ storageState: AUTH_FILE });
 
 const STATEMENT = [
   'Item,FY2024,FY2025',
-  'Revenue,5000,5600', 'Cost of goods sold,3100,3400', 'Operating income,620,700', 'Interest expense,95,90', 'Net income,390,450',
+  'Revenue,5000,5600', 'Cost of goods sold,3100,3400', 'Gross profit,1900,2200', 'Operating income,620,700', 'Interest expense,95,90', 'Net income,390,450',
   'Total assets,6200,6700', 'Current assets,2100,2300', 'Current liabilities,1300,1350', 'Total equity,2900,3250', 'Total debt,1600,1500',
-  'Receivables,800,900', 'Inventory,700,720', 'Cash from operations,520,610',
+  'Receivables,800,900', 'Inventory,700,720', 'Cash from operations,520,610', 'Capital expenditure,-200,-240',
 ].join('\n');
 
 test('an uploaded file gets a Bottom Line page with every answer, ready to download', async ({ page }) => {
@@ -21,6 +21,7 @@ test('an uploaded file gets a Bottom Line page with every answer, ready to downl
   await expect(page.getByRole('heading', { name: 'Bottom Line', level: 1 })).toBeVisible();
   for (const s of ['Short answer', 'Key figures (FY2025)', 'Red flags and scores']) await expect(page.getByRole('heading', { name: s })).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('heading', { name: /^Ratios: / }).first()).toBeVisible();
+  await expect(page.getByText(/Unknown statement items/)).toHaveCount(0);  // lines the ratio engine has no use for are left out
   for (const [button, ext] of [['Excel', 'xlsx'], ['CSV', 'csv'], ['Web page', 'html']] as const) {
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: button, exact: true }).click();

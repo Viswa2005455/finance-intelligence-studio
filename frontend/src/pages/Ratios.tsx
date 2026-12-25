@@ -5,6 +5,7 @@ import { Badge, Callout, Card, ErrorBox, Field, Formula, Glossed, LearnBox, Numb
 import { loadRaw, save } from '../lib/storage';
 import { SaveLoad } from '../components/SaveLoad';
 import { api } from '../lib/api';
+import { AVERAGEABLE } from '../lib/company';
 import { downloadFile, fmtNum, fmtRatio, isNum, toCSV } from '../lib/format';
 import { useSettings } from '../lib/settings';
 import { useToast } from '../lib/toast';
@@ -98,7 +99,6 @@ const GROUPS: { title: string; items: [string, string][]; prior?: boolean }[] = 
   { title: 'Balance sheet (closing)', prior: true, items: [['cash', 'Cash & equivalents'], ['marketable_securities', 'Marketable securities'], ['receivables', 'Accounts receivable'], ['inventory', 'Inventory'], ['current_assets', 'Current assets'], ['total_assets', 'Total assets'], ['current_liabilities', 'Current liabilities'], ['accounts_payable', 'Accounts payable'], ['total_debt', 'Total debt'], ['total_liabilities', 'Total liabilities'], ['total_equity', "Shareholders' equity"]] },
   { title: 'Cash flow, tax & market', items: [['operating_cash_flow', 'Operating cash flow'], ['debt_service', 'Debt service (interest + principal)'], ['pretax_income', 'Profit before tax'], ['income_tax', 'Income tax expense'], ['tax_rate', 'Effective tax rate (overrides the one derived from tax / profit before tax)'], ['wacc', 'Cost of capital (WACC)'], ['shares_outstanding', 'Shares outstanding'], ['share_price', 'Share price']] },
 ];
-const AVERAGEABLE = new Set(['receivables', 'inventory', 'total_assets', 'accounts_payable', 'total_equity', 'total_debt']);
 
 const EXAMPLE: Data = {
   revenue: 5000, cogs: 3100, operating_income: 620, depreciation_amortization: 180, interest_expense: 95, net_income: 390,

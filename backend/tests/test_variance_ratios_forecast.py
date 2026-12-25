@@ -216,3 +216,16 @@ def test_roe_undefined_when_closing_equity_negative():
 def test_interest_cover_rejects_negative_interest():
     r = {x.key: x for x in compute_ratios({"operating_income": 100, "interest_expense": -20})}
     assert r["interest_coverage"].status == "undefined" and "positive" in r["interest_coverage"].notes[0]
+
+
+def test_the_website_sends_exactly_the_lines_the_ratio_engine_knows():
+    """The Bottom Line page and the upload summary filter statement lines with their own copy of these lists."""
+    import re
+    from pathlib import Path
+
+    from app.finance import ratios as engine
+
+    source = (Path(__file__).parents[2] / "frontend/src/lib/company.ts").read_text(encoding="utf-8")
+    for name, expected in (("RATIO_ITEMS", set(engine.ITEMS)), ("AVERAGEABLE", engine.AVERAGEABLE)):
+        listed = re.search(rf"export const {name} = new Set\(\[(.*?)\]\)", source, re.S).group(1)
+        assert set(re.findall(r"'(\w+)'", listed)) == expected

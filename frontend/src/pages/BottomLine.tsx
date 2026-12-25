@@ -5,15 +5,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Badge, Callout, Card, EmptyState, ErrorBox, Field, Kpi, PageHeader, Skeleton } from '../components/ui';
 import { api } from '../lib/api';
 import { buildBottomLine, bottomLineCsv, bottomLineHtml, bottomLineSheets, showValue, type ForensicIn, type ProfileIn, type RatioIn, type RatioSummaryIn } from '../lib/bottomLine';
-import { toCompany, useCompanySources, type StatementData } from '../lib/company';
+import { ratioInputs, toCompany, useCompanySources, type StatementData } from '../lib/company';
 import { downloadFile } from '../lib/format';
 import { loadRaw, save } from '../lib/storage';
 import { useToast } from '../lib/toast';
 import { useAsync } from '../lib/useApi';
 import { downloadXlsx } from '../lib/xlsx';
 
-const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const lastIndex = (a: (number | null)[]) => { for (let i = a.length - 1; i >= 0; i--) if (isNum(a[i])) return i; return -1; };
 const fileSafe = (s: string) => s.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'company';
 
 /** Bottom Line: every answer worked out for one uploaded or saved set of statements, on one page, ready to print or
@@ -41,17 +39,8 @@ export function BottomLine() {
   const prof = useAsync((signal) => api.post<ProfileIn>('/api/analysis/profile', company, { signal }), [key], !!company);
   const twoYears = (company?.periods.length ?? 0) >= 2;
   const fx = useAsync((signal) => api.post<ForensicIn>('/api/analysis/forensic', company, { signal }), [key], !!company && twoYears);
-  const ratioBody = useMemo(() => {
-    if (!company) return null;
-    const out: Record<string, number> = {};
-    for (const [k, vals] of Object.entries(company.items)) {
-      const i = lastIndex(vals);
-      if (i < 0) continue;
-      out[k] = vals[i] as number;
-      if (i > 0 && isNum(vals[i - 1])) out[`${k}_prior`] = vals[i - 1] as number;
-    }
-    return { data: out, period_days: 365, industry: loadRaw('fis.ratios.industry', 'general') };
-  }, [company]);
+  const ratioBody = useMemo(() => (company
+    ? { data: ratioInputs(company), period_days: 365, industry: loadRaw('fis.ratios.industry', 'general') } : null), [company]);
   const rat = useAsync((signal) => api.post<{ ratios: RatioIn[]; summary?: RatioSummaryIn }>('/api/finance/ratios', ratioBody, { signal }), [JSON.stringify(ratioBody)], !!ratioBody);
 
   const name = data?.company || src?.name.replace(/ \((uploaded file|open on .*)\)$/, '') || 'Company';
