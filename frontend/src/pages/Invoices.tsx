@@ -15,6 +15,7 @@ import { useSettings } from '../lib/settings';
 import { InvoiceDoc } from '../components/InvoiceDoc';
 import { usePersisted } from '../lib/usePersisted';
 import { localToday } from '../lib/localDate';
+import { bringIntoView } from '../lib/bringIntoView';
 
 const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 10);
@@ -68,6 +69,8 @@ export function Invoices() {
   const receive = (i: Invoice, amount: number) => {
     const n = addPayment(i, t, amount);
     if (n === i) return;
+    const extra = Math.round((amount - balance(i)) * 100) / 100;
+    if (extra > 0 && !window.confirm(`${fmt(amount)} is ${fmt(extra)} more than ${i.customer} owes on this invoice. Record it anyway?`)) return;
     const next = balance(n) === 0 && i.repeat === 'monthly' && !list.some((x) => x.customer === i.customer && x.repeat === 'monthly' && x.issued > i.issued) ? nextRepeat(i, id()) : null;
     setList([...list.map((x) => (x.id === n.id ? n : x)), ...(next ? [next] : [])]);
     if (alsoLog) setTxns([...txns, invoiceTxn(i, amount, t, id())]);
@@ -199,7 +202,7 @@ export function Invoices() {
       </Card>
 
       {remind && (
-        <Card title={`Reminder for ${remind.customer}`} subtitle="Edit the wording if you like, then copy it into WhatsApp, email or an SMS. Nothing is sent from here."
+        <div key={remind.id} ref={bringIntoView}><Card title={`Reminder for ${remind.customer}`} subtitle="Edit the wording if you like, then copy it into WhatsApp, email or an SMS. Nothing is sent from here."
           actions={<button className="btn sm ghost" onClick={() => setRemindId(null)}>Close</button>}>
           <div className="row" style={{ gap: 8, marginBottom: 8 }}>
             <button className={`btn sm${tone === 'friendly' ? ' primary' : ''}`} aria-pressed={tone === 'friendly'} onClick={() => setTone('friendly')}>Friendly</button>
@@ -218,7 +221,7 @@ export function Invoices() {
               <NumberField label="" ariaLabel="Late fee rate a year (%)" compact value={feeRate} min={0} onChange={setFeeRate} />
               <span>% a year late fee would be <strong>{fmt(fee)}</strong> for {daysOverdue(remind, t)} days. Only charge it if your terms allow.</span>
             </div>)}
-        </Card>)}
+        </Card></div>)}
 
       <Card title="Cash expected by week" subtitle="Unpaid amounts by due date. Anything already overdue is in the first week, assuming it gets paid.">
         <div role="img" aria-label="Cash expected by week">

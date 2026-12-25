@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NAV } from '../nav';
-import { KEYS, LANGS, resolveLang, translate, TRANSLATIONS } from './i18n';
+import { LANGS, resolveLang } from './i18n';
+import { KEYS, translate, TRANSLATIONS } from './translations';
 
 describe('languages', () => {
   it('every language has a translation for every key, in order, with none left blank', () => {

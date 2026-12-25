@@ -5,7 +5,7 @@ import { problemLog } from '../lib/api';
 import { glossify } from '../lib/glossary';
 import { readingAsText, shareReadingCard } from '../lib/shareCard';
 import { useToast } from '../lib/toast';
-import { LEVEL_LABEL, type Reading } from '../lib/readings';
+import type { Level, Reading } from '../lib/readings'; // types only: the wording itself loads with the pages that use it
 import { isNum, parseInputNumber } from '../lib/format';
 import { useMaybeSettings, useSettings, useT } from '../lib/settings';
 
@@ -315,6 +315,7 @@ export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => vo
   );
 }
 
+const LEVEL_LABEL: Record<Level, string> = { strong: 'Strong', good: 'Healthy', watch: 'Watch', concern: 'Concern', info: 'Context' };
 const READING_TONE = { strong: 'pos', good: 'accent', watch: 'warn', concern: 'neg', info: 'info' } as const;
 
 /** "In plain English": what a page's result means, wording only: the numbers come from the engines. */

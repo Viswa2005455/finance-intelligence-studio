@@ -1,3 +1,4 @@
+import { csvText } from './format';
 /** A year-end folder of tax-related spending kept on this device. Limits are typed by you, nothing here knows tax law. */
 export interface Item { id: string; date: string; category: string; amount: number; note: string; receipt: boolean }
 
@@ -60,7 +61,7 @@ export function countedTotal(rows: CatRow[]): number {
 }
 
 export function toCsv(items: Item[]): string {
-  const q = (s: string | number) => { const t = String(s); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const q = csvText;
   const rows = [['date', 'category', 'amount', 'note', 'receipt kept'].join(',')];
   for (const i of [...items].sort((a, b) => a.date.localeCompare(b.date))) rows.push([i.date, i.category, i.amount, i.note, i.receipt ? 'yes' : 'no'].map(q).join(','));
   return rows.join('\r\n');

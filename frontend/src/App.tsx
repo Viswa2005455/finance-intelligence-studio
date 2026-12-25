@@ -1,6 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { Layout } from './components/Layout';
 import { DCFModelProvider } from './lib/dcfModel';
 import { SettingsProvider } from './lib/settings';
 import { ToastProvider } from './lib/toast';
@@ -9,6 +8,8 @@ import { AuthProvider, useAuth } from './lib/auth';
 import { ProjectProvider } from './lib/project';
 import { Activity } from 'lucide-react';
 
+// The menu and top bar are needed only after signing in, so visitors do not download them.
+const Layout = lazy(() => import('./components/Layout').then((m) => ({ default: m.Layout })));
 const AuthScreen = lazy(() => import('./pages/Auth').then((m) => ({ default: m.AuthScreen })));
 const Landing = lazy(() => import('./pages/Landing').then((m) => ({ default: m.Landing })));
 const Methodology = lazy(() => import('./pages/Methodology').then((m) => ({ default: m.Methodology })));
@@ -143,12 +144,14 @@ function Entry() {
 /** Everything except the sign-in screen requires an account. */
 function Gate() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="splash"><div className="brand-mark" style={{ width: 44, height: 44 }}><Activity size={22} /></div></div>;
+  const splash = <div className="splash"><div className="brand-mark" style={{ width: 44, height: 44 }}><Activity size={22} /></div></div>;
+  if (loading) return splash;
   if (!user) return <Entry />;
   return (
     <ProjectProvider key={user.id}>
         <DCFModelProvider>
           <BrowserRouter>
+            <Suspense fallback={splash}>
             <Routes>
               <Route element={<Layout />}>
                 <Route index element={<Overview />} />
@@ -227,6 +230,7 @@ function Gate() {
                 <Route path="*" element={<NotFoundSuggest />} />
               </Route>
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </DCFModelProvider>
     </ProjectProvider>

@@ -13,7 +13,7 @@ const fyStart = () => { const y = +today().slice(0, 4); return +today().slice(5,
 
 /** Notices, monthly employer and tenant dates, and interest income for the tax year. */
 export function TaxExtras() {
-  const fmt = (v: number) => fmtMoney(v, useSettings().settings.currency, 0);
+  const cur = useSettings().settings.currency; const fmt = (v: number) => fmtMoney(v, cur, 0);
   const [notices, setNotices] = usePersisted<Notice[]>('tax.notices', []);
   const [from, setFrom] = useState(''); const [about, setAbout] = useState(''); const [by, setBy] = useState('');
   const [txns] = usePersisted<Txn[]>('ledger.txns', []);
@@ -30,7 +30,7 @@ export function TaxExtras() {
         <button className="btn" onClick={() => { if (from.trim() && by) { setNotices([...notices, { id: uid(), from: from.trim(), about: about.trim(), received: t, replyBy: by, replied: false, note: '' }]); setFrom(''); setAbout(''); setBy(''); } }}>Add notice</button>
         <ul>{notices.map((n) => (
           <li key={n.id}>{n.from}: {n.about || 'no subject'}. Reply by {n.replyBy} ({noticeState(n, t)}{!n.replied ? `, ${daysLeft(t, n.replyBy)} days` : ''})
-            {!n.replied && <> <button className="btn sm" aria-label={`Mark notice from ${n.from} replied`} onClick={() => setNotices(notices.map((x) => (x.id === n.id ? { ...x, replied: true } : x)))}>Replied</button></>}</li>))}</ul>
+            {!n.replied && <> <button className="btn sm" aria-label={`Mark notice from ${n.from} replied`} onClick={() => setNotices(notices.map((x) => (x.id === n.id ? { ...x, replied: true } : x)))}>Replied</button></>} <button className="btn sm ghost" aria-label={`Remove notice from ${n.from}`} onClick={() => setNotices(notices.filter((x) => x.id !== n.id))}>Remove</button></li>))}</ul>
         <Callout tone="info">Keep a copy of every reply and the acknowledgement. If a notice is unclear, ask your accountant before replying.</Callout>
       </Card>
       <Card title="Monthly dates to remember" subtitle="Commonly used dates. Confirm on the official site, rules and dates change.">
@@ -47,7 +47,7 @@ export function TaxExtras() {
 
 /** Age rule of thumb, a risk questionnaire that only explains, a watchlist, a journal, and fee impact. */
 export function InvestExtras() {
-  const fmt = (v: number) => fmtMoney(v, useSettings().settings.currency, 0);
+  const cur = useSettings().settings.currency; const fmt = (v: number) => fmtMoney(v, cur, 0);
   const [age, setAge] = usePersisted<number | null>('invest.age', 30);
   const [ans, setAns] = usePersisted<number[]>('invest.risk', []);
   const [watch, setWatch] = usePersisted<Watch[]>('invest.watch', []);
@@ -56,7 +56,7 @@ export function InvestExtras() {
   const [what, setWhat] = useState(''); const [why, setWhy] = useState('');
   const [fee, setFee] = usePersisted('invest.fee', { start: 100000, years: 20, gross: 10, fee: 1.5 });
   const a = ageAllocation(age ?? 0); const fi = feeImpact(fee.start, fee.years, fee.gross, fee.fee);
-  const done = ans.length === RISK_QUESTIONS.length && ans.every((x) => x !== undefined);
+  const done = RISK_QUESTIONS.every((_, i) => typeof ans[i] === 'number'); // a skipped question is a gap, which every() on the answers would pass over
   const nf = (k: keyof typeof fee) => (v: number | null) => setFee({ ...fee, [k]: v ?? 0 });
   return (
     <div className="grid" style={{ gap: 16 }}>
@@ -83,7 +83,7 @@ export function InvestExtras() {
         <Field label="What did you buy?"><input className="input" aria-label="Journal what" value={what} onChange={(e) => setWhat(e.target.value)} /></Field>
         <Field label="Why?"><input className="input" aria-label="Journal why" value={why} onChange={(e) => setWhy(e.target.value)} /></Field>
         <button className="btn" onClick={() => { if (what.trim()) { setJournal([...journal, { id: uid(), date: today(), what: what.trim(), why: why.trim(), wouldRegret: '' }]); setWhat(''); setWhy(''); } }}>Save note</button>
-        <ul>{journal.map((e) => <li key={e.id}>{e.date}: {e.what}. {e.why}</li>)}</ul>
+        <ul>{journal.map((e) => <li key={e.id}>{e.date}: {e.what}. {e.why} <button className="btn sm ghost" aria-label={`Remove note on ${e.what}`} onClick={() => setJournal(journal.filter((x) => x.id !== e.id))}>Remove</button></li>)}</ul>
         {journalDue(journal, today()).length > 0 && <Callout tone="info">{journalDue(journal, today()).length} note(s) are older than 6 months. Does the reason still hold?</Callout>}
       </Card>
       <Card title="What a fund fee takes" subtitle="The same money, with and without a yearly fee.">

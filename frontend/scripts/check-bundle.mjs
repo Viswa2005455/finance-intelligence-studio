@@ -7,12 +7,15 @@ import { gzipSync } from 'node:zlib';
 const dir = resolve(import.meta.dirname, '..', 'dist', 'assets');
 const KB = 1024;
 const budget = {
-  entry: { match: /^index-.*\.js$/, max: 150 * KB, label: 'main entry script' },
+  entry: { match: /^index-.*\.js$/, max: 115 * KB, label: 'main entry script, downloaded by every visitor' },
   charts: { match: /^charts-.*\.js$/, max: 130 * KB, label: 'charts library chunk' },
   page: { match: /\.js$/, max: 60 * KB, label: 'any other page chunk' },
   css: { match: /\.css$/, max: 60 * KB, label: 'stylesheet' },
 };
-const TOTAL_MAX = 650 * KB;
+// Every page added together. Nobody downloads all of it: each page fetches only its own part. Raised from 650 KB in
+// December 2026, when the app had grown to 74 pages, together with a lower limit on the entry script (150 to 115 KB),
+// which is what decides how quickly the site opens.
+const TOTAL_MAX = 900 * KB;
 
 let files;
 try { files = readdirSync(dir); } catch { console.error('dist/assets not found: run `npm run build` first.'); process.exit(2); }

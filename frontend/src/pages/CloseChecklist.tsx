@@ -21,7 +21,7 @@ export function CloseChecklist() {
       <PageHeader title="Month-end close" badge={p.pct === 100 ? <Badge tone="pos">Closed</Badge> : <Badge tone="accent">{p.done} of {p.total} done</Badge>}
         subtitle="Work through the standard steps, note who owns each one, and jump to the page that helps. Save a version at the end of each month as your record."
         actions={<>
-          <SaveLoad kind="checklist" label="close checklist" getData={() => state} onLoad={(d: CloseState) => setStateRaw(d)} />
+          <SaveLoad kind="checklist" label="close checklist" getData={() => state} onLoad={(d: CloseState) => setState(d)} />
           <button className="btn" onClick={() => { if (window.confirm('Start the next month? Ticks and notes are cleared; steps and owners stay.')) setState(nextMonth(state)); }}><CalendarCheck size={15} />Start next month</button>
           <button className="btn" onClick={() => { if (window.confirm('Reset every step to the standard list?')) setState(freshChecklist(state.month)); }}><RotateCcw size={15} />Reset</button>
         </>} />

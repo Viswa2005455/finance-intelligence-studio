@@ -170,7 +170,7 @@ function SampleOverview({ hasCompanies, onBack }: { hasCompanies: boolean; onBac
             {[
               { to: '/dcf', icon: Landmark, t: 'DCF valuation', s: 'FCFF, WACC, terminal value' },
               { to: '/investment', icon: Calculator, t: 'NPV & IRR', s: 'Appraise project cash flows' },
-              { to: '/ratios', icon: Percent, t: 'Ratio analysis', s: '25+ ratios with formulas' },
+              { to: '/ratios', icon: Percent, t: 'Ratio analysis', s: '35 ratios with formulas' },
               { to: '/scenarios', icon: Layers, t: 'Scenarios', s: 'Base, optimistic, pessimistic' },
               { to: '/forecasting', icon: TrendingUp, t: 'Forecast', s: 'Trend, smoothing, CAGR' },
               { to: '/variance', icon: FileText, t: 'Variance', s: 'Budget vs actual' },

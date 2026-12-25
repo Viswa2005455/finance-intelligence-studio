@@ -879,10 +879,15 @@ test('today shows alerts from the household page and lets you turn a kind off', 
 
 test('all pages lists everything and hides a page from the menu', async ({ page }) => {
   await page.goto('/sitemap');
+  const inMenu = page.locator('.nav').getByRole('link', { name: 'Household' });
+  const group = page.locator('.nav').getByRole('button', { name: 'Personal', exact: true });
+  await group.click();
+  await expect(inMenu).toHaveCount(1);
   await page.getByLabel('Hide Household from the menu').click();
   await expect(page.getByText(/1 page is hidden from the menu/)).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Household' })).toHaveCount(0);
+  await expect(group).toHaveAttribute('aria-expanded', 'true');
+  await expect(inMenu).toHaveCount(0);
   await page.goto('/sitemap');
   await page.getByRole('button', { name: 'Show all in the menu' }).click();
 });

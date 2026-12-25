@@ -13,6 +13,7 @@ import { useSettings } from '../lib/settings';
 import { EntryOrganizer } from '../components/EntryOrganizer';
 import { usePersisted } from '../lib/usePersisted';
 import { localToday } from '../lib/localDate';
+import { bringIntoView } from '../lib/bringIntoView';
 
 type Tab = 'log' | 'month' | 'recurring' | 'accounts' | 'files' | 'plans';
 const TABS: { value: Tab; label: string }[] = [
@@ -120,7 +121,7 @@ function Log({ txns, setTxns, ym, setYm }: { txns: Txn[]; setTxns: (t: Txn[]) =>
             <span className="faint" style={{ fontSize: 13 }}><Zap size={13} aria-hidden="true" /> Quick add:</span>
             {quick.map((x) => <button key={x.note + x.category} className="btn sm" aria-label={`Quick add ${x.note} ${x.amount}`} onClick={() => setTxns([...txns, { id: newId(), date: today(), kind: x.kind, amount: x.amount, category: x.category, note: x.note }])}>{x.note} · {fmtMoney(x.amount, cur, 0)}</button>)}
           </div>)}
-        <button className="btn primary mt" disabled={!d.amount || d.amount <= 0} onClick={add}><Plus size={14} aria-hidden="true" /> Add entry</button>
+        <button className="btn primary mt" disabled={!d.amount || d.amount <= 0 || (split !== null && Math.abs(split.reduce((a, x) => a + (x.amount ?? 0), 0) - d.amount) > 0.004)} onClick={add}><Plus size={14} aria-hidden="true" /> Add entry</button>
       </Card>
       <Card title="Find entries" subtitle="Add #words to a note to tag it, like “Dinner #trip”.">
         <div className="grid cols-3">
@@ -135,7 +136,7 @@ function Log({ txns, setTxns, ym, setYm }: { txns: Txn[]; setTxns: (t: Txn[]) =>
       {removed.length > 0 && (
         <Callout tone="info">Entry deleted. <button className="btn sm" onClick={() => { setTxns(restore(txns, removed)); setRemoved([]); }}><Undo2 size={14} aria-hidden="true" /> Undo</button></Callout>)}
       {edit && (
-        <Card title="Edit entry" actions={<button className="btn sm ghost" onClick={() => setEdit(null)}>Cancel</button>}>
+        <div ref={bringIntoView}><Card title="Edit entry" actions={<button className="btn sm ghost" onClick={() => setEdit(null)}>Cancel</button>}>
           <div className="grid cols-3">
             <Field label="Edit date"><input className="input" type="date" aria-label="Edit date" value={edit.date} onChange={(e) => setEdit({ ...edit, date: e.target.value })} /></Field>
             <NumberField label="Edit amount" value={edit.amount} min={0} onChange={(v) => setEdit({ ...edit, amount: v ?? 0 })} />
@@ -143,7 +144,7 @@ function Log({ txns, setTxns, ym, setYm }: { txns: Txn[]; setTxns: (t: Txn[]) =>
             <Field label="Edit note"><input className="input" aria-label="Edit note" value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></Field>
           </div>
           <button className="btn primary mt" disabled={!(edit.amount > 0)} onClick={saveEdit}>Save changes</button>
-        </Card>)}
+        </Card></div>)}
       <Card title={searching || allMonths ? `${rows.length} matching entr${rows.length === 1 ? 'y' : 'ies'}${allMonths ? '' : ` in ${ym}`}` : `Entries in ${ym}`}
         subtitle={rows.length > 0 ? `In ${fmtMoney(shownIn, cur, 2)} · Out ${fmtMoney(shownOut, cur, 2)}` : undefined} flush
         actions={<select className="input" aria-label="Sort by" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)} style={{ width: 'auto' }}><option value="date">Newest first</option><option value="amount">Biggest first</option><option value="category">By category</option></select>}>

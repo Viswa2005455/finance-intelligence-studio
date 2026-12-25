@@ -1,5 +1,5 @@
 import { Copy, ImageDown } from 'lucide-react';
-import { downloadFile } from '../lib/format';
+import { downloadFile, toCSV } from '../lib/format';
 import { useToast } from '../lib/toast';
 
 const PAINT = ['fill', 'stroke', 'stop-color', 'color'] as const;
@@ -83,7 +83,7 @@ export function ChartActions({ name, rows }: { name: string; rows?: Record<strin
         <button className="btn icon sm ghost" aria-label={`Copy the data behind ${name}`} title="Copy the data (paste into Excel)"
           onClick={async () => {
             try { await navigator.clipboard.writeText(rowsToTsv(rows)); toast('Chart data copied. Paste it into Excel or Sheets.'); }
-            catch { downloadFile(`${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, rowsToTsv(rows).replace(/\t/g, ',')); toast('Clipboard blocked, so the data was downloaded instead.'); }
+            catch { downloadFile(`${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, toCSV(rowsToTsv(rows).split('\n').map((l) => l.split('\t')))); toast('Clipboard blocked, so the data was downloaded instead.'); }
           }}><Copy size={15} /></button>
       )}
     </>

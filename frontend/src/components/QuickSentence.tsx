@@ -21,9 +21,9 @@ export function QuickSentence({ txns, setTxns, rules, today, currency, newId }: 
     return '';
   };
   const toTxn = (x: Parsed): Txn => ({ id: newId(), date: x.date, kind: x.kind, amount: x.amount, category: x.category, note: x.note });
-  const addOne = () => { if (!p || sensitiveNote(p.note)) return; setTxns([...txns, toTxn(p)]); setText(''); setMsg(`Added ${fmtMoney(p.amount, currency, 2)} to ${p.category}.`); };
+  const addOne = () => { if (!p) return; const no = sensitiveNote(p.note); if (no) { setMsg(`Not added. ${no}`); return; } setTxns([...txns, toTxn(p)]); setText(''); setMsg(`Added ${fmtMoney(p.amount, currency, 2)} to ${p.category}.`); };
   const b = bulk.trim() ? parseBulk(bulk, today, r) : null;
-  const addBulk = () => { if (!b || !b.rows.length) return; const ok = b.rows.filter((x) => !sensitiveNote(x.note)); setTxns([...txns, ...ok.map(toTxn)]); setBulk(''); setMsg(`Added ${ok.length} entries${b.errors.length ? `; ${b.errors.length} lines could not be read` : ''}.`); };
+  const addBulk = () => { if (!b || !b.rows.length) return; const ok = b.rows.filter((x) => !sensitiveNote(x.note)); setTxns([...txns, ...ok.map(toTxn)]); setBulk(''); setMsg(`Added ${ok.length} entries${b.errors.length ? `; ${b.errors.length} lines could not be read` : ''}${ok.length < b.rows.length ? `; ${b.rows.length - ok.length} left out because the note looks like a card number, password or one-time code` : ''}.`); };
   const total = calcAmount(sum);
   return (
     <Card title="Quick add" subtitle="Type it the way you would say it. Nothing is saved until you press Add.">

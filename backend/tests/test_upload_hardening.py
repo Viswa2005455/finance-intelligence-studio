@@ -64,3 +64,10 @@ def test_range_work_is_capped_across_the_workbook(monkeypatch):
     except formula_eval.Unsupported:
         return
     raise AssertionError("no limit on range reads")
+
+
+def test_bracketed_negatives_stay_negative():
+    from app.files.tabular import parse_number
+    assert parse_number("(-5)") == (-5.0, True)
+    assert parse_number("(5)") == (-5.0, True)
+    assert parse_number("(1,234.50)") == (-1234.5, True)

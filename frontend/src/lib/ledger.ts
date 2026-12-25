@@ -1,3 +1,4 @@
+import { csvText } from './format';
 /** A personal money log kept on this device: entries, summaries, recurring charges, CSV in and out. */
 export interface Txn { id: string; date: string; kind: 'in' | 'out'; amount: number; category: string; note: string; account?: string; reimb?: 'owed' | 'paid' }
 
@@ -89,7 +90,7 @@ export function importCsv(text: string, existing: Txn[] = [], nextId = () => Mat
   return { txns: out, skipped, duplicates, error: null as string | null };
 }
 
-const q = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+const q = csvText;
 export function toCsv(txns: Txn[]): string {
   return ['date,description,amount,category', ...[...txns].sort((a, b) => a.date.localeCompare(b.date)).map((t) => [t.date, q(t.note), t.kind === 'out' ? -t.amount : t.amount, q(t.category)].join(','))].join('\n');
 }

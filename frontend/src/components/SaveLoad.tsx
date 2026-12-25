@@ -159,7 +159,10 @@ export function SaveLoad<T extends object>({ kind, label, getData, onLoad }: { k
                       <b>{it.name}</b> <span className="faint" style={{ fontSize: 12 }}>· v{it.latest_version} · {projectName(it.project_id)} · {fmtDate(it.updated_at)}</span>
                     </div>
                     <div className="row">
-                      <button className="btn sm ghost" onClick={async () => { setExpanded(expanded?.id === it.id ? null : await api.get<Full>(`/api/saved/${it.id}`)); }}>
+                      <button className="btn sm ghost" onClick={async () => {
+                          if (expanded?.id === it.id) { setExpanded(null); return; }
+                          try { setExpanded(await api.get<Full>(`/api/saved/${it.id}`)); } catch (e) { toast((e as Error).message, 'error'); }
+                        }}>
                         <History size={14} />Versions
                       </button>
                       <button className="btn sm primary" onClick={() => load(it.id)}>Open latest</button>

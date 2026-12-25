@@ -9,7 +9,7 @@ import { fmtMoney } from '../lib/format';
 import type { Goal } from '../lib/goals';
 import type { Invoice } from '../lib/invoices';
 import type { Txn } from '../lib/ledger';
-import type { Expense } from '../lib/shared';
+import type { Expense, Group } from '../lib/shared';
 import { searchAll, todayAlerts, type Level } from '../lib/today';
 import { useSettings } from '../lib/settings';
 import { TodayPlus } from '../components/TodayPlus';
@@ -37,7 +37,9 @@ export function Today() {
   const [hidden, setHidden] = usePersisted<Record<string, string>>('today.hidden', {});
   const [setupOff, setSetupOff] = usePersisted<boolean>('today.setupOff', false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [shared] = usePersisted<Expense[]>('shared.expenses', []);
+  const [groups] = usePersisted<Group[] | null>('shared.groups', null);
+  const [oldShared] = usePersisted<Expense[]>('shared.expenses', []); // used until the Shared expenses page has made its first group
+  const shared = groups?.length ? groups.flatMap((g) => g.expenses) : oldShared;
   const [q, setQ] = useState('');
   const [recent, setRecent] = usePersisted<string[]>('today.recent', []);
   const t = localToday();

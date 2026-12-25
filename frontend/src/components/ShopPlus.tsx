@@ -45,7 +45,7 @@ export function ShopPlus({ shop }: { shop: string }) {
           <NumberField label="Quantity" value={a.qty} min={0} onChange={(v) => setA({ ...a, qty: v })} />
         </div>
         <button className="btn" onClick={() => { if (a.item.trim() && a.date) { setExp([...exp, { id: uid(), item: a.item.trim(), date: a.date, qty: a.qty ?? 0 }]); setA({ item: '', date: '', qty: null }); } }}>Add expiry</button>
-        <ul>{expiring(exp, t).map((e) => <li key={e.id}>{e.item} ({e.qty}): {e.days < 0 ? `expired ${-e.days} days ago` : `${e.days} days left`}</li>)}</ul>
+        <ul>{expiring(exp, t).map((e) => <li key={e.id}>{e.item} ({e.qty}): {e.days < 0 ? `expired ${-e.days} days ago` : `${e.days} days left`} <button className="btn sm ghost" aria-label={`Remove ${e.item} expiry`} onClick={() => setExp(exp.filter((x) => x.id !== e.id))}>Remove</button></li>)}</ul>
       </Card>
       <Card title="Dead stock" subtitle="Stock not sold for 90 days. Tell it each time you sell something so it can tell.">
         <div className="row" style={{ gap: 8 }}>
@@ -61,7 +61,7 @@ export function ShopPlus({ shop }: { shop: string }) {
         </div>
         <button className="btn" onClick={() => { if (d.customer.trim()) { setDels([...dels, { id: uid(), customer: d.customer.trim(), address: d.address, amount: d.amount ?? 0, status: 'out' }]); setD({ customer: '', address: '', amount: null }); } }}>Add delivery</button>
         <Kpi label="Still to collect" value={fmt(cashToCollect(dels))} />
-        <ul>{dels.map((x) => <li key={x.id}>{x.customer}: {fmt(x.amount)} ({x.status}) {x.status !== 'collected' && <button className="btn sm" aria-label={`Move delivery for ${x.customer} on`} onClick={() => setDels(dels.map((y) => (y.id === x.id ? { ...y, status: nextStatus(y.status) } : y)))}>{x.status === 'out' ? 'Delivered' : 'Cash collected'}</button>}</li>)}</ul>
+        <ul>{dels.map((x) => <li key={x.id}>{x.customer}: {fmt(x.amount)} ({x.status}) {x.status !== 'collected' && <button className="btn sm" aria-label={`Move delivery for ${x.customer} on`} onClick={() => setDels(dels.map((y) => (y.id === x.id ? { ...y, status: nextStatus(y.status) } : y)))}>{x.status === 'out' ? 'Delivered' : 'Cash collected'}</button>} <button className="btn sm ghost" aria-label={`Remove delivery for ${x.customer}`} onClick={() => setDels(dels.filter((y) => y.id !== x.id))}>Remove</button></li>)}</ul>
       </Card>
       <Card title="Staff advances" subtitle="Money given in advance and what is still to be recovered.">
         <div className="grid cols-2"><Field label="Who"><input className="input" aria-label="Advance to" value={ad.who} onChange={(e) => setAd({ ...ad, who: e.target.value })} /></Field><NumberField label="Advance amount" value={ad.amount} min={0} onChange={(v) => setAd({ ...ad, amount: v })} /></div>
@@ -73,6 +73,10 @@ export function ShopPlus({ shop }: { shop: string }) {
         <div className="grid cols-2"><Field label="Expense"><input className="input" aria-label="Shop expense" value={ex.what} onChange={(e) => setEx({ ...ex, what: e.target.value })} /></Field><NumberField label="Expense amount" value={ex.amount} min={0} onChange={(v) => setEx({ ...ex, amount: v })} /></div>
         <button className="btn" onClick={() => { if (ex.what.trim() && ex.amount) { setExs([...exs, { id: uid(), date: t, what: ex.what.trim(), amount: ex.amount }]); setEx({ what: '', amount: null }); } }}>Add expense</button>
         <div className="row" style={{ gap: 8, alignItems: 'flex-end' }}><NumberField label="Owner took out" value={dr} min={0} onChange={setDr} /><button className="btn" onClick={() => { if (dr) { setDraw([...draw, { id: uid(), date: t, amount: dr }]); setDr(null); } }}>Add drawing</button></div>
+        {(exs.some((x) => x.date.startsWith(ym)) || draw.some((x) => x.date.startsWith(ym))) && <ul>
+          {exs.filter((x) => x.date.startsWith(ym)).map((x) => <li key={x.id}>{x.date}: {x.what}, {fmt(x.amount)} <button className="btn sm ghost" aria-label={`Remove expense ${x.what}`} onClick={() => setExs(exs.filter((y) => y.id !== x.id))}>Remove</button></li>)}
+          {draw.filter((x) => x.date.startsWith(ym)).map((x) => <li key={x.id}>{x.date}: owner took out {fmt(x.amount)} <button className="btn sm ghost" aria-label={`Remove drawing of ${fmt(x.amount)}`} onClick={() => setDraw(draw.filter((y) => y.id !== x.id))}>Remove</button></li>)}
+        </ul>}
         <div className="grid cols-2 mt"><Kpi label="Sales" value={fmt(pnl.revenue)} /><Kpi label="Expenses" value={fmt(pnl.expenses)} /><Kpi label="Profit" value={fmt(pnl.profit)} /><Kpi label="Owner took out" value={fmt(pnl.drawn)} /><Kpi label="Left in the business" value={fmt(pnl.leftInBusiness)} /></div>
         {pnl.overdrawn && <Callout tone="warn">You took out more than the profit this month. That money came from the shop's own funds.</Callout>}
       </Card>

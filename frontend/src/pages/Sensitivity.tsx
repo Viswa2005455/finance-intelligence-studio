@@ -292,7 +292,7 @@ function BreakEven({ model, output }: { model: DCFModel; output: string }) {
       <Card title="Find the break-even input">
         <div className="stack">
           <VarSelect label="Input to solve for" value={v} onChange={(nv) => { setV(nv); const dd = VARS.find((x) => x.key === nv)!; setLo(nv === 'wacc' ? round(model.terminal_growth + 0.005) : dd.pct ? -0.2 : 1); setHi(dd.pct ? 0.4 : 40); }} />
-          <NumberField label={`Target ${OUTPUTS.find((o) => o.key === output)?.label.toLowerCase()}`} value={target} onChange={setTarget} required />
+          <NumberField label={`Target ${OUTPUTS.find((o) => o.key === output)?.label.toLowerCase()}`} value={target} onChange={setTarget} />
           <div className="grid cols-2" style={{ gap: 10 }}>
             <NumberField label="Search from" percent={d.pct} value={lo} onChange={setLo} required />
             <NumberField label="Search to" percent={d.pct} value={hi} onChange={setHi} required />

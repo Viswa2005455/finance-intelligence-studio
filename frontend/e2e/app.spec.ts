@@ -433,6 +433,15 @@ test('the overview teaches a term of the day', async ({ page }) => {
 test('pointing at a menu section or heading explains what it is and why to use it', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
+  // Only the most used pages show at first; the other groups open from their name.
+  await expect(page.locator('.nav a', { hasText: 'Money log' })).toBeVisible();
+  await expect(page.locator('.nav a', { hasText: 'Ratio Analysis' })).toHaveCount(0);
+  for (const g of ['Analysis', 'Business']) {
+    const group = page.locator('.nav').getByRole('button', { name: g, exact: true });
+    await expect(group.locator('svg')).toBeVisible(); // the arrow that shows it opens
+    await group.press('Enter'); // works from the keyboard too
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+  }
   await page.locator('.nav a', { hasText: 'Ratio Analysis' }).hover();
   const tip = page.getByRole('tooltip');
   await expect(tip).toContainText('Ratio Analysis');

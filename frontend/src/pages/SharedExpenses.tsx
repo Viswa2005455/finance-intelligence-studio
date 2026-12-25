@@ -59,6 +59,7 @@ export function SharedExpenses() {
     setStored([...groups, n]); setActiveId(n.id); setMsg(null);
   };
   const dropGroup = () => {
+    if (g.expenses.length > 0 && !window.confirm(`Delete the group "${g.name}" and its ${g.expenses.length} expenses? This cannot be undone.`)) return;
     if (groups.length < 2) return;
     const rest = groups.filter((x) => x.id !== g.id);
     setStored(rest); setActiveId(rest[0].id);

@@ -10,7 +10,6 @@ export type Level = 'strong' | 'good' | 'watch' | 'concern' | 'info';
 export interface NextStep { to: string; label: string }
 export interface Reading { level: Level; headline: string; points: string[]; caution?: string; next?: NextStep[] }
 
-export const LEVEL_LABEL: Record<Level, string> = { strong: 'Strong', good: 'Healthy', watch: 'Watch', concern: 'Concern', info: 'Context' };
 
 const worst = (levels: Level[]): Level => (['concern', 'watch', 'info', 'good', 'strong'] as Level[]).find((l) => levels.includes(l)) ?? 'info';
 

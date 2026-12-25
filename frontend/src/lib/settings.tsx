@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { setNumberLanguage, setNumberStyle, type Currency, type NumberStyle, type UnitScale } from './format';
 import { load, save } from './storage';
-import { resolveLang, translate } from './i18n';
+import { onWording, resolveLang, translate, wordingReady } from './i18n';
 
 export type ThemePref = 'system' | 'dark' | 'light' | 'time';
 /** Dark from 7 pm to 7 am, light otherwise. */
@@ -123,5 +123,6 @@ export function useT() {
   // Works outside the settings provider too (some public pages), falling back to the phone or computer language.
   const c = useContext(SettingsContext);
   const code = resolveLang(c?.settings.language ?? 'auto').code;
+  useSyncExternalStore(onWording, wordingReady, wordingReady); // redraw when the chosen language has been downloaded
   return (text: string) => translate(code, text);
 }

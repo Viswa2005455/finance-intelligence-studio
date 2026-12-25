@@ -46,7 +46,7 @@ def parse_number(value: Any) -> tuple[float | None, bool]:
         v = float(s)
     except ValueError:
         return None, False
-    return (-v if neg else v), True
+    return (-abs(v) if neg else v), True  # "(-5)" is minus five, not a double negative
 
 
 def _jsonable(v: Any) -> Any:

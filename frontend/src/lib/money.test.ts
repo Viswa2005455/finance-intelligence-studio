@@ -121,6 +121,24 @@ describe('statement spending', () => {
     expect(txns.map((t) => t.amount)).toEqual([-5000, 120]);
     expect(txns[0].category).toBe('Cash withdrawals');
   });
+  const amounts = (t: string) => parseStatement(t).txns.map((x) => x.amount);
+  it('does not take a running balance for money in', () => {
+    expect(amounts('2025-03-01, ATM, -500, 9500\n2025-03-02, REFUND, 120, 9620')).toEqual([-500, 120]);
+    expect(amounts('2025-03-01, ATM, -500, 0')).toEqual([-500]);
+    expect(amounts('2025-03-01, ATM, 500, , 9500\n2025-03-02, REFUND, , 120, 9620')).toEqual([-500, 120]);
+    expect(amounts('Date,Narration,Withdrawal,Deposit,Balance\n01/03/2025,ATM,500.00,0.00,9500\n02/03/2025,REFUND,0.00,120.00,9620')).toEqual([-500, 120]);
+  });
+  it('works out the direction of unsigned amounts from the balance, either way round', () => {
+    const up = ['2025-03-01, OPENING, 1000, 10000', '2025-03-02, ATM, 500, 9500', '2025-03-03, REFUND, 120, 9620'];
+    expect(amounts(up.join('\n'))).toEqual([-500, 120]);
+    expect(parseStatement(up.join('\n')).skipped).toEqual([up[0]]);
+    expect(amounts([...up].reverse().join('\n'))).toEqual([120, -500]);
+  });
+  it('follows the headings when credit comes first, and Dr / Cr marks', () => {
+    expect(amounts('Date,Details,Credit,Debit\n2025-03-01,ATM,,500\n2025-03-02,REFUND,120,')).toEqual([-500, 120]);
+    expect(amounts('2025-03-01, ATM, 500.00 Dr\n2025-03-02, REFUND, 120.00 Cr')).toEqual([-500, 120]);
+    expect(parseStatement('2025-03-01, ATM, 500, -').txns[0]).toMatchObject({ description: 'ATM', amount: -500 });
+  });
 });
 
 describe('too good to be true', () => {

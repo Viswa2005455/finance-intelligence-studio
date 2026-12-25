@@ -7,6 +7,11 @@ pull request as the change, say what moved and why, and name the tests that pin 
 
 | Area | Change | Effect on results | Pinned by |
 |---|---|---|---|
+| Statement reading | A running balance column, headings and Dr/Cr marks in a pasted bank statement are recognised. | The balance is no longer read as the amount. | `src/lib/money.test.ts` |
+| Uploads | A bracketed number that also has a minus, such as `(-5)`, is read as -5. | It was read as +5. | `tests/test_upload_hardening.py` |
+| Holdings | Refinancing uses the months really left on the loan, worked out from the balance, rate and instalment. | "EMI now" equals the instalment being paid. | Checked by hand; no test of its own |
+| Bookkeeping | Depreciation, prepayment and lease schedules stop at 1,200 rows; fewer than 1 payment a year counts as 1. | A mistyped huge number no longer freezes the page. Ordinary schedules are unchanged. | `src/lib/scheduleLimits.test.ts` |
+| Risk questions | The reading appears only when all four questions are answered. | Answering only the last one gave a reading before. | Checked by reading; no test of its own |
 | Excel reading | Powers are worked left to right, as Excel does: `=2^3^2` is 64, not 512. | Uploaded workbooks with chained powers now match Excel. | `tests/test_formulas.py` |
 | Dates | "Today" on every screen is the date on the person's own clock, not the UTC date. | In India, entries, due dates and ages between midnight and 5:30 am no longer use yesterday. | `src/lib/localDate.test.ts` |
 | What changed | Amounts typed with thousands commas (`Rent, 10,000, 12,000`) are read whole. | Such lines gave wrong before and after values. | `src/lib/localDate.test.ts` |

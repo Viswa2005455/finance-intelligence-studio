@@ -17,9 +17,13 @@ export function trialBalance(entries: JEntry[]) {
 }
 
 // ---------------------------------------------------------------- depreciation
+/** The longest schedule worked out, in rows. A mistyped 999999999999 years or payments would otherwise freeze the page. */
+export const MAX_ROWS = 1200;
+const count = (n: number) => Math.min(MAX_ROWS, Math.max(1, Math.round(n) || 1));
+
 export type DepMethod = 'straight' | 'declining';
 export function depreciation(cost: number, salvage: number, years: number, method: DepMethod) {
-  const n = Math.max(1, Math.round(years));
+  const n = count(years);
   const base = Math.max(0, cost - salvage);
   const rows: { year: number; expense: number; accumulated: number; bookValue: number }[] = [];
   let acc = 0;
@@ -39,7 +43,7 @@ export function depreciation(cost: number, salvage: number, years: number, metho
 
 // ---------------------------------------------------------------- prepayments and accruals
 export function prepaymentSchedule(total: number, months: number) {
-  const n = Math.max(1, Math.round(months));
+  const n = count(months);
   const each = total / n;
   return Array.from({ length: n }, (_, i) => ({ month: i + 1, expense: r2(each), remaining: r2(total - each * (i + 1)) }));
 }
@@ -60,8 +64,9 @@ export function pettyCash(float: number, vouchers: number[], cashCounted: number
 
 // ---------------------------------------------------------------- lease accounting
 export function lease(i: { payment: number; annualRatePct: number; years: number; paymentsPerYear: number; advance: boolean; initialCosts: number }) {
-  const n = Math.max(1, Math.round(i.years * i.paymentsPerYear));
-  const r = i.annualRatePct / 100 / i.paymentsPerYear;
+  const perYear = Math.max(1, i.paymentsPerYear);
+  const n = count(i.years * perYear);
+  const r = i.annualRatePct / 100 / perYear;
   const pv = r === 0 ? i.payment * n : i.payment * (1 - Math.pow(1 + r, -n)) / r * (i.advance ? 1 + r : 1);
   const rows: { period: number; payment: number; interest: number; principal: number; liability: number }[] = [];
   let bal = pv;

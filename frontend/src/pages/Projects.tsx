@@ -21,6 +21,7 @@ const KIND_ROUTE: Record<string, [string, string]> = {
   cash_budget: ['/cash-flow', 'Cash budget'], variance: ['/variance', 'Variance'], ratios: ['/ratios', 'Ratios'], forecast: ['/forecasting', 'Forecast'],
   investment: ['/investment', 'Appraisal'], costing: ['/costing', 'Costing'], accounting: ['/accounting', 'Accounting schedule'],
   investments: ['/investments', 'Investment analytics'], checklist: ['/close', 'Close checklist'],
+  gst: ['/gst', 'GST return'], income_tax: ['/income-tax', 'Income tax'],
 };
 const when = (s: string) => new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 

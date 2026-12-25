@@ -1,3 +1,4 @@
+import { csvText } from './format';
 /** Shared expenses for a trip, flat or group: who paid what, who owes whom, and the fewest payments to settle up. Works in whole cents so nothing is lost to rounding. */
 /** `shares` (optional) splits by weight, e.g. { Asha: 2, Ravi: 1 }. `settle` marks a repayment from paidBy to among[0], not spending. */
 export interface Expense { id: string; what: string; paidBy: string; amount: number; among: string[]; shares?: Record<string, number>; settle?: boolean }
@@ -95,7 +96,7 @@ export function migrateGroups(groups: Group[] | null | undefined, old: { title?:
 }
 
 export function toCsv(expenses: Expense[]): string {
-  const q = (v: string | number) => { const t = String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const q = csvText;
   const rows = [['what', 'paid by', 'amount', 'split between', 'type'].join(',')];
   for (const e of expenses) {
     const parts = splitFor(e);

@@ -2,7 +2,7 @@ import { StorageWarning } from './StorageWarning';
 import { ChevronDown, ChevronRight, Eye, EyeOff, Menu, Moon, Sun, Activity, Home, Info, LayoutGrid, LogOut, Pin, PinOff, Printer, Search, UploadCloud } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { NAV } from '../nav';
+import { FOLDED_AT_FIRST, NAV } from '../nav';
 import { CURRENCIES, type Currency } from '../lib/format';
 import { useSettings, useT } from '../lib/settings';
 import { api } from '../lib/api';
@@ -43,7 +43,7 @@ export function Layout() {
   const pinned = pins.map((to) => NAV.find((n) => n.to === to)).filter((n): n is (typeof NAV)[number] => !!n);
   const [help, setHelp] = useState(false);
   const hiddenPages = loadRaw<string[]>('fis.nav.hidden', []); // read each render so hiding a page on All pages shows at once
-  const [folded, setFolded] = useState<string[]>(() => loadRaw<string[]>('fis.nav.folded', []));
+  const [folded, setFolded] = useState<string[]>(() => loadRaw<string[]>('fis.nav.folded', FOLDED_AT_FIRST));
   const foldGroup = (g: string) => setFolded((f) => { const n = toggleIn(f, g); save('fis.nav.folded', n); return n; });
   // The help wording is long, so it arrives just after the page instead of holding it up.
   const [helpText, setHelpText] = useState<typeof import('../lib/sectionHelp') | null>(null);
@@ -153,9 +153,8 @@ export function Layout() {
             const header = n.group !== lastGroup ? (
               <div key={gKey}>
                 <div className="nav-row">
-                  <button type="button" className="nav-info" aria-label={`${folded.includes(n.group) ? 'Show' : 'Hide'} the ${n.group} group`} aria-expanded={!folded.includes(n.group)} onClick={() => foldGroup(n.group)}>{folded.includes(n.group) ? <ChevronRight size={14} /> : <ChevronDown size={14} />}</button>
-                  <div className="nav-group" tabIndex={0} aria-describedby={tip ? 'nav-tip' : undefined}
-                    onMouseEnter={(e) => showTip(e.currentTarget, n.group, helpText?.GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, helpText?.GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{t(n.group)}</div>
+                  <button type="button" className="nav-group nav-fold" aria-expanded={!folded.includes(n.group)} onClick={() => foldGroup(n.group)} aria-describedby={tip ? 'nav-tip' : undefined}
+                    onMouseEnter={(e) => showTip(e.currentTarget, n.group, helpText?.GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, helpText?.GROUP_HELP[n.group] ?? '')} onBlur={hideTip}><span>{t(n.group)}</span>{folded.includes(n.group) ? <ChevronRight size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}</button>
                   <button type="button" className="nav-info" aria-label={`What is ${n.group}?`} aria-expanded={infoOpen === gKey} onClick={() => toggleInfo(gKey)}><Info size={14} /></button>
                 </div>
                 {infoOpen === gKey && <p className="nav-info-text">{helpText?.GROUP_HELP[n.group]}</p>}

@@ -88,7 +88,7 @@ export function Landing({ onSignIn, onRegister }: { onSignIn: () => void; onRegi
                 <ReadingCard reading={readAppraisal(r, rate as number, 'INR')} showNext={false} />
               </div>
             )}
-            <p className="faint mt-sm" style={{ fontSize: 12.5 }}>This is one of 24 tools. The same engine runs inside the app, where you can also save, compare and export. Illustration only, not investment advice.</p>
+            <p className="faint mt-sm" style={{ fontSize: 12.5 }}>This is one of many tools. The same engine runs inside the app, where you can also save, compare and export. Illustration only, not investment advice.</p>
           </Card>
         </section>
 

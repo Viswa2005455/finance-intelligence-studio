@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Badge, Callout, Card, Field, Kpi, NumberField, PageHeader, Tabs } from '../components/ui';
-import { CHARTS, CLOSE_STEPS, accrualEntries, chartCsv, depreciation, entryTotals, lease, payrollEntry, pettyCash, prepaymentSchedule, trialBalance, type DepMethod, type JEntry, type JLine } from '../lib/accounting';
-import { downloadFile, fmtMoney } from '../lib/format';
+import { CHARTS, CLOSE_STEPS, MAX_ROWS, accrualEntries, chartCsv, depreciation, entryTotals, lease, payrollEntry, pettyCash, prepaymentSchedule, trialBalance, type DepMethod, type JEntry, type JLine } from '../lib/accounting';
+import { downloadFile, fmtMoney, toCSV } from '../lib/format';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
 
@@ -48,7 +48,7 @@ function Journal() {
   const tb = trialBalance(entries);
   const set = (i: number, p: Partial<JLine>) => setLines(lines.map((x, j) => (j === i ? { ...x, ...p } : x)));
   const post = () => { setEntries([...entries, { date, memo, lines: lines.filter((l) => l.account.trim() && (l.debit || l.credit)) }]); setLines(blank()); setMemo(''); };
-  const csv = ['Date,Memo,Account,Debit,Credit', ...entries.flatMap((e) => e.lines.map((l) => [e.date, `"${e.memo}"`, `"${l.account}"`, l.debit, l.credit].join(',')))].join('\r\n');
+  const csv = toCSV([['Date', 'Memo', 'Account', 'Debit', 'Credit'], ...entries.flatMap((e) => e.lines.map((l) => [e.date, e.memo, l.account, l.debit, l.credit]))]);
   return (
     <div className="stack">
       <Card title="New journal entry" subtitle="Every entry must balance: total debits equal total credits">
@@ -158,13 +158,14 @@ function Lease() {
   const cur = useSettings().settings.currency;
   const [v, setV] = usePersisted('acct.lease', { payment: 50000, annualRatePct: 9, years: 5, paymentsPerYear: 12, advance: false, initialCosts: 0 });
   const r = lease(v);
-  const f = (k: 'payment' | 'annualRatePct' | 'years' | 'paymentsPerYear' | 'initialCosts', label: string) => <NumberField label={label} value={v[k]} min={0} onChange={(x) => setV({ ...v, [k]: n(x) })} />;
+  const f = (k: 'payment' | 'annualRatePct' | 'years' | 'paymentsPerYear' | 'initialCosts', label: string) => <NumberField label={label} value={v[k]} min={k === 'paymentsPerYear' ? 1 : 0} max={k === 'paymentsPerYear' ? 366 : undefined} onChange={(x) => setV({ ...v, [k]: n(x) })} />;
   return (
     <div className="stack">
       <Card title="Lease accounting" subtitle="A lease becomes a liability and a right-of-use asset, valued at the present value of the payments">
         <div className="grid cols-3">{f('payment', 'Payment each period')}{f('annualRatePct', 'Discount rate (% a year)')}{f('years', 'Lease term (years)')}{f('paymentsPerYear', 'Payments a year')}{f('initialCosts', 'Initial direct costs')}
           <Field label="When paid"><select className="input" value={v.advance ? 'a' : 'e'} onChange={(e) => setV({ ...v, advance: e.target.value === 'a' })}><option value="e">End of each period</option><option value="a">Start of each period</option></select></Field></div>
       </Card>
+      {v.years * v.paymentsPerYear > MAX_ROWS && <Callout tone="warn">That is more than {MAX_ROWS} payments, so only the first {MAX_ROWS} are counted. Check the lease term and the payments a year.</Callout>}
       <div className="grid cols-3"><Kpi label="Lease liability" value={fmtMoney(r.liability, cur)} /><Kpi label="Right-of-use asset" value={fmtMoney(r.rightOfUse, cur)} /><Kpi label="Interest over the term" value={fmtMoney(r.totalInterest, cur)} /></div>
       <Card title="Liability schedule" flush><div className="table-wrap" style={{ maxHeight: 360, overflow: 'auto' }}><table className="table"><thead><tr><th>Period</th><th className="num">Payment</th><th className="num">Interest</th><th className="num">Principal</th><th className="num">Liability</th></tr></thead>
         <tbody>{r.rows.map((x) => <tr key={x.period}><td>{x.period}</td><td className="num">{fmtMoney(x.payment, cur, 2)}</td><td className="num">{fmtMoney(x.interest, cur, 2)}</td><td className="num">{fmtMoney(x.principal, cur, 2)}</td><td className="num">{fmtMoney(x.liability, cur, 2)}</td></tr>)}</tbody></table></div></Card>

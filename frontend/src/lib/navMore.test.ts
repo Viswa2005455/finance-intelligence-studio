@@ -11,7 +11,7 @@ describe('menu helpers', () => {
   });
   it('groups pages in menu order', () => {
     const g = byGroup(NAV);
-    expect(g[0].group).toBe('Workspace');
+    expect(g[0].group).toBe('Most used');
     expect(g.reduce((n, x) => n + x.pages.length, 0)).toBe(NAV.length);
   });
   it('every related link points at a real page', () => {

@@ -278,7 +278,7 @@ function SpendTab() {
   const s = useMemo(() => spendingSummary(txns), [txns]);
   return (
     <div className="stack">
-      <Card title="Paste a bank or card statement" subtitle="Copy the rows from your bank’s CSV or Excel download: date, description, amount (spending negative), or date, description, debit, credit. It is read only in this browser."
+      <Card title="Paste a bank or card statement" subtitle="Copy the rows from your bank’s CSV or Excel download: date, description, amount (spending negative), or date, description, debit, credit. A balance column at the end is fine. It is read only in this browser."
         actions={<PhotoReader label="Read a photo of a statement" onText={(t) => { const rows = ocrLinesToRows(t); setText(rows || t); }} />}>
         <Field label="Statement rows"><textarea className="input" rows={8} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} /></Field>
         {skipped.length > 0 && <p className="faint" style={{ fontSize: 12.5 }}>{skipped.length} line(s) skipped, such as headers: <code>{skipped[0].slice(0, 60)}</code></p>}

@@ -1,4 +1,5 @@
 /** More for savings goals: templates, inflation, withdrawals, family contributions, history, round-ups, ideas to cut and CSV. */
+import { csvText } from './format';
 import { isDone, monthsBetween, saved, type Goal } from './goals';
 import { monthOf, monthSummary, type Txn } from './ledger';
 
@@ -85,7 +86,7 @@ export function priorityHint(goals: (Goal & { priority?: number })[]): string | 
   return first && first.id !== ef.id ? `Consider giving “${ef.name}” priority 1 so it fills first.` : null;
 }
 
-const q = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+const q = csvText;
 export function goalCsv(g: Goal): string {
   return ['date,amount,by,reason', ...[...g.deposits].sort((a, b) => a.date.localeCompare(b.date)).map((d) => [d.date, d.amount, q(d.by ?? ''), q(d.reason ?? '')].join(','))].join('\n');
 }

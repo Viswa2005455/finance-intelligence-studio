@@ -68,7 +68,7 @@ function Statement({ children }: { children: (t: ReturnType<typeof parseStatemen
   const { txns, skipped } = useMemo(() => parseStatement(text), [text]);
   return (
     <div className="stack">
-      <Card title="Statement lines" subtitle="Date, description, amount (spending negative). Shared with the My Money page; nothing leaves this device."
+      <Card title="Statement lines" subtitle="Date, description, amount (spending negative). A balance column is fine. Shared with the My Money page; nothing leaves this device."
         actions={<button className="btn sm" onClick={() => setText(EXAMPLE)}>Use an example</button>}>
         <textarea className="input" rows={5} aria-label="Statement lines" value={text} onChange={(e) => setText(e.target.value)} placeholder="2026-01-03, GROCERY MART, -4200" />
         {text.trim() && <p className="faint" style={{ fontSize: 12.5, margin: '6px 0 0' }}>{txns.length} lines read{skipped.length ? `, ${skipped.length} skipped` : ''}.</p>}

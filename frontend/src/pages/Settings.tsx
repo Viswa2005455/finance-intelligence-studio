@@ -158,8 +158,8 @@ interface SessionRow { id: string; created_at: string; last_seen_at: string; exp
 
 function describeAgent(ua: string | null) {
   if (!ua) return 'Unknown device';
-  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
-  const os = /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /Edg(A|iOS)?\//.test(ua) ? 'Edge' : /(Chrome|CriOS)\//.test(ua) ? 'Chrome' : /(Firefox|FxiOS)\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Android/.test(ua) ? 'Android' : /Linux/.test(ua) ? 'Linux' : '';
   return `${browser}${os ? ` on ${os}` : ''}`;
 }
 
@@ -181,7 +181,7 @@ function SessionsCard() {
         </div>
       )}
       <div className="row mt">
-        <button className="btn sm" disabled={!others} onClick={async () => { const r = await api.post<{ revoked: number }>('/api/auth/sessions/revoke-others', {}); toast(`Signed out ${r.revoked} other device(s)`); s.reload(); }}>Sign out other devices</button>
+        <button className="btn sm" disabled={!others} onClick={async () => { try { const r = await api.post<{ revoked: number }>('/api/auth/sessions/revoke-others', {}); toast(`Signed out ${r.revoked} other device(s)`); s.reload(); } catch (e) { toast((e as Error).message, 'error'); } }}>Sign out other devices</button>
         <button className="btn sm" onClick={logout}><LogOut size={14} />Sign out</button>
       </div>
     </Card>
@@ -225,7 +225,7 @@ function DataCard({ retentionDays }: { retentionDays: number }) {
         <div className="stack" style={{ fontSize: 13 }}>
           <p><b>What is stored:</b> your account (email, name, scrypt password hash), projects, saved models with every version, uploaded files with their extracted analysis, and an activity history. Everything is private to your account.</p>
           <p><b>Retention:</b> uploaded files are deleted automatically <b>{retentionDays} days</b> after upload. Saved models and history are kept until you delete them. Expired sign-in sessions are removed automatically.</p>
-          <p><b>External services:</b> nothing is sent to any AI or third-party service in this version.</p>
+          <p><b>External services:</b> nothing is sent to an AI service unless whoever runs this server has set one up and you tick the consent box on that page. Then only what that page says it sends goes to Anthropic.</p>
           <p><b>This browser:</b> unsaved working drafts are kept locally and cleared when you sign out.</p>
         </div>
         <div className="stack">

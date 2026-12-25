@@ -20,6 +20,8 @@ import { TAB_HELP } from '../lib/sectionHelp';
 type Stmt = 'income' | 'balance' | 'cashflow';
 interface Line { label: string; statement: Stmt; key: string | null; values: (number | null)[]; source?: string | null }
 interface Data { periods: string[]; lines: Line[]; company?: string; units?: string; currency?: string; market?: Record<string, (number | null)[]> }
+/** Market figures keep one value per period, so adding or removing a period changes their length too. */
+const resizeMarket = (m: Data['market'], n: number): Data['market'] => m && Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Array.from({ length: n }, (_, i) => v[i] ?? null)]));
 interface ScreenerImport { upload_id: string; file: string; company: string | null; periods: string[]; units: string; lines: Line[]; market: Record<string, (number | null)[]>; approximations: Record<string, Line>; notes: string[] }
 interface Change { absolute: number | null; pct: number | null; note: string | null }
 interface Report {
@@ -419,8 +421,8 @@ function Editor({ data, setData, items }: { data: Data; setData: (d: Data) => vo
             <input key={i} className="input compact" style={{ width: 110 }} aria-label={`Period ${i + 1}`} value={p}
               onChange={(e) => setData({ ...data, periods: data.periods.map((x, j) => (j === i ? e.target.value : x)) })} />
           ))}
-          <button className="btn sm" disabled={n >= 20} onClick={() => setData({ periods: [...data.periods, `P${n + 1}`], lines: data.lines.map((l) => ({ ...l, values: [...l.values, null] })) })}><Plus size={14} />Period</button>
-          <button className="btn sm" disabled={n <= 1} onClick={() => setData({ periods: data.periods.slice(0, -1), lines: data.lines.map((l) => ({ ...l, values: l.values.slice(0, -1) })) })}>Remove last</button>
+          <button className="btn sm" disabled={n >= 20} onClick={() => setData({ ...data, periods: [...data.periods, `P${n + 1}`], lines: data.lines.map((l) => ({ ...l, values: [...l.values, null] })), market: resizeMarket(data.market, n + 1) })}><Plus size={14} />Period</button>
+          <button className="btn sm" disabled={n <= 1} onClick={() => setData({ ...data, periods: data.periods.slice(0, -1), lines: data.lines.map((l) => ({ ...l, values: l.values.slice(0, -1) })), market: resizeMarket(data.market, n - 1) })}>Remove last</button>
         </div>
       </Card>
       {STMTS.map((s) => (

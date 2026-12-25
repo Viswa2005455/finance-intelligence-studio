@@ -264,34 +264,93 @@ const toIso = (s: string): string => {
   return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 };
 const num = (s: string) => {
-  const t = s.replace(/[₹$€£,\s]/g, '').replace(/^\((.*)\)$/, '-$1');
+  // Banks write "500.00 Dr" for money out and "500.00 Cr" for money in.
+  const side = /\d\s*(cr|dr)\.?$/i.exec(s)?.[1].toLowerCase();
+  const t = s.replace(/\s*(cr|dr)\.?$/i, '').replace(/[₹$€£,\s]/g, '').replace(/^\((.*)\)$/, '-$1');
   if (!/^[-+]?\d+(\.\d+)?$/.test(t)) return NaN;
-  return Number(t);
+  return side === 'dr' ? -Math.abs(Number(t)) : Number(t);
 };
+const isBlank = (s: string) => s === '' || s === '-';
+const isAmount = (s: string) => isBlank(s) || Number.isFinite(num(s));
+const amountOf = (s: string) => (isBlank(s) ? 0 : num(s));
 
-/** Lines "date, description, amount" (spending negative) or "date, description, debit, credit". Header lines are skipped. */
+interface Columns { count: number; debit: number; credit: number; amount: number; balance: number }
+/** Column positions from a heading row such as "Date, Narration, Withdrawal, Deposit, Balance". */
+function headerColumns(parts: string[]): Columns | null {
+  const find = (re: RegExp) => parts.findIndex((p, i) => i > 0 && re.test(p));
+  const c = {
+    count: parts.length, balance: find(/\bbal(ance)?\b/i), debit: find(/\b(debits?|withdrawals?|dr|paid out|money out)\b/i),
+    credit: find(/\b(credits?|deposits?|cr|paid in|money in)\b/i), amount: find(/\bamount\b/i),
+  };
+  // "Withdrawal amount" and "Deposit amount" are two columns; "Amount (Dr/Cr)" is one.
+  const two = c.debit > 0 && c.credit > 0 && c.debit !== c.credit;
+  if (!two && c.amount < 0) return null;
+  return two ? c : { ...c, debit: -1, credit: -1 };
+}
+
+/**
+ * Lines "date, description, amount" (spending negative) or "date, description, debit, credit", each with or without a running
+ * balance at the end. Headings are skipped, and used to tell the columns apart when there are any.
+ */
 export function parseStatement(text: string): { txns: Txn[]; skipped: string[] } {
-  const txns: Txn[] = [];
   const skipped: string[] = [];
+  const rows: { line: string; date: string; parts: string[] }[] = [];
+  let head: Columns | null = null;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
     const parts = joinThousands(line).split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim().replace(/^"|"$/g, ''));
     const dm = DATE_RE.exec(parts[0] ?? '');
-    if (!dm || parts.length < 3) { skipped.push(line); continue; }
-    let amount: number;
-    let desc: string;
-    if (parts.length >= 4 && (Number.isFinite(num(parts[parts.length - 2])) || parts[parts.length - 2] === '') && (Number.isFinite(num(parts[parts.length - 1])) || parts[parts.length - 1] === '')) {
-      const dr = parts[parts.length - 2] === '' ? 0 : num(parts[parts.length - 2]);
-      const cr = parts[parts.length - 1] === '' ? 0 : num(parts[parts.length - 1]);
-      amount = cr - dr;
-      desc = parts.slice(1, -2).join(', ');
-    } else {
-      amount = num(parts[parts.length - 1]);
-      desc = parts.slice(1, -1).join(', ');
+    if (!dm || parts.length < 3) {
+      if (!dm && !rows.length) head = headerColumns(parts) ?? head;
+      skipped.push(line);
+      continue;
     }
-    if (!Number.isFinite(amount)) { skipped.push(line); continue; }
-    txns.push({ date: toIso(dm[1]), description: desc, amount, category: categorise(desc) });
+    rows.push({ line, date: toIso(dm[1]), parts });
+  }
+
+  const tail = (r: { parts: string[] }, back: number) => r.parts[r.parts.length - back];
+  const pairs = rows.filter((r) => r.parts.length >= 4 && isAmount(tail(r, 2)) && isAmount(tail(r, 1)));
+  // Without headings: money cannot go out and in on the same line, so two filled numbers are an amount and a balance.
+  const amountAndBalance = !!pairs.length && pairs.every((r) => !isBlank(tail(r, 2)) && !isBlank(tail(r, 1)))
+    && pairs.some((r) => amountOf(tail(r, 2)) < 0 || (amountOf(tail(r, 2)) !== 0 && amountOf(tail(r, 1)) !== 0));
+  const debitCreditBalance = !!rows.length && rows.every((r) => r.parts.length >= 5 && [3, 2, 1].every((b) => isAmount(tail(r, b))) && !isBlank(tail(r, 1))
+    && (amountOf(tail(r, 3)) !== 0) !== (amountOf(tail(r, 2)) !== 0));
+
+  const read = rows.map((r) => {
+    const n = r.parts.length;
+    let debit = -1, credit = -1, amount = -1, balance = -1;
+    if (head && head.count === n) ({ debit, credit, amount, balance } = head);
+    else if (debitCreditBalance) [debit, credit, balance] = [n - 3, n - 2, n - 1];
+    else if (pairs.includes(r)) {
+      if (amountAndBalance) [amount, balance] = [n - 2, n - 1];
+      else [debit, credit] = [n - 2, n - 1];
+    } else amount = n - 1;
+    const used = [debit, credit, amount, balance].filter((i) => i > 0);
+    const description = r.parts.slice(1, Math.min(...used)).join(', ');
+    const value = debit > 0 ? amountOf(r.parts[credit]) - Math.abs(amountOf(r.parts[debit])) : num(r.parts[amount]);
+    const signed = debit > 0 || value < 0 || /\d\s*(cr|dr)\.?$/i.test(r.parts[amount] ?? '');
+    return { ...r, description, value, signed, balance: balance > 0 ? num(r.parts[balance]) : NaN };
+  });
+
+  // Amounts without a sign next to a running balance: the balance going up or down says which way the money went.
+  if (read.length > 1 && read.every((r) => !r.signed && Number.isFinite(r.balance))) {
+    const signFrom = (step: 1 | -1) => read.map((r, i) => {
+      const before = read[i - step];
+      const change = before ? r.balance - before.balance : NaN;
+      return Math.abs(Math.abs(change) - r.value) < 0.011 ? Math.sign(change) : 0;
+    });
+    const [oldestFirst, newestFirst] = [signFrom(1), signFrom(-1)];
+    const known = (x: number[]) => x.filter(Boolean).length;
+    const signs = known(newestFirst) > known(oldestFirst) ? newestFirst : oldestFirst;
+    // A line whose direction cannot be worked out (usually the oldest) is reported as skipped, not guessed.
+    if (known(signs)) read.forEach((r, i) => { r.value = signs[i] ? signs[i] * r.value : NaN; });
+  }
+
+  const txns: Txn[] = [];
+  for (const r of read) {
+    if (!Number.isFinite(r.value)) { skipped.push(r.line); continue; }
+    txns.push({ date: r.date, description: r.description, amount: r.value, category: categorise(r.description) });
   }
   return { txns, skipped };
 }

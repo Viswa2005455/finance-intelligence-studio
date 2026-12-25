@@ -1,3 +1,4 @@
+import { csvText } from './format';
 /** Invoices you have sent and who still owes you, kept on this device. Amounts are typed figures, nothing is fetched. */
 export interface Payment { date: string; amount: number }
 /** `writeOff` is an amount you have given up on collecting. `repeat` makes a copy each month when this one is marked paid. */
@@ -94,7 +95,7 @@ export function reminderText(i: Invoice, todayISO: string, fmt: (n: number) => s
 
 /** Invoices as CSV for a spreadsheet. Fields with commas or quotes are quoted. */
 export function toCsv(list: Invoice[], todayISO: string): string {
-  const q = (s: string | number) => { const t = String(s); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const q = csvText;
   const rows = [['customer', 'reference', 'issued', 'due', 'amount', 'paid', 'balance', 'status'].join(',')];
   for (const i of list) rows.push([i.customer, i.ref, i.issued, i.due, i.amount, paidTotal(i), balance(i), stateOf(i, todayISO)].map(q).join(','));
   return rows.join('\r\n');

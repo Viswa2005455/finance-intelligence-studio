@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge, Callout, Card, Field, Kpi, NumberField, PageHeader, Tabs } from '../components/ui';
 import { fmtMoney } from '../lib/format';
+import { monthsLeft } from '../lib/money';
 import type { Txn } from '../lib/ledger';
 import { monthSummary } from '../lib/ledger';
 import {
@@ -14,6 +15,7 @@ import { useSettings } from '../lib/settings';
 import { InvestExtras } from '../components/TaxInvestExtras';
 import { usePersisted } from '../lib/usePersisted';
 import { localToday } from '../lib/localDate';
+import { bringIntoView } from '../lib/bringIntoView';
 
 type Tab = 'own' | 'plans' | 'owe' | 'iou';
 const TABS: { value: Tab; label: string }[] = [{ value: 'own', label: 'What I own' }, { value: 'plans', label: 'Plans and returns' }, { value: 'owe', label: 'What I owe' }, { value: 'iou', label: 'Lent and borrowed' }];
@@ -217,16 +219,16 @@ function Owe({ debts, setDebts, fmt, t, income }: { debts: DebtItem[]; setDebts:
                 <button className="btn sm" aria-label={`Prepay or refinance ${d.name}`} onClick={() => setPp({ id: d.id, lump: null, newRate: null, fee: 1 })}>What if</button>
                 <button className="btn sm ghost" aria-label={`Delete debt ${d.name}`} onClick={() => setDebts(debts.filter((x) => x.id !== d.id))}><Trash2 size={14} aria-hidden="true" /></button></td></tr>); })}</tbody></table></div>
       </Card>}
-      {pp && (() => { const d = debts.find((x) => x.id === pp.id); if (!d) return null; const p = (pp.lump ?? 0) > 0 ? prepay(d.balance, d.ratePct, d.emi, pp.lump!) : null; const months = Math.max(1, Math.round(d.balance / d.emi)); const rf = (pp.newRate ?? -1) >= 0 && pp.newRate !== null ? refinance(d.balance, d.ratePct, pp.newRate, months, pp.fee ?? 0) : null; return (
-        <Card title={`What if: ${d.name}`} actions={<button className="btn sm ghost" onClick={() => setPp(null)}>Close</button>}>
+      {pp && (() => { const d = debts.find((x) => x.id === pp.id); if (!d) return null; const p = (pp.lump ?? 0) > 0 ? prepay(d.balance, d.ratePct, d.emi, pp.lump!) : null; const left = monthsLeft(d.balance, d.ratePct, d.emi); const months = Number.isFinite(left) ? Math.max(1, left) : 0; const rf = months > 0 && (pp.newRate ?? -1) >= 0 && pp.newRate !== null ? refinance(d.balance, d.ratePct, pp.newRate, months, pp.fee ?? 0) : null; return (
+        <div key={d.id} ref={bringIntoView}><Card title={`What if: ${d.name}`} actions={<button className="btn sm ghost" onClick={() => setPp(null)}>Close</button>}>
           <div className="grid cols-3">
             <NumberField label="Pay a lump sum now" value={pp.lump} min={0} onChange={(v) => setPp({ ...pp, lump: v })} />
             <NumberField label="New lender's rate, %" value={pp.newRate} min={0} onChange={(v) => setPp({ ...pp, newRate: v })} />
             <NumberField label="Switching fee, % of balance" value={pp.fee} min={0} onChange={(v) => setPp({ ...pp, fee: v })} />
           </div>
           {pp.lump !== null && (p ? <p style={{ fontSize: 14 }}>Paying {fmt(pp.lump!)} now finishes {p.monthsSaved} months sooner and saves about <strong>{fmt(p.interestSaved)}</strong> interest.</p> : <p style={{ fontSize: 14 }}>The monthly payment does not cover the interest, so this loan never finishes as it is.</p>)}
-          {rf && <p style={{ fontSize: 14 }}>Over about {months} months: EMI {fmt(rf.oldEmi)} now vs {fmt(rf.newEmi)}. {rf.saving > 0 ? <>Switching saves about <strong>{fmt(rf.saving)}</strong> after the fee.</> : `Switching costs about ${fmt(-rf.saving)} more after the fee.`}</p>}
-        </Card>); })()}
+          {rf && <p style={{ fontSize: 14 }}>Over about {Math.ceil(months - 1e-9)} months: EMI {fmt(rf.oldEmi)} now vs {fmt(rf.newEmi)}. {rf.saving > 0 ? <>Switching saves about <strong>{fmt(rf.saving)}</strong> after the fee.</> : `Switching costs about ${fmt(-rf.saving)} more after the fee.`}</p>}
+        </Card></div>); })()}
       {cmp && <div className="grid cols-2">
         <Card title="Payoff plan" subtitle="Pay every minimum, put the extra on one debt at a time.">
           <NumberField label="Extra each month" value={extra} min={0} onChange={setExtra} />

@@ -58,7 +58,8 @@ export function UploadPage() {
 
   const maxMb = formats.data?.max_upload_mb ?? 25;
 
-  const send = useCallback(async (files: File[]) => {
+  const send = useCallback(async (files: File[]): Promise<boolean> => {
+    let done = 0;
     const tooBig = files.filter((f) => f.size > maxMb * 1024 * 1024);
     tooBig.forEach((f) => toast(`${f.name} is larger than ${maxMb} MB`, 'error'));
     const ok = files.filter((f) => f.size <= maxMb * 1024 * 1024);
@@ -71,6 +72,7 @@ export function UploadPage() {
         const r = res.results[0];
         if (r.ok) {
           setPending((p) => p.filter((x) => x.key !== key));
+          done += 1;
           setFresh((f) => ({ ...f, [r.upload.id]: r.upload }));
           toast(`${file.name} analysed`);
           setParams({ file: r.upload.id });
@@ -83,6 +85,7 @@ export function UploadPage() {
       }
       list.reload();
     }
+    return files.length > 0 && done === files.length;
   }, [list, maxMb, setParams, toast, activeId, dismiss]);
 
   const retry = (p: Pending) => { setPending((all) => all.filter((x) => x.key !== p.key)); send([p.file]); };
@@ -167,7 +170,12 @@ export function UploadPage() {
         </div>
 
         <div className="span-2">
-          {selected ? <FileDetail key={selected} id={selected} initial={fresh[selected]} slot={slot} onDeleted={() => { setParams({}); list.reload(); }} onReplace={(f) => send([f])} onMoved={list.reload} /> : (
+          {selected ? <FileDetail key={selected} id={selected} initial={fresh[selected]} slot={slot} onDeleted={() => { setParams({}); list.reload(); }} onReplace={async (f, oldId) => {
+              // The old file goes only once the new one is safely in, so a failed upload never loses both.
+              if (!(await send([f]))) { toast('The new file was not accepted, so the old one was kept.', 'error'); return; }
+              try { await api.del(`/api/uploads/${oldId}`); } catch (e) { toast(`The new file is in, but the old one could not be removed: ${(e as Error).message}`, 'error'); }
+              list.reload();
+            }} onMoved={list.reload} /> : (
             <Card>
               <EmptyState icon={<FileSpreadsheet size={22} />} title="Select or upload a file">
                 Straight after an upload you'll see every table and number series found in the file (with worksheet and cell
@@ -184,7 +192,7 @@ export function UploadPage() {
   );
 }
 
-function FileDetail({ id, initial, slot, onDeleted, onReplace, onMoved }: { id: string; initial?: UploadRecord; slot: HTMLElement | null; onDeleted: () => void; onReplace: (f: File) => void; onMoved: () => void }) {
+function FileDetail({ id, initial, slot, onDeleted, onReplace, onMoved }: { id: string; initial?: UploadRecord; slot: HTMLElement | null; onDeleted: () => void; onReplace: (f: File, oldId: string) => void; onMoved: () => void }) {
   const toast = useToast();
   const { projects, reload: reloadProjects } = useProjects();
   const rec = useAsync((signal) => api.get<UploadRecord>(`/api/uploads/${id}`, { signal }), [id], !initial);
@@ -213,12 +221,11 @@ function FileDetail({ id, initial, slot, onDeleted, onReplace, onMoved }: { id: 
         subtitle={`${fmtBytes(u.size)} · uploaded ${new Date(u.uploaded_at).toLocaleString()}${u.expires_at ? ` · auto-deletes ${new Date(u.expires_at).toLocaleDateString()}` : ''} · SHA-256 ${u.sha256.slice(0, 12)}…`}
         actions={<>
           <button className="btn sm" onClick={() => replaceRef.current?.click()}><RefreshCw size={14} />Replace</button>
-          <input ref={replaceRef} type="file" hidden onChange={async (e) => {
+          <input ref={replaceRef} type="file" hidden onChange={(e) => {
             const f = e.target.files?.[0];
             e.target.value = '';
             if (!f) return;
-            await api.del(`/api/uploads/${u.id}`).catch(() => {});
-            onReplace(f);
+            onReplace(f, u.id);
           }} />
           <select className="input compact" style={{ width: 170 }} aria-label="Project for this file" value={u.project_id ?? ''}
             onChange={async (e) => {

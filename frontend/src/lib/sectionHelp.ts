@@ -3,8 +3,9 @@
 export interface Help { what: string; why: string }
 
 export const GROUP_HELP: Record<string, string> = {
-  Workspace: 'Your starting points: the dashboard, your saved work and the place to bring in files.',
-  Planning: 'Look ahead and run the business: budgets, forecasts, costs, the month-end close, everyday calculators and professional toolkits.',
+  'Most used': 'The pages most people open every week: today, your spending, bills, budget, goals, invoices, uploads and calculators.',
+  Personal: 'Your own money at home: plans, household, savings, debts, insurance and life stages.',
+  Business: 'Running a business or a client: projects, books, budgets, forecasts, costs, the month-end close and professional toolkits.',
   Analysis: 'Understand what has already happened: statements, ratios, cash, audit schedules, warning signs and peers.',
   'Valuation & risk': 'Put a value on a business or project and test how much the answer depends on its assumptions.',
   'Tax & compliance': 'Income tax for India and other large countries, and GST: what is owed, which returns apply and when they are due.',

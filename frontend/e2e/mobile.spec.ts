@@ -31,6 +31,7 @@ test('on a touch screen the menu explains each section with an info button', asy
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.locator('.nav').getByRole('button', { name: 'Analysis', exact: true }).tap();
   const info = page.getByRole('button', { name: 'What is Ratio Analysis?' });
   await info.scrollIntoViewIfNeeded();
   await info.click();

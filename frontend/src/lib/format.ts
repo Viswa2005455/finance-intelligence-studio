@@ -158,6 +158,12 @@ export function csvCell(v: unknown): string {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
+/** Like csvCell, but quotes only when the text needs it. */
+export function csvText(v: unknown): string {
+  const q = csvCell(v);
+  return /[",\r\n]/.test(q.slice(1, -1)) ? q : q.slice(1, -1);
+}
+
 export function toCSV(rows: unknown[][]): string {
   return rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
 }

@@ -84,9 +84,9 @@ export function Forecasting() {
         subtitle="Project a revenue, expense or cash series. Accuracy is measured on a time-aware holdout (the model never sees the periods it is scored on)."
         actions={<>
           <SaveLoad kind="forecast" label="forecast"
-            getData={() => ({ text: values.join(', '), method, horizon, conf, window, alpha, holdout })}
-            onLoad={(d: { text: string; method: Method; horizon: number | null; conf: number | null; window: number | null; alpha: number | null; holdout: number | null }) => {
-              setSource('manual'); setText(d.text); setMethod(d.method); setHorizon(d.horizon); setConf(d.conf); setWindow(d.window); setAlpha(d.alpha); setHoldout(d.holdout);
+            getData={() => ({ text: values.join(', '), method, horizon, conf, window, alpha, holdout, season })}
+            onLoad={(d: { text: string; method: Method; horizon: number | null; conf: number | null; window: number | null; alpha: number | null; holdout: number | null; season?: number | null }) => {
+              setSource('manual'); setText(d.text); setMethod(d.method); setHorizon(d.horizon); setConf(d.conf); setWindow(d.window); setAlpha(d.alpha); setHoldout(d.holdout); setSeason(d.season ?? 12);
             }} />
           <button className="btn" onClick={exportCsv} disabled={!r}><Download size={15} />Export CSV</button>
         </>} />
