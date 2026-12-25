@@ -81,9 +81,16 @@ jobs:
         run: npm run check:bundle
 
   e2e:
-    name: Browser tests (Chrome)
+    name: Browser tests (Chrome) ${{ matrix.group }}/6
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # The full set takes longer than 25 minutes one test at a time, so it runs as six groups side by side. Each group
+    # has its own machine, server, database and test account. Playwright keeps each test file whole within a group,
+    # which matters because some files clear the test account's saved data between tests.
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -106,12 +113,12 @@ jobs:
         run: npx playwright install --with-deps webkit
       - name: Run browser tests
         working-directory: frontend
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.group }}/6
       - name: Keep the report when something fails
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.group }}
           path: |
             frontend/playwright-report
             frontend/test-results
@@ -132,6 +139,9 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - name: pip-audit
         working-directory: backend
+        # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow's ImageMath can crash on a crafted image. There is no fixed
+        # version yet (checked 25 December 2026, latest is 13.0.0). Pillow is only here because pdfplumber needs it,
+        # and nothing in the app or its packages uses ImageMath. Remove this exception once Pillow releases a fix.
         run: |
           uv export --frozen --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
-          uvx pip-audit --requirement "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
+          uvx pip-audit --requirement "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps --ignore-vuln CVE-2026-137940
