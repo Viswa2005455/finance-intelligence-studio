@@ -1,4 +1,5 @@
 /** What is stored on this device, safety snapshots, and clearing very old entries. */
+import { localStamp } from '../lib/localDate';
 import { useState } from 'react';
 import { Callout, Card } from './ui';
 import { listKeys, listSnapshots, prettyBytes, restoreSnapshot, splitOld, takeSnapshot } from '../lib/storageTools';
@@ -9,7 +10,7 @@ export function StorageTools() {
   const [msg, setMsg] = useState('');
   const [years, setYears] = useState(7);
   void tick;
-  const now = new Date().toISOString().slice(0, 19);
+  const now = localStamp();
   const keys = listKeys(localStorage), snaps = listSnapshots(localStorage);
   const total = keys.reduce((s, k) => s + k.bytes, 0);
   const txns: Txn[] = (() => { try { return JSON.parse(localStorage.getItem('fis.ledger.txns') ?? '[]'); } catch { return []; } })();

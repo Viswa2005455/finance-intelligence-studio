@@ -7,6 +7,7 @@ import { TAB_HELP } from '../lib/sectionHelp';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'cfs' | 'journal' | 'payables' | 'inventory' | 'sample' | 'materiality' | 'variance';
 const TABS: { value: Tab; label: string }[] = [
@@ -107,7 +108,7 @@ const SAMPLE_PAYABLES = 'Steel Suppliers, 2026-11-10, 85,000\nPackaging Co, 2026
 function PayablesTool() {
   const cur = useSettings().settings.currency;
   const [text, setText] = usePersisted<string>('acct.payables', SAMPLE_PAYABLES);
-  const [asOf, setAsOf] = useState(() => new Date().toISOString().slice(0, 10));
+  const [asOf, setAsOf] = useState(() => localToday());
   const a = ageReceivables(text, new Date(`${asOf}T00:00:00`));
   return (
     <div className="stack">

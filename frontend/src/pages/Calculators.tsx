@@ -11,6 +11,7 @@ import { loanWorkbook } from '../lib/excelBooks';
 import { monthsLeft, personLenderView } from '../lib/money';
 import { downloadXlsx } from '../lib/xlsx';
 import { useSettings } from '../lib/settings';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'prepay' | 'rate' | 'lender' | 'loans' | 'depr' | 'lease' | 'conc' | 'differ' | 'loan' | 'goal' | 'price' | 'hire' | 'breakeven' | 'wc' | 'gstin' | 'ageing';
 const TABS: { value: Tab; label: string }[] = [
@@ -268,7 +269,7 @@ const SAMPLE_AGEING = 'Asha Traders, 2026-11-20, 10,000\nBharat Co, 2026-09-15, 
 function AgeingTool() {
   const cur = useSettings().settings.currency;
   const [text, setText] = useState(() => loadRaw<string>('fis.calc.ageing', SAMPLE_AGEING));
-  const [asOf, setAsOf] = useState(() => new Date().toISOString().slice(0, 10));
+  const [asOf, setAsOf] = useState(() => localToday());
   const a = ageReceivables(text, new Date(`${asOf}T00:00:00`));
   return (
     <div className="stack">

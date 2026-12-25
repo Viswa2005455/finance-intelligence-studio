@@ -5,7 +5,7 @@ import { addDays, type Invoice } from '../lib/invoices';
 import { jobProfit, retainer, statement, timeLines, unbilled, type Customer, type TimeEntry } from '../lib/invoiceMore';
 import { lineTotals } from '../lib/invoiceMore';
 import type { Txn } from '../lib/ledger';
-import { downloadFile } from '../lib/format';
+import { downloadFile, csvCell } from '../lib/format';
 import { usePersisted } from '../lib/usePersisted';
 import { Card, Field, NumberField } from './ui';
 
@@ -37,7 +37,7 @@ export function InvoiceTools({ list, setList, txns, today, fmt, nextRef }: { lis
   };
   const csvStatement = () => {
     if (!stm) return;
-    const rows = [`Statement for ${st.customer},${st.from} to ${st.to}`, 'date,details,charged,paid,balance', `,Opening balance,,,${stm.opening}`, ...stm.rows.map((r) => `${r.date},"${r.text.replace(/"/g, '""')}",${r.debit || ''},${r.credit || ''},${r.balance}`)];
+    const rows = [`${csvCell(`Statement for ${st.customer}`)},${st.from} to ${st.to}`, 'date,details,charged,paid,balance', `,Opening balance,,,${stm.opening}`, ...stm.rows.map((r) => `${r.date},${csvCell(r.text)},${r.debit || ''},${r.credit || ''},${r.balance}`)];
     downloadFile(`statement-${st.customer.replace(/\W+/g, '-').toLowerCase()}.csv`, rows.join('\n'), 'text/csv');
   };
 

@@ -12,11 +12,12 @@ import {
 import { useSettings } from '../lib/settings';
 import { useToast } from '../lib/toast';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'year' | 'trends' | 'compare' | 'range' | 'ahead';
 const TABS: { value: Tab; label: string }[] = [{ value: 'year', label: 'Year in review' }, { value: 'trends', label: '12-month trends' }, { value: 'compare', label: 'Compare' }, { value: 'range', label: 'Any dates' }, { value: 'ahead', label: 'Looking ahead' }];
 const COLORS = ['#4f6bed', '#16a34a', '#d97706', '#0891b2', '#9333ea'];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 type Fmt = (n: number) => string;
 
 function SaveSvg({ target, name }: { target: React.RefObject<SVGSVGElement | null>; name: string }) {

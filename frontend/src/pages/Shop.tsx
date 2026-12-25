@@ -10,10 +10,11 @@ import {
 import { useSettings } from '../lib/settings';
 import { ShopPlus } from '../components/ShopPlus';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'sales' | 'stock' | 'credit' | 'suppliers' | 'prices' | 'staff' | 'more';
 const TABS: { value: Tab; label: string }[] = [{ value: 'sales', label: 'Sales and cash' }, { value: 'stock', label: 'Stock' }, { value: 'credit', label: 'Credit book' }, { value: 'suppliers', label: 'Supplier bills' }, { value: 'prices', label: 'Prices and profit' }, { value: 'staff', label: 'Staff and health' }, { value: 'more', label: 'More shop tools' }];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 9);
 type N = number | null;
 

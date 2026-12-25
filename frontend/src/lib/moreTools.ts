@@ -1,5 +1,6 @@
 /** Investing, accounting and costing formulas. Standard textbook methods; every rate is typed in by the person. */
 import { emiFor, monthlySavingFor } from './quickCalcs';
+import { joinThousands } from './thousands';
 
 /** Finds x in [lo, hi] where f(x) = 0 by halving the interval; null when f does not change sign there. */
 export function bisect(f: (x: number) => number, lo: number, hi: number, tol = 1e-10, maxIter = 300): number | null {
@@ -148,7 +149,7 @@ export function journal(text: string) {
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) { close(); continue; }
-    const p = line.split(/[\t;]|,(?=\s*-?[\d.]*\s*(?:,|$))/).map((s) => s.trim());
+    const p = joinThousands(line).split(/[\t;]|,(?=\s*-?[\d.]*\s*(?:,|$))/).map((s) => s.trim());
     const dr = Number((p[1] || '0').replace(/,/g, '')), cr = Number((p[2] || '0').replace(/,/g, ''));
     if (!p[0] || !Number.isFinite(dr) || !Number.isFinite(cr) || dr < 0 || cr < 0 || (dr === 0 && cr === 0)) { skipped.push(line); continue; }
     cur.push({ account: p[0], dr, cr });
@@ -169,7 +170,7 @@ export function inventoryValuation(text: string) {
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const p = line.split(/[,\t;]/).map((s) => s.trim().toLowerCase());
+    const p = joinThousands(line).split(/[,\t;]/).map((s) => s.trim().toLowerCase());
     const qty = Number(p[1]), cost = Number(p[2] ?? 0);
     if ((p[0] !== 'buy' && p[0] !== 'sell') || !(qty > 0) || (p[0] === 'buy' && !(cost >= 0))) { skipped.push(raw.trim()); continue; }
     moves.push({ kind: p[0] as 'buy' | 'sell', qty, cost: p[0] === 'buy' ? cost : 0 });

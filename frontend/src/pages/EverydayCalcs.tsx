@@ -39,7 +39,7 @@ export function EverydayCalcs() {
           <div className="grid cols-4">{f('fd', 'FD amount')}{f('fdRate', 'FD rate %')}{f('fdYrs', 'FD years')}<Kpi label="FD maturity" value={m(fdMaturity(v.fd, v.fdRate, v.fdYrs))} /></div>
           <div className="grid cols-4 mt">{f('rd', 'RD monthly')}{f('rdRate', 'RD rate %')}{f('rdMonths', 'RD months')}<Kpi label="RD maturity" value={m(rdMaturity(v.rd, v.rdRate, v.rdMonths))} /></div>
         </Card>
-        <Card title="Gratuity estimate" subtitle="For jobs under the Payment of Gratuity Act: last basic plus DA x 15/26 x years. Check your own terms.">
+        <Card title="Gratuity estimate" subtitle="For jobs under the Payment of Gratuity Act: last basic plus DA x 15/26 x completed years (more than six extra months counts as one), capped at ₹20 lakh. Usually needs five years of service.">
           <div className="grid cols-4">{f('last', 'Last basic + DA a month')}{f('svc', 'Years served')}<Kpi label="Estimate" value={m(gratuity(v.last, v.svc))} /></div>
         </Card>
       </>}

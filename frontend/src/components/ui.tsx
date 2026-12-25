@@ -103,6 +103,18 @@ export function Field({ label, hint, children, htmlFor }: { label: ReactNode; hi
  * Numeric input. With `percent`, the user types 12.5 and the component reports 0.125.
  * Empty input reports null — it is never silently turned into zero.
  */
+/**
+ * The most a length of time can sensibly be. Calculators step through every month or year, so a mistyped
+ * 999999999999 years would freeze the tab. Money and other amounts have no ceiling.
+ */
+export function periodCeiling(label: unknown): number | undefined {
+  if (typeof label !== 'string') return undefined;
+  if (/\bdays\b/i.test(label)) return 36500;
+  // "Year 1" is which year, not how many; a lone "Year" is a calendar year; revenue is money.
+  if (/^year$|\b(year|month) \d|\brevenue\b/i.test(label)) return undefined;
+  return /(^|\()(years?|months?)\b|\b(years|months)\)|\b(loan|repayment|how many|warranty|new loan:) (years|months)\b|number of (payments|instal?lments|instalments)|\b(years|months)$|\bperiods\b/i.test(label) && !/₹|\bsales\b|\bprice\b/i.test(label) ? 1200 : undefined;
+}
+
 export function NumberField({ label, value, onChange, percent, suffix, hint, min, max, required, compact, ariaLabel }: {
   label?: ReactNode; value: number | null; onChange: (v: number | null) => void; percent?: boolean; suffix?: string;
   hint?: ReactNode; min?: number; max?: number; required?: boolean; compact?: boolean; ariaLabel?: string;
@@ -120,9 +132,11 @@ export function NumberField({ label, value, onChange, percent, suffix, hint, min
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, percent]);
 
+  const ceiling = periodCeiling(label) ?? periodCeiling(ariaLabel);
   const parsed = parseInputNumber(text);
   const shown = parsed;
-  const invalid = (text.trim() !== '' && parsed === null) || (required && parsed === null) ||
+  const tooLong = ceiling !== undefined && parsed !== null && Math.abs(parsed) > ceiling;
+  const invalid = tooLong || (text.trim() !== '' && parsed === null) || (required && parsed === null) ||
     (shown !== null && ((min !== undefined && shown < min) || (max !== undefined && shown > max)));
 
   const input = (
@@ -136,7 +150,8 @@ export function NumberField({ label, value, onChange, percent, suffix, hint, min
         aria-invalid={invalid || undefined}
         onChange={(e) => {
           setText(e.target.value);
-          const p = parseInputNumber(e.target.value);
+          const typed = parseInputNumber(e.target.value);
+          const p = typed !== null && ceiling !== undefined && Math.abs(typed) > ceiling ? null : typed;
           const out = p === null ? null : percent ? p / 100 : p;
           lastEmitted.current = out;
           onChange(out);
@@ -146,7 +161,7 @@ export function NumberField({ label, value, onChange, percent, suffix, hint, min
     </div>
   );
   if (!label) return input;
-  return <Field label={label} hint={hint} htmlFor={id}>{input}</Field>;
+  return <Field label={label} hint={tooLong ? `Use ${ceiling} or less` : hint} htmlFor={id}>{input}</Field>;
 }
 
 type TabHelp = { what: string; why: string };
@@ -353,11 +368,11 @@ export function Setup({ title, summary, open, children }: { title: ReactNode; su
   );
 }
 
-export function EmptyState({ icon, title, children, action }: { icon: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({ icon, title, children, action, heading: Heading = 'h3' }: { icon: ReactNode; title: string; children?: ReactNode; action?: ReactNode; heading?: 'h1' | 'h3' }) {
   return (
     <div className="empty">
       <div className="icon-ring">{icon}</div>
-      <h3>{title}</h3>
+      <Heading>{title}</Heading>
       <div style={{ maxWidth: 520, margin: '0 auto' }}>{children}</div>
       {action && <div className="mt">{action}</div>}
     </div>

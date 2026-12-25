@@ -7,9 +7,10 @@ import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
 import { totalSaved, type Goal } from '../lib/goals';
 import { withGoalsLine } from '../lib/links';
+import { localMonth } from '../lib/localDate';
 
 const GOOD = '#16a34a', BAD = '#dc2626', ACC = '#4f6bed';
-const thisMonth = () => new Date().toISOString().slice(0, 7);
+const thisMonth = () => localMonth();
 const id = () => Math.random().toString(36).slice(2, 10);
 const START: Account[] = [{ id: 'a1', name: 'Bank accounts', kind: 'asset', balance: 0 }, { id: 'a2', name: 'Investments', kind: 'asset', balance: 0 }, { id: 'd1', name: 'Loans and cards', kind: 'debt', balance: 0 }];
 

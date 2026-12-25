@@ -8,7 +8,7 @@ describe('growth', () => {
     expect(lumpSum(1000, 10, 2)).toBe(1210); expect(realValue(1210, 10, 2)).toBe(1000); expect(doubling(8)?.rule72).toBe(9); expect(doubling(0)).toBeNull();
   });
   it('bank deposits', () => { expect(fdMaturity(100000, 8, 1)).toBe(108243.22); expect(rdMaturity(1000, 0, 12)).toBe(12000); expect(rdMaturity(1000, 6, 12)).toBeGreaterThan(12000); });
-  it('gratuity rounds service up from six months', () => { expect(gratuity(26000, 5)).toBe(75000); expect(gratuity(26000, 5, 6)).toBe(90000); expect(gratuity(26000, 5, 5)).toBe(75000); });
+  it('gratuity rounds service up only beyond six months', () => { expect(gratuity(26000, 5)).toBe(75000); expect(gratuity(26000, 5, 7)).toBe(90000); expect(gratuity(26000, 5, 6)).toBe(75000); expect(gratuity(26000, 6.8)).toBe(105000); });
 });
 
 describe('shopping and splitting', () => {

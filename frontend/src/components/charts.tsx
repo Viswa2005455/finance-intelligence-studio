@@ -45,8 +45,8 @@ export function ChartTooltip({ active, payload, label, format, labelFormat }: {
 export function Legend({ items }: { items: { label: string; color: string; dashed?: boolean }[] }) {
   return (
     <div className="legend">
-      {items.map((i) => (
-        <span key={i.label} style={{ color: i.dashed ? i.color : undefined }}>
+      {items.map((i, n) => (
+        <span key={n} style={{ color: i.dashed ? i.color : undefined }}>
           <i className={i.dashed ? 'dash' : ''} style={{ background: i.color }} />
           <span style={{ color: 'var(--text-muted)' }}>{i.label}</span>
         </span>

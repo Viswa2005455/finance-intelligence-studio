@@ -1,4 +1,5 @@
 /** Safer backups: weekly reminder, restore preview, restore one tool only, storage warning, health check, card-number warning, per-tool wipe. */
+import { csvCell } from './format';
 import { appKeys, isAppKey, type Backup, type Store } from './deviceData';
 
 const PREFIX = 'fis.';
@@ -104,11 +105,12 @@ const luhn = (d: string) => { let s = 0, alt = false; for (let i = d.length - 1;
 export function sensitiveNote(text: string): string | null {
   for (const m of text.matchAll(/\b(?:\d[ -]?){13,19}\b/g)) { const d = m[0].replace(/\D/g, ''); if (d.length >= 13 && d.length <= 19 && luhn(d)) return 'This looks like a card number. Finlight should not hold it: please remove it.'; }
   if (/\b(password|passcode|cvv|cvc|pin)\b\s*[:=is-]*\s*\S{3,}/i.test(text)) return 'This looks like a password, PIN or card code. Please remove it.';
+  if (/\b(otp|one[- ]time (code|password))\b\D{0,12}\d{4,8}\b/i.test(text)) return 'This looks like a one-time code. Never save or share these: please remove it.';
   return null;
 }
 
 // ---------------------------------------------------------------- readable exports
-const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+const q = csvCell;
 /** One CSV per list that holds objects, named after its key. */
 export function csvFiles(s: Store): { name: string; text: string }[] {
   const files: { name: string; text: string }[] = [];

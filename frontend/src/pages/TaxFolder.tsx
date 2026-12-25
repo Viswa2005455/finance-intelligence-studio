@@ -11,8 +11,9 @@ import { useSettings } from '../lib/settings';
 import { TaxExtras } from '../components/TaxInvestExtras';
 import { usePersisted } from '../lib/usePersisted';
 import { TaxTools } from '../components/TaxTools';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 10);
 const STARTS: { m: number; label: string }[] = [{ m: 4, label: 'April to March' }, { m: 1, label: 'January to December' }, { m: 7, label: 'July to June' }, { m: 10, label: 'October to September' }];
 

@@ -1,3 +1,5 @@
+import { RecentlyDeleted } from '../components/RecentlyDeleted';
+import { addToBin, type Binned } from '../lib/bin';
 import { Copy, Download, Pencil, Plus, Repeat as RepeatIcon, Trash2, Undo2, Zap } from 'lucide-react';
 import { applyRules, balances, bulkSet, dueMonths, duplicates, lastAmountFor, noSpend, owedBack, quickAdds, repeatTxn, ruleFor, running, sortTxns, splitEntry, unassigned, validTransfer, type Account, type Repeat, type Rule, type SortBy, type Transfer } from '../lib/ledgerPlus';
 import { useState } from 'react';
@@ -10,12 +12,13 @@ import { CATEGORIES, allTags, editTxn, filterTxns, restore, tagTotals, findRecur
 import { useSettings } from '../lib/settings';
 import { EntryOrganizer } from '../components/EntryOrganizer';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'log' | 'month' | 'recurring' | 'accounts' | 'files' | 'plans';
 const TABS: { value: Tab; label: string }[] = [
   { value: 'log', label: 'Add and list' }, { value: 'month', label: 'Month summary' }, { value: 'recurring', label: 'Repeating charges' }, { value: 'accounts', label: 'Accounts, rules, repeats' }, { value: 'files', label: 'Import and export' }, { value: 'plans', label: 'Savings goals and mileage' },
 ];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const newId = () => Math.random().toString(36).slice(2, 10);
 const ACC = '#4f6bed', GOOD = '#16a34a', BAD = '#dc2626';
 
@@ -30,7 +33,7 @@ export function MoneyLog() {
         subtitle="Write down what comes in and goes out, see where the month went, spot charges that repeat, and bring in a bank file. Entries stay in this browser." />
       <Tabs label="Money log" value={tab} onChange={setTab} options={TABS} />
       <div className="mt">
-        {tab === 'log' && <><Log txns={txns} setTxns={setTxns} ym={ym} setYm={setYm} /><EntryOrganizer /></>}
+        {tab === 'log' && <><Log txns={txns} setTxns={setTxns} ym={ym} setYm={setYm} /><EntryOrganizer /><RecentlyDeleted /></>}
         {tab === 'month' && <Month txns={txns} ym={ym} setYm={setYm} />}
         {tab === 'recurring' && <Recurring txns={txns} />}
         {tab === 'accounts' && <Accounts txns={txns} setTxns={setTxns} />}
@@ -69,7 +72,8 @@ function Log({ txns, setTxns, ym, setYm }: { txns: Txn[]; setTxns: (t: Txn[]) =>
   const owed = owedBack(txns);
   const shownIn = rows.filter((t) => t.kind === 'in').reduce((a, t) => a + t.amount, 0);
   const shownOut = rows.filter((t) => t.kind === 'out').reduce((a, t) => a + t.amount, 0);
-  const del = (t: Txn) => { setTxns(txns.filter((x) => x.id !== t.id)); setRemoved([t]); };
+  const [bin, setBin] = usePersisted<Binned[]>('bin.txns', []);
+  const del = (t: Txn) => { setTxns(txns.filter((x) => x.id !== t.id)); setRemoved([t]); setBin(addToBin(bin, [t], today())); };
   const copyEntry = (t: Txn) => setTxns([...txns, { ...t, id: newId(), date: today() }]);
   const saveEdit = () => { if (!edit) return; const n = editTxn(txns, edit.id, edit); if (n !== txns) { setTxns(n); setEdit(null); } };
   const tt = tag ? tagTotals(txns, tag) : null;
@@ -148,7 +152,7 @@ function Log({ txns, setTxns, ym, setYm }: { txns: Txn[]; setTxns: (t: Txn[]) =>
           <div className="row" style={{ gap: 8, margin: '8px 16px', flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{ fontSize: 14 }}>{picked.length} selected:</span>
             <select className="input" aria-label="Set category for selected" defaultValue="" onChange={(e) => { if (e.target.value) { setTxns(bulkSet(txns, picked, { category: e.target.value })); setPicked([]); } }} style={{ width: 'auto' }}><option value="">Set category…</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-            <button className="btn sm danger" onClick={() => { setRemoved(txns.filter((t) => picked.includes(t.id))); setTxns(txns.filter((t) => !picked.includes(t.id))); setPicked([]); }}>Delete selected</button>
+            <button className="btn sm danger" onClick={() => { setRemoved(txns.filter((t) => picked.includes(t.id))); setBin(addToBin(bin, txns.filter((t) => picked.includes(t.id)), today())); setTxns(txns.filter((t) => !picked.includes(t.id))); setPicked([]); }}>Delete selected</button>
             <button className="btn sm ghost" onClick={() => setPicked([])}>Clear</button>
           </div>)}
         {rows.length === 0 ? <p className="faint" style={{ padding: 16, margin: 0 }}>{searching ? 'Nothing matches. Try another word or tick Search all months.' : 'Nothing logged for this month yet.'}</p> : (

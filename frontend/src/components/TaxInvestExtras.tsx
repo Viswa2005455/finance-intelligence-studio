@@ -5,8 +5,9 @@ import type { Txn } from '../lib/ledger';
 import { MONTHLY_DATES, PROFESSIONAL_TAX_NOTE, RISK_QUESTIONS, ageAllocation, daysLeft, feeImpact, interestIncome, journalDue, nextOccurrence, noticeState, riskReading, type JournalEntry, type Notice, type Watch } from '../lib/taxInvest';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const uid = () => Math.random().toString(36).slice(2, 9);
 const fyStart = () => { const y = +today().slice(0, 4); return +today().slice(5, 7) >= 4 ? y : y - 1; };
 

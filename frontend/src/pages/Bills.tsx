@@ -1,3 +1,4 @@
+import { PayPlan } from '../components/PayPlan';
 import { CalendarPlus, Check, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { KIND_LABEL, beforePayday, byAccount, cancelSavings, clashes, myShare, paidThisMonth, payBill, priceRise, runAutopay, shareOfIncome, suggestFromLog, yearlyCosts } from '../lib/billsPlus';
@@ -8,8 +9,9 @@ import { fmtMoney } from '../lib/format';
 import { guessCategory, monthSummary, type Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 10);
 const FREQ: Record<Freq, string> = { monthly: 'Every month', quarterly: 'Every 3 months', yearly: 'Every year', once: 'Once' };
 const TONE: Record<Status, 'neg' | 'warn' | 'accent' | 'pos'> = { overdue: 'neg', today: 'warn', soon: 'warn', later: 'pos' };
@@ -137,6 +139,7 @@ export function Bills() {
             <li key={r.name} className="row" style={{ gap: 8, padding: '4px 0', alignItems: 'center' }}><span style={{ flex: 1 }}>{r.name}: about {fmtMoney(r.typical, cur, 0)} a month ({fmtMoney(r.yearly, cur, 0)} a year)</span>
               <button className="btn sm" aria-label={`Add ${r.name} as a bill`} onClick={() => { const day = +r.last.slice(8, 10); const n = nextDue({ due: r.last, freq: 'monthly' }, day) ?? t; setBills([...bills, { id: id(), name: r.name.charAt(0).toUpperCase() + r.name.slice(1), amount: r.typical, freq: 'monthly', due: n, autopay: false, anchor: day, kind: 'subscription' }]); setMsg(`${r.name} added, next due ${n}.`); }}>Add</button></li>))}</ul>
         </Card>)}
+      <PayPlan todayISO={today()} />
       <Card title="Reminders on your phone" subtitle="Download a calendar file and open it in your calendar app. Each bill repeats on its schedule with a reminder the day before.">
         <button className="btn" disabled={bills.length === 0} onClick={exportIcs}><CalendarPlus size={14} aria-hidden="true" /> Download calendar file (.ics)</button>
         <p className="faint" style={{ fontSize: 12.5, marginBottom: 0 }}>This is a one-time export. Bills you add or change later need exporting again. The app itself cannot send notifications.</p>

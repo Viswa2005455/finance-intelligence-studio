@@ -296,7 +296,7 @@ function LimitingFactor({ m, set }: { m: Model; set: (p: Partial<Model>) => void
     <div className="stack">
       <Card title="Products and the scarce resource" actions={<button className="btn sm" onClick={() => upd({ products: [...l.products, { name: `Product ${l.products.length + 1}`, contribution_per_unit: null, resource_per_unit: null, max_demand: null }] })}><Plus size={14} />Product</button>}>
         <div className="grid cols-3" style={{ gap: 10, marginBottom: 12 }}>
-          <div className="field"><label className="field-label">Scarce resource</label><input className="input" value={l.resource_name} onChange={(e) => upd({ resource_name: e.target.value })} /></div>
+          <div className="field"><label className="field-label">Scarce resource</label><input className="input" aria-label="Scarce resource" value={l.resource_name} onChange={(e) => upd({ resource_name: e.target.value })} /></div>
           <NumberField label="Available" value={l.resource_available} onChange={(v) => upd({ resource_available: v })} />
           <NumberField label="Fixed costs (optional)" value={l.fixed_costs} onChange={(v) => upd({ fixed_costs: v })} />
         </div>

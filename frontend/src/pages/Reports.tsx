@@ -121,7 +121,7 @@ export function Reports() {
             </div>
           </Card>
           <Card title="Analyst memo" className="span-2" subtitle="Markdown-style headings (#) and bullets (-) are kept in Word and PDF">
-            <textarea className="input" rows={10} value={memo} placeholder="Write your conclusions, or draft them with the AI and then edit." onChange={(e) => { setMemo(e.target.value); save('fis.reports.memo', e.target.value); }} />
+            <textarea className="input" aria-label="Conclusions" rows={10} value={memo} placeholder="Write your conclusions, or draft them with the AI and then edit." onChange={(e) => { setMemo(e.target.value); save('fis.reports.memo', e.target.value); }} />
             {ai.data?.configured && (
               <div className="row mt-sm" style={{ justifyContent: 'space-between' }}>
                 <label className="row" style={{ fontSize: 12.5 }}><input type="checkbox" checked={aiConsent} onChange={(e) => setAiConsent(e.target.checked)} />Send {name}'s statements to Anthropic (Claude) to draft the memo.</label>
@@ -137,7 +137,7 @@ export function Reports() {
         {!p ? <Skeleton h={200} /> : (
           <>
             <header className="pr-head">
-              <div><h1>{name}</h1><div className="faint">Financial analysis · {p.periods[0]} – {p.periods[last]} · {settings.currency} {units}{preparedBy ? ` · Prepared by ${preparedBy}` : ''} · {new Date().toLocaleDateString()}</div></div>
+              <div><h2 className="pr-title">{name}</h2><div className="faint">Financial analysis · {p.periods[0]} – {p.periods[last]} · {settings.currency} {units}{preparedBy ? ` · Prepared by ${preparedBy}` : ''} · {new Date().toLocaleDateString()}</div></div>
             </header>
             <h2>Key metrics</h2>
             <table className="data">

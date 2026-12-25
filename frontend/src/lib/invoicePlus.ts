@@ -1,4 +1,5 @@
 import { rupeesInWords } from './entryTools';
+import { csvCell } from './format';
 import { balance, paidTotal, type Invoice } from './invoices';
 import { lineNet, lineTax } from './invoiceMore';
 
@@ -31,7 +32,7 @@ export function docHtml(i: Invoice, o: DocOpts, fmt: (n: number) => string): str
 /** Every invoice in a financial year as CSV for the accountant. */
 export function yearEndCsv(list: Invoice[], fyStartYear: number): string {
   const from = `${fyStartYear}-04-01`; const to = `${fyStartYear + 1}-03-31`;
-  const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+  const q = csvCell;
   const rows = list.filter((i) => i.issued >= from && i.issued <= to).sort((a, b) => a.issued.localeCompare(b.issued));
   return ['ref,date,customer,amount,paid,balance', ...rows.map((i) => [q(i.ref), i.issued, q(i.customer), i.amount, paidTotal(i), balance(i)].join(','))].join('\n');
 }

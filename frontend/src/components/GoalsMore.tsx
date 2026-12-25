@@ -7,8 +7,9 @@ import type { Txn } from '../lib/ledger';
 import { giftPerMonth, goalCard, paceNote, recentSavings, retirement, type Gift } from '../lib/goalsPlus';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 
 /** Gift goals, a retirement estimate with its assumptions, pace against recent savings, and a printable goal card. */
 export function GoalsMore() {

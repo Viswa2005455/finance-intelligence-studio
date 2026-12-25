@@ -1164,3 +1164,94 @@ test('today shows a tip and my dates; unknown address suggests pages; money log 
   await page.getByRole('button', { name: 'Undo last change' }).click();
   await expect(page.getByText('Undone.')).toBeVisible();
 });
+
+test('health check also lists things worth a look without deleting them', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('fis.shop.items', JSON.stringify([{ id: 'a', name: 'Rice', unit: 'kg', qty: -1, reorderAt: 1, cost: 1, price: 2 }])));
+  await page.goto('/device-data');
+  await page.getByRole('button', { name: 'Run a health check' }).click();
+  await expect(page.getByText('1 stock item is below zero.')).toBeVisible();
+});
+
+test('money log cards stay in step and a deleted entry can be put back later', async ({ page }) => {
+  await page.goto('/money-log');
+  await page.evaluate(() => localStorage.setItem('fis.ledger.txns', JSON.stringify([
+    { id: 'a', date: new Date().toISOString().slice(0, 10), kind: 'out', amount: 200, category: 'Food', note: 'masala tea' },
+    { id: 'b', date: new Date().toISOString().slice(0, 10), kind: 'out', amount: 900, category: 'Travel', note: 'bus pass' }])));
+  await page.reload();
+  page.on('dialog', (d) => d.accept());
+  await page.getByLabel('Find words').fill('masala');
+  await page.getByLabel(/Choose masala tea/).check();
+  await page.getByRole('button', { name: 'Delete (1)' }).click();
+  await expect(page.getByRole('button', { name: /Put back masala tea/ })).toBeVisible();
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('fis.ledger.txns') ?? '[]').map((t: { id: string }) => t.id));
+  expect(kept).toEqual(['b']);
+  await page.reload();
+  await page.getByRole('button', { name: /Put back masala tea/ }).click();
+  await page.getByLabel('Find words').fill('masala');
+  await expect(page.getByText('1 entry found of 2.')).toBeVisible();
+});
+
+test('month report has a close-the-month checklist that checks itself and saves ticks', async ({ page }) => {
+  const day = new Date().toISOString().slice(0, 10);
+  await page.addInitScript((d) => localStorage.setItem('fis.ledger.txns', JSON.stringify([
+    { id: 'a', date: d, kind: 'in', amount: 5000, category: 'Other', note: 'pay' },
+    { id: 'b', date: d, kind: 'out', amount: 200, category: 'Food', note: 'tea' }])), day);
+  await page.goto('/monthly-report');
+  await expect(page.getByText('Close the month')).toBeVisible();
+  await expect(page.getByText('1 entry is in Other.')).toBeVisible();
+  await page.getByLabel('Account balances match the bank').check();
+  await page.getByLabel('One line about this month').fill('steady');
+  await page.reload();
+  await expect(page.getByLabel('Account balances match the bank')).toBeChecked();
+  await expect(page.getByLabel('One line about this month')).toHaveValue('steady');
+});
+
+test('bills page plans the next 90 days and warns when money runs short', async ({ page }) => {
+  const soon = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  await page.addInitScript((d) => localStorage.setItem('fis.bills.list', JSON.stringify([{ id: 'r', name: 'Rent', amount: 20000, freq: 'monthly', due: d, autopay: false }])), soon);
+  await page.goto('/bills');
+  await expect(page.getByText('Next 90 days')).toBeVisible();
+  await page.getByLabel('Money available now').fill('5000');
+  await expect(page.getByText('Money runs short')).toBeVisible();
+  await page.getByLabel('Money available now').fill('900000');
+  await expect(page.getByText(/Your money covers every payment/)).toBeVisible();
+});
+
+test('household keeps a where-things-are list and refuses passwords', async ({ page }) => {
+  await page.goto('/household');
+  await page.getByLabel('What it is').fill('Will');
+  await page.getByLabel('Where to find it').fill('password: hunter22');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText(/looks like a password/)).toBeVisible();
+  await page.getByLabel('Where to find it').fill('Locker at the bank');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.reload();
+  await expect(page.getByText('Will: Locker at the bank')).toBeVisible();
+});
+
+test('household trip budget adds up tagged spending and gives a daily limit', async ({ page }) => {
+  const d = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  await page.addInitScript(([a, b]) => localStorage.setItem('fis.ledger.txns', JSON.stringify([
+    { id: 'a', date: a, kind: 'out', amount: 1000, category: 'Fun', note: 'beach #goa' },
+    { id: 'b', date: b, kind: 'out', amount: 400, category: 'Food', note: 'lunch' }])), [d(0), d(0)]);
+  await page.goto('/household');
+  await page.getByLabel('Trip name').fill('Goa');
+  await page.getByLabel('Trip first day').fill(d(-1));
+  await page.getByLabel('Trip last day').fill(d(3));
+  await page.getByLabel('Trip budget').fill('9000');
+  await page.getByRole('button', { name: 'Add trip' }).click();
+  await expect(page.getByText(/Spent .*1,000 of .*9,000/)).toBeVisible();
+  await expect(page.getByText(/Today's limit is/)).toBeVisible();
+});
+
+test('budget page keeps cash envelopes and warns when one runs low', async ({ page }) => {
+  await page.goto('/budget-vs-actual');
+  await page.getByLabel('Envelope name').fill('Groceries');
+  await page.getByLabel('Amount each month').fill('1000');
+  await page.getByRole('button', { name: 'Add envelope' }).click();
+  await page.getByLabel('Amount for Groceries').fill('850');
+  await page.getByRole('button', { name: 'Spend from Groceries' }).click();
+  await expect(page.getByText(/Running low/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/850 spent of/)).toBeVisible();
+});

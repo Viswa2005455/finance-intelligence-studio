@@ -101,7 +101,7 @@ function Seasons() {
       <Card title="Month by month">
         <svg viewBox={`0 0 ${W} ${H + 26}`} role="img" aria-label="Seasonal index by month" style={{ width: '100%', maxWidth: 620 }}>
           <line x1="10" x2={W - 10} y1={H - (100 / max) * (H - 14)} y2={H - (100 / max) * (H - 14)} stroke="#94a3b8" strokeDasharray="4 3" />
-          {s.index.map((v, i) => <g key={i}><rect x={10 + i * bw + 3} y={H - (v / max) * (H - 14)} width={bw - 6} height={(v / max) * (H - 14)} fill={v >= 100 ? GOOD : ACC} opacity="0.85" /><text x={10 + i * bw + bw / 2} y={H + 16} fontSize="10" textAnchor="middle" fill="currentColor">{MONTHS[i]}</text></g>)}
+          {s.index.map((v, i) => <g key={i}><rect x={10 + i * bw + 3} y={H - (Math.max(0, v) / max) * (H - 14)} width={bw - 6} height={(Math.max(0, v) / max) * (H - 14)} fill={v >= 100 ? GOOD : ACC} opacity="0.85" /><text x={10 + i * bw + bw / 2} y={H + 16} fontSize="10" textAnchor="middle" fill="currentColor">{MONTHS[i]}</text></g>)}
         </svg>
         <p className="faint" style={{ fontSize: 12.5, marginBottom: 0 }}>Green months sell above average. Plan stock, staff and cash around them. One year may not show the usual pattern.</p>
       </Card>

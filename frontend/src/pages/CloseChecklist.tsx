@@ -26,7 +26,7 @@ export function CloseChecklist() {
           <button className="btn" onClick={() => { if (window.confirm('Reset every step to the standard list?')) setState(freshChecklist(state.month)); }}><RotateCcw size={15} />Reset</button>
         </>} />
 
-      <Card title={`Close for ${new Date(`${state.month}-01`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`} subtitle={`${p.pct}% complete`}>
+      <Card title={`Close for ${new Date(`${state.month}-01T00:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`} subtitle={`${p.pct}% complete`}>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.pct} aria-label="Close progress"><i style={{ width: `${p.pct}%` }} /></div>
         <div style={{ maxWidth: 220, marginTop: 12 }}>
           <Field label="Month"><input className="input" type="month" value={state.month} onChange={(e) => e.target.value && setState({ ...state, month: e.target.value })} /></Field>

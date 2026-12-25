@@ -34,12 +34,12 @@ def _rows(data: Any, path: str = "") -> list[list[Any]]:
             out += _rows(v, f"{path}.{k}" if path else str(k))
     elif isinstance(data, list):
         if all(_scalar(x) for x in data):
-            out.append([path, *[_safe(x) for x in data[:MAX_COLS]]])
+            out.append([_safe(path), *[_safe(x) for x in data[:MAX_COLS]]])
         else:
             for i, v in enumerate(data):
                 out += _rows(v, f"{path}[{i + 1}]")
     else:
-        out.append([path, _safe(data)])
+        out.append([_safe(path), _safe(data)])
     return out
 
 

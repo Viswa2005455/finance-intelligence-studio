@@ -3,17 +3,21 @@ import { Download, HeartPulse, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { zip } from '../lib/taxMore';
 import { backupDue, csvFiles, groupOf, healthCheck, repair, restoreGroups, restorePreview, storageLevel, wipeGroup, type Problem } from '../lib/dataSafety';
+import { Link } from 'react-router-dom';
+import { dataScan, type Note } from '../lib/dataScan';
 import { appKeys, buildBackup, parseBackup, summarize, type Backup } from '../lib/deviceData';
 import { downloadFile } from '../lib/format';
 import { Callout, Card, Field } from './ui';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 
 export function DataSafetyTools({ onChange }: { onChange: () => void }) {
   const sum = summarize(localStorage);
   const lvl = storageLevel(sum.bytes);
   const [last, setLast] = useState<string | null>(() => { try { return JSON.parse(localStorage.getItem('fis.backup.last') ?? 'null'); } catch { return null; } });
   const [problems, setProblems] = useState<Problem[] | null>(null);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [tool, setTool] = useState('');
   const [typed, setTyped] = useState('');
@@ -47,7 +51,7 @@ export function DataSafetyTools({ onChange }: { onChange: () => void }) {
         <div role="progressbar" aria-label="Storage used" aria-valuenow={lvl.pct} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 4, background: 'var(--border, #e5e7eb)', overflow: 'hidden', maxWidth: 360 }}><div style={{ width: `${Math.min(100, lvl.pct)}%`, height: '100%', background: lvl.level === 'ok' ? '#16a34a' : lvl.level === 'high' ? '#d97706' : '#dc2626' }} /></div>
         {lvl.level !== 'ok' && <Callout tone="warn">The browser is getting full. Download a backup, then remove pictures or old data you no longer need.</Callout>}
         <div className="row mt" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn" onClick={() => setProblems(healthCheck(localStorage))}>Run a health check</button>
+          <button className="btn" onClick={() => { setProblems(healthCheck(localStorage)); setNotes(dataScan(localStorage, today())); }}>Run a health check</button>
           <button className="btn" onClick={exportAll} disabled={sum.items === 0}><Download size={14} aria-hidden="true" /> Export everything readable (zip)</button>
           <button className="btn" onClick={quickBackup} disabled={sum.items === 0}>Quick backup</button>
         </div>
@@ -55,6 +59,7 @@ export function DataSafetyTools({ onChange }: { onChange: () => void }) {
           <div className="mt"><Callout tone="warn">{problems.length} entr{problems.length === 1 ? 'y' : 'ies'} cannot be used.</Callout>
             <ul style={{ fontSize: 13 }}>{problems.slice(0, 12).map((p, i) => <li key={i}>{p.key.slice(4)}{p.index !== null ? ` #${p.index + 1}` : ''}: {p.what}</li>)}</ul>
             <button className="btn" onClick={() => { const n = repair(localStorage, problems); setProblems(null); setMsg(`Removed ${n} unusable entries. Reload to see the change.`); onChange(); }}>Remove the unusable entries</button></div>))}
+        {problems && notes.length > 0 && <div className="mt"><strong>Worth a look</strong><ul style={{ fontSize: 13 }}>{notes.map((n) => <li key={n.what}>{n.what}. <Link to={n.page}>Open</Link></li>)}</ul><p className="faint" style={{ margin: 0 }}>Nothing here is changed for you.</p></div>}
       </Card>
       <Card title="One tool at a time" subtitle="Restore or clear a single tool without touching the rest">
         <input ref={file} type="file" accept="application/json,.json" aria-label="Single tool restore file" onChange={(e) => void pick(e.target.files?.[0])} />

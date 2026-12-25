@@ -1,3 +1,4 @@
+import { csvCell } from './format';
 // ---------------------------------------------------------------- invoice
 export interface InvoiceLine { description: string; qty: number; price: number }
 export interface InvoiceTotals { subtotal: number; discount: number; taxable: number; tax: number; total: number }
@@ -12,7 +13,7 @@ export function invoiceTotals(lines: InvoiceLine[], discountPct: number, taxPct:
 }
 
 export function invoiceCsv(lines: InvoiceLine[], t: InvoiceTotals): string {
-  const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+  const q = csvCell;
   return ['Description,Quantity,Unit price,Amount',
     ...lines.map((l) => `${q(l.description)},${l.qty},${l.price},${l.qty * l.price}`),
     `Subtotal,,,${t.subtotal}`, `Discount,,,${-t.discount}`, `Tax,,,${t.tax}`, `Total,,,${t.total}`].join('\r\n');

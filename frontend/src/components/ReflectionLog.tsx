@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { VoiceNote } from './PhoneA11y';
 import { Card } from './ui';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Kind = 'mood' | 'regret' | 'glad';
 interface Note { id: string; date: string; kind: Kind; text: string }
@@ -12,7 +13,7 @@ export function ReflectionLog() {
   const [notes, setNotes] = usePersisted<Note[]>('habits.reflect', []);
   const [kind, setKind] = useState<Kind>('mood');
   const [text, setText] = useState('');
-  const add = () => { if (!text.trim()) return; setNotes([{ id: Math.random().toString(36).slice(2, 9), date: new Date().toISOString().slice(0, 10), kind, text: text.trim() }, ...notes]); setText(''); };
+  const add = () => { if (!text.trim()) return; setNotes([{ id: Math.random().toString(36).slice(2, 9), date: localToday(), kind, text: text.trim() }, ...notes]); setText(''); };
   return (
     <Card title="Private reflections" subtitle="No scores and no sharing. Writing it down helps you notice patterns.">
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>

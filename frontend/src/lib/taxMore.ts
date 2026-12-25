@@ -33,7 +33,9 @@ export function holdingTerm(buyISO: string, sellISO: string, kind: 'equity' | 'o
   const [by, bm, bd] = buyISO.split('-').map(Number), [sy, sm, sd] = sellISO.split('-').map(Number);
   let months = (sy - by) * 12 + (sm - bm); if (sd < bd) months -= 1;
   if (kind === 'other') return { months, term: 'check' as const, note: 'Debt funds, gold, property and others have their own rules. Check the current rules.' };
-  return { months, term: months >= 12 ? 'long' as const : 'short' as const, note: months >= 12 ? 'Long term: held more than 12 months.' : 'Short term: held 12 months or less.' };
+  const long = months > 12 || (months === 12 && sd > bd);
+  const note = long ? 'Long term: held more than 12 months.' : months === 12 && sd === bd ? 'Short term: exactly 12 months is not “more than 12 months”. A sale a day or more later is long term.' : 'Short term: held 12 months or less.';
+  return { months, term: long ? 'long' as const : 'short' as const, note };
 }
 export function gain(buyPrice: number, sellPrice: number, units: number, costs = 0) {
   return r2((sellPrice - buyPrice) * units - costs);

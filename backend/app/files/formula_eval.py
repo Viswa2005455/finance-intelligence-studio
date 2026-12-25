@@ -55,6 +55,8 @@ _TOKEN = re.compile(r"""
 MAX_CELLS = 200_000
 MAX_DEPTH = 50  # about 12 Python frames per level, well inside the recursion limit
 MAX_RANGE = 50_000
+MAX_RANGE_READS = 5_000_000  # cells read through ranges across one workbook
+MAX_TEXT = 32_767  # the longest text an Excel cell holds
 
 
 def tokenize(formula: str) -> list[tuple[str, str]]:
@@ -133,6 +135,8 @@ def _numbers(args: list[Any]) -> list[float]:
 
 
 def _round(x: float, digits: float, mode: str) -> float:
+    if not -30 <= digits <= 30:  # a huge digit count would build a number too large to compute with
+        raise Unsupported("ROUND digits out of range")
     f = 10 ** int(digits)
     if mode == "up":
         return math.copysign(math.ceil(abs(x) * f - 1e-12) / f, x)
@@ -238,6 +242,7 @@ class WorkbookEvaluator:
         self.cache: dict[tuple[str, int, int], Any] = {}
         self.visiting: set[tuple[str, int, int]] = set()
         self.evaluated = 0
+        self.range_reads = 0
         self.unsupported: dict[str, int] = {}
         self.sheet_lookup = {s.lower(): s for s in values}
 
@@ -308,6 +313,9 @@ class WorkbookEvaluator:
         c1, c2 = sorted((c1, c2))
         if (r2 - r1 + 1) * (c2 - c1 + 1) > MAX_RANGE:
             raise Unsupported("range too large")
+        self.range_reads += (r2 - r1 + 1) * (c2 - c1 + 1)
+        if self.range_reads > MAX_RANGE_READS:
+            raise TooDeep("too many cells read through ranges")
         return Range([self.cell(sh, r, c) for r in range(r1, r2 + 1) for c in range(c1, c2 + 1)])
 
 
@@ -360,6 +368,8 @@ class _Parser:
             self.take()
             right = self.additive()
             left = f"{self._text(left)}{self._text(right)}"
+            if len(left) > MAX_TEXT:
+                raise Unsupported("text result too long")
         return left
 
     @staticmethod
@@ -396,10 +406,9 @@ class _Parser:
 
     def power(self):
         base = self.unary()
-        if self.peek("^"):
+        while self.peek("^"):  # Excel works powers from left to right: 2^3^2 = 64
             self.take()
-            exp = self.power()
-            return _power(_num(base), _num(exp))
+            base = _power(_num(base), _num(self.unary()))
         return base
 
     def unary(self):

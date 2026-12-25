@@ -16,6 +16,7 @@ import { TAB_HELP } from '../lib/sectionHelp';
 import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'week' | 'profile' | 'score' | 'runway' | 'events' | 'journal' | 'spend';
 const TABS: { value: Tab; label: string }[] = [
@@ -23,7 +24,7 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'runway', label: 'Runway & stress test' }, { value: 'events', label: 'Life events' }, { value: 'journal', label: 'Decision journal' },
   { value: 'spend', label: 'Spending from a statement' },
 ];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const months = (m: number) => (Number.isFinite(m) ? `${fmtNum(m, 1)} months` : 'No limit');
 
 /** One place for a person's or household's money: enter the profile once and every part here, and the tools that offer

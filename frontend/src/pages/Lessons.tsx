@@ -7,6 +7,7 @@ import { Badge, Callout, Card, PageHeader, Tabs } from '../components/ui';
 import { CHALLENGE, CHECKED, GUIDES, MYTHS, NOT_ADVICE, SCAMS, personalLessons, searchHelp } from '../lib/lessons';
 import type { Txn } from '../lib/ledger';
 import { usePersisted } from '../lib/usePersisted';
+import { localMonth } from '../lib/localDate';
 
 type Tab = 'you' | 'challenge' | 'myths' | 'scams' | 'guides';
 const TABS: { value: Tab; label: string }[] = [{ value: 'you', label: 'From your figures' }, { value: 'challenge', label: '30-day challenge' }, { value: 'myths', label: 'Myths and facts' }, { value: 'scams', label: 'Scam tips' }, { value: 'guides', label: 'Basics guides' }];
@@ -17,7 +18,7 @@ export function Lessons() {
   const [done, setDone] = usePersisted<number[]>('lessons.challenge', []);
   const [read, setRead] = usePersisted<string[]>('lessons.read', []);
   const [q, setQ] = useState('');
-  const ym = new Date().toISOString().slice(0, 7);
+  const ym = localMonth();
   const hits = searchHelp(q);
   const toggleDay = (i: number) => setDone(done.includes(i) ? done.filter((x) => x !== i) : [...done, i]);
   const mark = (k: string) => setRead(read.includes(k) ? read.filter((x) => x !== k) : [...read, k]);

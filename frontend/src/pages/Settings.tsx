@@ -14,6 +14,7 @@ import { canTranslateOnDevice } from '../lib/pageTranslate';
 import { useToast } from '../lib/toast';
 import { DisplayPrefs } from '../components/DisplayPrefs';
 import { useAsync } from '../lib/useApi';
+import { localToday } from '../lib/localDate';
 
 export function SettingsPage() {
   const { settings, update, liteActive } = useSettings();
@@ -198,7 +199,7 @@ function DataCard({ retentionDays }: { retentionDays: number }) {
   const exportAll = async () => {
     try {
       const data = await api.get<unknown>('/api/account/export');
-      downloadFile(`finance-studio-export-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
+      downloadFile(`finance-studio-export-${localToday()}.json`, JSON.stringify(data, null, 2), 'application/json');
     } catch (e) { toast((e as Error).message, 'error'); }
   };
   const run = async () => {

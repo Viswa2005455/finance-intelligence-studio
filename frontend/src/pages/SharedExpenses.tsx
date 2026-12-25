@@ -8,9 +8,10 @@ import { balances, migrateGroups, removePerson, settle, settlePayment, shareOf, 
 import { useSettings } from '../lib/settings';
 import { loadRaw } from '../lib/storage';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 const id = () => Math.random().toString(36).slice(2, 10);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const old = <T,>(k: string, d: T): T => loadRaw<T>(k, d);
 
 /** Costs shared by a group. Several groups, equal or uneven splits, and repayments that clear what is owed. */

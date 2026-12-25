@@ -58,7 +58,7 @@ export function beforePayday(bills: Bill[], todayISO: string, payday: number) {
   const [y, m, d] = todayISO.split('-').map(Number);
   const dim = (yy: number, mm: number) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
   let py = y, pm = m;
-  if (d > Math.min(payday, dim(y, m))) { pm++; if (pm > 12) { pm = 1; py++; } }
+  if (d >= Math.min(payday, dim(y, m))) { pm++; if (pm > 12) { pm = 1; py++; } }
   const next = `${py}-${String(pm).padStart(2, '0')}-${String(Math.min(payday, dim(py, pm))).padStart(2, '0')}`;
   const list = bills.filter((b) => b.due >= todayISO && b.due < next).sort((a, b) => a.due.localeCompare(b.due));
   return { payday: next, bills: list, total: r2(list.reduce((a, b) => a + b.amount, 0)) };

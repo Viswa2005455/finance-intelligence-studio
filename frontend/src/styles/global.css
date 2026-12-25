@@ -521,7 +521,7 @@ details.disclosure > .body { padding: 0 14px 14px; animation: fade-in var(--dur)
 /* empty / under development */
 .empty { text-align: center; padding: 36px 16px; color: var(--text-muted); }
 .empty .icon-ring { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); }
-.empty h3 { color: var(--text); font-size: 16px; margin-bottom: 6px; }
+.empty h1, .empty h3 { color: var(--text); font-size: 16px; margin-bottom: 6px; }
 
 .list { display: grid; }
 .list-item { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--border); min-width: 0; }
@@ -711,7 +711,7 @@ textarea.input { resize: vertical; min-height: 72px; font-family: inherit; line-
 
 /* ---------- printable report ---------- */
 .print-report { padding: 28px 32px; margin-top: 12px; }
-.print-report h1 { font-size: 22px; margin: 0 0 4px; }
+.print-report h1, .print-report .pr-title { font-size: 22px; margin: 0 0 4px; color: var(--heading); }
 .print-report h2 { font-size: 15px; margin: 22px 0 8px; color: var(--accent-strong); }
 .print-report ul { padding-left: 20px; display: grid; gap: 4px; }
 .print-report .pr-foot { margin-top: 28px; font-size: 11.5px; }
@@ -1510,3 +1510,11 @@ dialog.palette::backdrop { background: rgba(2, 6, 15, .45); }
 [data-lefthand='on'] .back-to-top { right: auto; left: 16px; }
 [data-simple='on'] .faint.tech, [data-simple='on'] details.tech { display: none; }
 @media print { [data-sepia='on'] body { background: #fff; color: #000; } }
+
+/* Long words and large amounts must wrap, not push the page sideways. */
+.page p, .page li, .callout { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .page .btn:not(.icon) { max-width: 100%; height: auto; min-height: 36px; padding-block: 6px; white-space: normal; overflow-wrap: anywhere; }
+  .page .btn.sm:not(.icon) { min-height: 30px; padding-block: 4px; }
+}
+.metric-row > * { min-width: 0; overflow-wrap: anywhere; }

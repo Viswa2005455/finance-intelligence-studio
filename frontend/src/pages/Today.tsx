@@ -20,6 +20,7 @@ import { arrange, moreAlerts } from '../lib/todayMore';
 import type { Account, Transfer } from '../lib/ledgerPlus';
 import type { Med, Fee, Appliance } from '../lib/household';
 import type { Holding, DebtItem } from '../lib/portfolio';
+import { localToday } from '../lib/localDate';
 
 const TONE: Record<Level, 'neg' | 'warn' | 'accent'> = { urgent: 'neg', soon: 'warn', note: 'accent' };
 const WORD: Record<Level, string> = { urgent: 'Now', soon: 'Soon', note: 'Note' };
@@ -39,7 +40,7 @@ export function Today() {
   const [shared] = usePersisted<Expense[]>('shared.expenses', []);
   const [q, setQ] = useState('');
   const [recent, setRecent] = usePersisted<string[]>('today.recent', []);
-  const t = new Date().toISOString().slice(0, 10);
+  const t = localToday();
   const src = { bills, invoices, goals, txns, limits };
   const [prefs, setPrefs] = usePersisted<AlertPrefs>('today.alertPrefs', { off: [], order: [] });
   const [meds] = usePersisted<Med[]>('household.meds', []);

@@ -13,10 +13,11 @@ import {
 import { useSettings } from '../lib/settings';
 import { InvestExtras } from '../components/TaxInvestExtras';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'own' | 'plans' | 'owe' | 'iou';
 const TABS: { value: Tab; label: string }[] = [{ value: 'own', label: 'What I own' }, { value: 'plans', label: 'Plans and returns' }, { value: 'owe', label: 'What I owe' }, { value: 'iou', label: 'Lent and borrowed' }];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 10);
 const COLORS = ['#4f6bed', '#16a34a', '#d97706', '#0891b2', '#9333ea', '#dc2626', '#64748b', '#ca8a04', '#0d9488'];
 type N = number | null;

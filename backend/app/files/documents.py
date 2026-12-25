@@ -317,7 +317,7 @@ def _python_outline(src: str) -> dict:
 
 
 def _sql_outline(src: str) -> dict:
-    no_comments = re.sub(r"--[^\n]*|/\*.*?\*/", "", src, flags=re.S)
+    no_comments = re.sub(r"--[^\n]*|/\*(?:.*?\*/|.*\Z)", "", src, flags=re.S)
     statements = [s for s in (x.strip() for x in no_comments.split(";")) if s]
     up = no_comments.upper()
     features = [name for name, pat in {
@@ -332,14 +332,14 @@ def _sql_outline(src: str) -> dict:
         issues.append("Unclosed string literal (odd number of single quotes).")
     if re.search(r"\bSELECT\s+\*", up):
         issues.append("SELECT * used; list columns explicitly for stable results.")
-    if re.search(r"\b(UPDATE|DELETE)\b(?![^;]*\bWHERE\b)", up):
+    if any(re.search(r"\b(UPDATE|DELETE)\b", s) and not re.search(r"\bWHERE\b", s) for s in up.split(";")):
         issues.append("UPDATE/DELETE without WHERE affects every row.")
     return {"statement_count": len(statements), "features": features, "tables": tables, "issues": issues}
 
 
 def _java_outline(src: str) -> dict:
     classes = re.findall(r"\b(?:class|interface|enum|record)\s+([A-Z]\w*)", src)
-    methods = re.findall(r"(?:public|private|protected|static|\s)+[\w<>\[\],\s]+\s+(\w+)\s*\([^)]*\)\s*(?:throws [\w.,\s]+)?\{", src)
+    methods = re.findall(r"[\w>\]]\s+([A-Za-z_]\w*)\s*\([^()]*\)\s*(?:throws\s+[\w.]+(?:\s*,\s*[\w.]+)*\s*)?\{", src)
     issues = []
     if src.count("{") != src.count("}"):
         issues.append("Unbalanced braces.")

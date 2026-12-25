@@ -1,4 +1,5 @@
 /** Tax calculators and paperwork helpers for the Tax folder. They only use figures typed here; nothing is filed or sent. */
+import { csvCell } from '../lib/format';
 import { Copy, Download, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Invoice } from '../lib/invoices';
@@ -40,7 +41,7 @@ export function TaxTools({ today, fmt, fyStart, folderCsv, yearLabel }: { today:
     const files = [{ name: `tax-folder-${yearLabel}.csv`, text: folderCsv }];
     if (txns.length) files.push({ name: 'money-log.csv', text: ledgerCsv(txns) });
     if (invoices.length) files.push({ name: 'invoices.csv', text: invoiceCsv(invoices, today) });
-    if (tds.length) files.push({ name: 'tds.csv', text: ['payer,deducted,credited', ...tds.map((t) => `"${t.payer.replace(/"/g, '""')}",${t.deducted},${t.credited ?? ''}`)].join('\n') });
+    if (tds.length) files.push({ name: 'tds.csv', text: ['payer,deducted,credited', ...tds.map((t) => `${csvCell(t.payer)},${t.deducted},${t.credited ?? ''}`)].join('\n') });
     files.push({ name: 'README.txt', text: `Year-end pack made by Finlight on ${today}.\nFigures are as typed by the user. Check them before filing.` });
     const blob = new Blob([zip(files) as BlobPart], { type: 'application/zip' });
     const url = URL.createObjectURL(blob);

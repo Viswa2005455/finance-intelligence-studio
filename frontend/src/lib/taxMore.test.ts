@@ -17,7 +17,8 @@ describe('salary and HRA', () => {
 
 describe('gains and TDS', () => {
   it('classifies equity holdings by months held', () => {
-    expect(holdingTerm('2025-03-10', '2026-03-10', 'equity').term).toBe('long');
+    expect(holdingTerm('2025-03-10', '2026-03-10', 'equity').term).toBe('short');
+    expect(holdingTerm('2025-03-10', '2026-03-11', 'equity').term).toBe('long');
     expect(holdingTerm('2025-03-10', '2026-03-09', 'equity').term).toBe('short');
     expect(holdingTerm('2020-01-01', '2026-01-01', 'other').term).toBe('check');
     expect(gain(100, 150, 10, 20)).toBe(480);

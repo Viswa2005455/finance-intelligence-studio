@@ -73,7 +73,7 @@ function UnitTool() {
         <button className="btn sm mt" onClick={() => setPacks([...packs, { name: `Pack ${packs.length + 1}`, price: 0, amount: 1 }])}><Plus size={14} aria-hidden="true" /> Add a pack</button>
       </Card>
       {rows.length > 0 && <Card title="Cheapest first" flush><div className="table-wrap"><table className="table"><thead><tr><th>Pack</th><th className="num">Price per unit</th><th className="num">More than the best</th></tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}{r.best && <> <Badge tone="pos">Best value</Badge></>}</td><td className="num">{fmtMoney(r.perUnit, cur, 2)}</td><td className="num">{r.best ? '—' : `+${r.moreThanBestPct.toFixed(0)}%`}</td></tr>)}</tbody></table></div></Card>}
+        <tbody>{rows.map((r, i) => <tr key={i}><td>{r.name}{r.best && <> <Badge tone="pos">Best value</Badge></>}</td><td className="num">{fmtMoney(r.perUnit, cur, 2)}</td><td className="num">{r.best ? '—' : `+${r.moreThanBestPct.toFixed(0)}%`}</td></tr>)}</tbody></table></div></Card>}
     </div>
   );
 }
@@ -98,7 +98,7 @@ function RentTool() {
             </tr>))}</tbody></table></div>
         <button className="btn sm mt" onClick={() => setRooms([...rooms, { name: `Room ${rooms.length + 1}`, size: 100, extra: 0 }])}><Plus size={14} aria-hidden="true" /> Add a room</button>
       </Card>
-      <div className="grid cols-3">{rows.map((r) => <Kpi key={r.name} label={r.name} value={fmtMoney(r.share, cur)} hint={`${r.pct.toFixed(0)}% of the rent`} />)}</div>
+      <div className="grid cols-3">{rows.map((r, i) => <Kpi key={i} label={r.name} value={fmtMoney(r.share, cur)} hint={`${r.pct.toFixed(0)}% of the rent`} />)}</div>
     </div>
   );
 }

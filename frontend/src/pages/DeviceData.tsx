@@ -5,9 +5,10 @@ import { buildBackup, decryptBackup, encryptBackup, parseBackup, restoreBackup, 
 import { downloadFile } from '../lib/format';
 import { StorageTools } from '../components/StorageTools';
 import { DataSafetyTools } from '../components/DataSafetyTools';
+import { localToday } from '../lib/localDate';
 
 const kb = (b: number) => (b < 1024 ? `${b} B` : `${(b / 1024).toFixed(1)} KB`);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 
 /** Everything you type into the tools is kept only in this browser. This page backs it up, restores it and wipes it. */
 export function DeviceData() {

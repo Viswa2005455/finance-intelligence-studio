@@ -7,13 +7,14 @@ import { ToastProvider } from './lib/toast';
 import { CodeLab } from './pages/Planned';
 import { AuthProvider, useAuth } from './lib/auth';
 import { ProjectProvider } from './lib/project';
-import { AuthScreen } from './pages/Auth';
-import { Landing } from './pages/Landing';
-import { Methodology } from './pages/Methodology';
-import { WhatsNew } from './pages/WhatsNew';
 import { Activity } from 'lucide-react';
-import { NotFoundSuggest } from './components/NotFoundSuggest';
 
+const AuthScreen = lazy(() => import('./pages/Auth').then((m) => ({ default: m.AuthScreen })));
+const Landing = lazy(() => import('./pages/Landing').then((m) => ({ default: m.Landing })));
+const Methodology = lazy(() => import('./pages/Methodology').then((m) => ({ default: m.Methodology })));
+const WhatsNew = lazy(() => import('./pages/WhatsNew').then((m) => ({ default: m.WhatsNew })));
+const AllTools = lazy(() => import('./pages/AllTools').then((m) => ({ default: m.AllTools })));
+const NotFoundSuggest = lazy(() => import('./components/NotFoundSuggest').then((m) => ({ default: m.NotFoundSuggest })));
 const Overview = lazy(() => import('./pages/Overview').then((m) => ({ default: m.Overview })));
 const UploadPage = lazy(() => import('./pages/Upload').then((m) => ({ default: m.UploadPage })));
 const Forecasting = lazy(() => import('./pages/Forecasting').then((m) => ({ default: m.Forecasting })));
@@ -41,7 +42,6 @@ const GST = lazy(() => import('./pages/GST').then((m) => ({ default: m.GST })));
 const Markets = lazy(() => import('./pages/Markets').then((m) => ({ default: m.Markets })));
 const Glossary = lazy(() => import('./pages/Glossary').then((m) => ({ default: m.Glossary })));
 const SelfCheck = lazy(() => import('./pages/SelfCheck').then((m) => ({ default: m.SelfCheck })));
-import { AllTools } from './pages/AllTools';
 const Investing = lazy(() => import('./pages/Investing').then((m) => ({ default: m.Investing })));
 const AccountantToolkit = lazy(() => import('./pages/AccountantToolkit').then((m) => ({ default: m.AccountantToolkit })));
 const Accessibility = lazy(() => import('./pages/Accessibility').then((m) => ({ default: m.Accessibility })));
@@ -96,8 +96,8 @@ const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ defaul
 
 export function App() {
   // The methodology and what's-new pages are public too: anyone can read how the numbers are calculated.
-  if (window.location.pathname === '/methodology') return <SettingsProvider><Methodology /></SettingsProvider>;
-  if (window.location.pathname === '/whats-new') return <SettingsProvider><WhatsNew /></SettingsProvider>;
+  if (window.location.pathname === '/methodology') return <SettingsProvider><Suspense fallback={null}><Methodology /></Suspense></SettingsProvider>;
+  if (window.location.pathname === '/whats-new') return <SettingsProvider><Suspense fallback={null}><WhatsNew /></Suspense></SettingsProvider>;
   if (window.location.pathname === '/privacy') return <SettingsProvider><Suspense fallback={null}><Privacy /></Suspense></SettingsProvider>;
   if (window.location.pathname === '/accessibility') return <SettingsProvider><Suspense fallback={null}><Accessibility /></Suspense></SettingsProvider>;
   // Everyday calculators are free to use without an account.
@@ -133,8 +133,11 @@ function Entry() {
   const { expired } = useAuth();
   const resetLink = new URLSearchParams(window.location.search).has('reset');
   const [view, setView] = useState<'home' | 'login' | 'register' | 'reset'>(resetLink ? 'reset' : expired ? 'login' : 'home');
-  if (view === 'home') return <Landing onSignIn={() => setView('login')} onRegister={() => setView('register')} />;
-  return <AuthScreen key={view} initialMode={view} onBack={() => setView('home')} />;
+  return (
+    <Suspense fallback={null}>
+      {view === 'home' ? <Landing onSignIn={() => setView('login')} onRegister={() => setView('register')} /> : <AuthScreen key={view} initialMode={view} onBack={() => setView('home')} />}
+    </Suspense>
+  );
 }
 
 /** Everything except the sign-in screen requires an account. */

@@ -11,6 +11,7 @@ import { useSettings } from '../lib/settings';
 import { loadRaw, save } from '../lib/storage';
 import { useToast } from '../lib/toast';
 import { useAsync, useDebounced } from '../lib/useApi';
+import { localToday } from '../lib/localDate';
 
 type Kind = 'revenue' | 'expense' | 'capex';
 type Method = 'monthly' | 'annual' | 'incremental' | 'driver';
@@ -94,7 +95,7 @@ export function Budgeting() {
   const newVersion = () => {
     const id = uid();
     const n = store.versions.length + 1;
-    setStore({ ...store, isExample: false, active: id, versions: [...store.versions, { ...v, id, name: `${v.name.replace(/ v\d+$/, '')} v${n}`, status: 'Draft', created: new Date().toISOString().slice(0, 10), lines: v.lines.map((l) => ({ ...l })) }] });
+    setStore({ ...store, isExample: false, active: id, versions: [...store.versions, { ...v, id, name: `${v.name.replace(/ v\d+$/, '')} v${n}`, status: 'Draft', created: localToday(), lines: v.lines.map((l) => ({ ...l })) }] });
     setCompareId(v.id);
     toast('New draft version created from the current one');
   };
@@ -385,7 +386,7 @@ function FlexibleBudget() {
   const [variable, setVariable] = useState<number | null>(540);
   const [levels, setLevels] = useState('4000, 5000, 6000, 7000');
   const lv = levels.split(/[\s,;]+/).filter(Boolean).map(Number);
-  const ok = isNum(fixed) && isNum(variable) && lv.length > 0 && lv.every((x) => Number.isFinite(x) && x >= 0);
+  const ok = isNum(fixed) && isNum(variable) && fixed >= 0 && variable >= 0 && lv.length > 0 && lv.every((x) => Number.isFinite(x) && x >= 0);
   const req = useDebounced(ok ? { fixed_cost: fixed, variable_cost_per_unit: variable, activity_levels: lv } : null, 150);
   const res = useAsync((signal) => api.post<{ levels: { activity: number; fixed: number; variable: number; total: number; cost_per_unit: number | null }[] }>('/api/finance/budget/flexible', req, { signal }), [JSON.stringify(req)], !!req);
   return (

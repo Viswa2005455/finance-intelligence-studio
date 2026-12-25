@@ -12,8 +12,9 @@ import type { Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
 import { GoalsMore } from '../components/GoalsMore';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 10);
 const TONE: Record<Status, 'pos' | 'accent' | 'neg' | 'warn'> = { done: 'pos', 'on-track': 'pos', behind: 'neg', 'no-plan': 'warn', 'no-deadline': 'accent' };
 const LABEL: Record<Status, string> = { done: 'Reached', 'on-track': 'On track', behind: 'Behind plan', 'no-plan': 'No monthly plan', 'no-deadline': 'No deadline' };
@@ -87,7 +88,7 @@ export function Goals() {
       {missed.length > 0 && <Callout tone="warn">Nothing put aside yet this month for {missed.map((g) => g.name).join(', ')}.</Callout>}
       <Card title="Add a goal">
         <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }} aria-label="Goal ideas">
-          {GOAL_TEMPLATES.map((x) => <button key={x.name} className="btn sm" onClick={() => { const dl = new Date(); dl.setFullYear(dl.getFullYear() + x.years); setF({ ...f, name: x.name, target: x.target || (efund ?? null), deadline: dl.toISOString().slice(0, 10) }); if (x.note) setMsg(x.note); }}>{x.name}</button>)}
+          {GOAL_TEMPLATES.map((x) => <button key={x.name} className="btn sm" onClick={() => { const dl = new Date(); dl.setFullYear(dl.getFullYear() + x.years); setF({ ...f, name: x.name, target: x.target || (efund ?? null), deadline: localToday(dl) }); if (x.note) setMsg(x.note); }}>{x.name}</button>)}
         </div>
         <div className="grid cols-2">
           <Field label="What for"><input className="input" aria-label="Goal name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && add()} /></Field>

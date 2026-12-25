@@ -5,8 +5,9 @@ import type { Item, Sale } from '../lib/shop';
 import { advanceBalances, cashToCollect, deadStock, expiring, festivalPlan, monthPnl, monthlyRecovery, nextStatus, tagSheetHtml, type Advance, type Delivery, type Drawing, type Expiry, type ShopExpense, type SoldLog } from '../lib/shopPlus';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 /** Expiry, dead stock, deliveries, staff advances, a simple monthly profit with owner drawings kept apart, festival stock and price tags. */

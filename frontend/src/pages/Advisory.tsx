@@ -83,8 +83,8 @@ function DprTool() {
           <>
             <Card title="Lowest DSCR if things change" subtitle="Rows: revenue growth a year. Columns: interest rate. Red cells fall below 1.25x. The weakest year is often year 1, before growth helps, so rows can show the same figure." flush>
               <div className="table-wrap" tabIndex={0} style={{ border: 0 }}>
-                <table className="data"><thead><tr><th>Growth ↓ · Rate →</th>{rates.map((r) => <th key={r} className="r">{fmtNum(r, 1)}%</th>)}</tr></thead>
-                  <tbody>{grid.map((row, i) => <tr key={growths[i]}><td>{fmtNum(growths[i], 1)}%</td>{row.map((v, j) => <td key={j} className={`r ${v !== null && v < 1.25 ? 'neg' : 'pos'}`}>{v === null ? '—' : `${fmtNum(v, 2)}x`}</td>)}</tr>)}</tbody></table>
+                <table className="data"><thead><tr><th>Growth ↓ · Rate →</th>{rates.map((r, i) => <th key={i} className="r">{fmtNum(r, 1)}%</th>)}</tr></thead>
+                  <tbody>{grid.map((row, i) => <tr key={i}><td>{fmtNum(growths[i], 1)}%</td>{row.map((v, j) => <td key={j} className={`r ${v !== null && v < 1.25 ? 'neg' : 'pos'}`}>{v === null ? '—' : `${fmtNum(v, 2)}x`}</td>)}</tr>)}</tbody></table>
               </div>
             </Card>
             <Kpi label="Largest loan this project can carry at 1.25x" value={maxLoan === null ? 'None' : fmtMoney(maxLoan, cur)} delta={maxLoan === null ? 'Even a very small loan misses 1.25x: profits are too thin' : 'Keeps every year at or above 1.25x on these assumptions'} deltaTone={maxLoan === null ? 'neg' : 'muted'} />
@@ -203,11 +203,11 @@ function CapTool() {
           <NumberField label="Series A: amount raised (0 to skip)" value={inv2} onChange={setInv2} min={0} />
         </div>
       </Card>
-      {steps.map((st) => (
-        <Card key={st.round} title={`After ${st.round}`} subtitle={`Price per share ${fmtNum(st.price, 2)} · post-money ${fmtNum(st.postMoney, 0)}`} flush>
+      {steps.map((st, i) => (
+        <Card key={i} title={`After ${st.round}`} subtitle={`Price per share ${fmtNum(st.price, 2)} · post-money ${fmtNum(st.postMoney, 0)}`} flush>
           <div className="table-wrap" tabIndex={0} style={{ border: 0 }}>
             <table className="data"><thead><tr><th>Holder</th><th className="r">Shares</th><th className="r">Ownership</th></tr></thead>
-              <tbody>{st.table.map((h) => <tr key={h.name}><td>{h.name}</td><td className="r">{fmtNum(h.shares, 0)}</td><td className="r">{pct(h.pct, 2)}</td></tr>)}</tbody></table>
+              <tbody>{st.table.map((h, i) => <tr key={i}><td>{h.name}</td><td className="r">{fmtNum(h.shares, 0)}</td><td className="r">{pct(h.pct, 2)}</td></tr>)}</tbody></table>
           </div>
         </Card>
       ))}

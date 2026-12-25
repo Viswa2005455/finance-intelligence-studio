@@ -1,3 +1,4 @@
+import { CashEnvelopes } from '../components/CashEnvelopes';
 import { Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { TEMPLATES, activeLimits, fixedFlexible, fromTemplate, history, overDrivers, savingsShare, tagBudgets, unassignedIncome, weekly, yearly } from '../lib/budgetPlus';
@@ -8,10 +9,11 @@ import { fmtMoney } from '../lib/format';
 import { CATEGORIES, allTags, monthSummary, type Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 const COLOR = { ok: '#16a34a', near: '#d97706', over: '#dc2626', unbudgeted: '#94a3b8' } as const;
 const LABEL = { ok: 'On track', near: 'Nearly used', over: 'Over', unbudgeted: 'No limit set' } as const;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 
 /** Monthly limits per category against what the Money log shows was spent. */
 export function BudgetVsActual() {
@@ -135,6 +137,7 @@ export function BudgetVsActual() {
         </Card>
       </div>
       {carry > 0 && <p className="faint mt" style={{ fontSize: 12.5 }}>Last month you left about {fmtMoney(carry, cur)} of these limits unused. You could move it to a savings goal.</p>}
+      <div className="mt"><CashEnvelopes ym={ym} todayISO={today()} /></div>
       <p className="faint mt" style={{ fontSize: 12.5 }}>Figures come only from entries you logged. Spending you did not record is not counted.</p>
     </div>
   );

@@ -2,6 +2,7 @@ import { Mic, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Callout, Card, Field } from './ui';
 import { INSTALL_NOTE, INSTALL_STEPS, a11yReport, speechChunks } from '../lib/phoneA11y';
+import { localToday } from '../lib/localDate';
 
 type Install = Event & { prompt: () => Promise<void> };
 
@@ -48,7 +49,7 @@ export function VoiceNote({ onText }: { onText: (t: string) => void }) {
 export function ReportA11y() {
   const [f, setF] = useState({ page: '', what: '', tool: '', device: '' });
   const [msg, setMsg] = useState<string | null>(null);
-  const text = a11yReport(f, new Date().toISOString().slice(0, 10));
+  const text = a11yReport(f, localToday());
   const copy = async () => { try { await navigator.clipboard.writeText(text); setMsg('Copied. Send it to whoever looks after your copy of the app.'); } catch { setMsg('Could not copy. Select the text and copy it.'); } };
   return (
     <Card title="Report an accessibility problem" subtitle="Describe what went wrong. This makes a text you can copy. Nothing is sent from the app.">

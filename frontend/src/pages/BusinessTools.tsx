@@ -119,7 +119,7 @@ function RunwayTool() {
   const [inc, setInc] = usePersisted<number | null>('biz.run.inc', 150000);
   const [cost, setCost] = usePersisted<number | null>('biz.run.cost', 220000);
   const [g, setG] = usePersisted<number | null>('biz.run.g', 3);
-  const r = cashProjection(n(cash), n(inc), n(cost), n(g), 36);
+  const r = cashProjection(n(cash), n(inc), n(cost), Math.min(100, Math.max(-50, n(g))), 36);
   const W = 640, H = 220, P = 36;
   const vals = r.points.map((p) => p.cash);
   const lo = Math.min(0, ...vals), hi = Math.max(1, ...vals);

@@ -14,8 +14,9 @@ import type { Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
 import { InvoiceDoc } from '../components/InvoiceDoc';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 10);
 const TONE: Record<State, 'neg' | 'warn' | 'accent' | 'pos'> = { overdue: 'neg', 'due-soon': 'warn', open: 'accent', settled: 'pos' };
 const LABEL: Record<State, string> = { overdue: 'Overdue', 'due-soon': 'Due soon', open: 'Open', settled: 'Paid' };

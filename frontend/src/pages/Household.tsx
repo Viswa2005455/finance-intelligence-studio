@@ -1,9 +1,11 @@
 /** Family and household money: members, kids' jars, prices, staff, fuel, warranties, gifts, medicines, fees and a monthly family summary. On this device only. */
+import { TripBudget } from '../components/TripBudget';
+import { MoneyMap } from '../components/MoneyMap';
 import { PapersKept, SharedCosts } from '../components/SharedCosts';
 import { Copy, Plus, Printer, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Badge, Callout, Card, Field, Kpi, NumberField, PageHeader, Tabs } from '../components/ui';
-import { downloadFile, fmtMoney } from '../lib/format';
+import { downloadFile, fmtMoney, csvCell } from '../lib/format';
 import {
   allowanceLeft, choreEarnings, costsPerMember, endingSoon, eventTotals, familySummary, feesDue, feesForYear, giftBalance, inventoryValue, items, jarBalance, maintenanceDue,
   medStatus, mileage, priceMemory, refillForecast, staffMonth, tagFor, warrantyEnds, yoursMineOurs,
@@ -12,10 +14,11 @@ import {
 import type { Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
 type Tab = 'family' | 'home' | 'care' | 'events' | 'shared';
 const TABS: { value: Tab; label: string }[] = [{ value: 'family', label: 'Family' }, { value: 'home', label: 'Home' }, { value: 'care', label: 'Care, school and car' }, { value: 'events', label: 'Events and gifts' }, { value: 'shared', label: 'Shared costs and papers' }];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 10);
 type N = number | null;
 type Fmt = (n: number) => string;
@@ -68,6 +71,8 @@ function Family({ members, setMembers, txns, fmt, t }: { members: Member[]; setM
   return (
     <>
       <div className="grid cols-2">
+        <TripBudget todayISO={localToday()} />
+        <MoneyMap />
         <Card title="Family members" subtitle="Tag spending in the Money log with a member's name, like #dad, to see their costs.">
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
             <input className="input" aria-label="Member name" placeholder="Name" value={nm.name} onChange={(e) => setNm({ ...nm, name: e.target.value })} style={{ flex: 1, minWidth: 120 }} />
@@ -139,7 +144,7 @@ function Home({ fmt, t }: { fmt: Fmt; t: string }) {
   const gf = refillForecast(gas);
   const ym = t.slice(0, 7);
   const soon = endingSoon(apps, t), due = maintenanceDue(fixes, t);
-  const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+  const q = csvCell;
   const invCsv = () => downloadFile('home-inventory.csv', ['item,room,bought,price,warranty_ends', ...apps.map((a) => `${q(a.name)},${q(a.room ?? '')},${a.bought},${a.price},${warrantyEnds(a)}`)].join('\n'), 'text/csv');
   return (
     <>

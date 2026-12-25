@@ -10,7 +10,7 @@ export function NotFoundSuggest() {
   const typed = decodeURIComponent(pathname).replace(/[-_/]+/g, ' ');
   const hits = suggestPages(typed, NAV.map((n) => ({ to: n.to, label: n.label, hint: n.group })));
   return (
-    <EmptyState icon={<Compass size={22} />} title="Page not found" action={<Link className="btn" to="/">Go to Overview</Link>}>
+    <EmptyState icon={<Compass size={22} />} heading="h1" title="Page not found" action={<Link className="btn" to="/">Go to Overview</Link>}>
       <p>That address does not exist.</p>
       {hits.length > 0 && <div><p>Did you mean:</p><ul>{hits.map((h) => <li key={h.to}><Link to={h.to}>{h.label}</Link></li>)}</ul></div>}
     </EmptyState>

@@ -3,6 +3,7 @@
  * statement spending, and protection tools (too-good-to-be-true offers, hidden fees, loan offer decoder).
  * Every figure is calculated from what the user types; thresholds are labelled rules of thumb. */
 import { retirementPlan } from './moreTools';
+import { joinThousands } from './thousands';
 
 // ================================================================ the money profile
 export interface MoneyProfile {
@@ -275,7 +276,7 @@ export function parseStatement(text: string): { txns: Txn[]; skipped: string[] }
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const parts = line.split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim().replace(/^"|"$/g, ''));
+    const parts = joinThousands(line).split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim().replace(/^"|"$/g, ''));
     const dm = DATE_RE.exec(parts[0] ?? '');
     if (!dm || parts.length < 3) { skipped.push(line); continue; }
     let amount: number;
@@ -416,7 +417,9 @@ export function quickAnswer(text: string): QuickAnswer | null {
     return { title: 'Monthly loan instalment', answer: emi, unit: 'money', detail: `Borrow ${amounts[0].toLocaleString()} at ${rates[0]}% for ${years} years. Total interest: ${Math.round(emi * Math.round(years * 12) - amounts[0]).toLocaleString()}.` };
   }
   if (has('sip', 'monthly', 'invest') && amounts.length >= 1 && rates.length >= 1 && years) {
-    const fv = growWithFee(0, amounts[0], years, rates[0], 0);
+    // Same convention as the SIP calculators: monthly rate = yearly / 12, paid at the start of each month.
+    const i = rates[0] / 1200, n = Math.round(years * 12);
+    const fv = i === 0 ? amounts[0] * n : amounts[0] * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
     return { title: 'Value of a monthly investment', answer: fv, unit: 'money', detail: `${amounts[0].toLocaleString()} a month for ${years} years at ${rates[0]}% a year. You put in ${Math.round(amounts[0] * 12 * years).toLocaleString()}.` };
   }
   if (has('cagr', 'growth') && amounts.length >= 2 && years) {

@@ -7,6 +7,7 @@ import type { Txn } from '../lib/ledger';
 import { ALERT_TYPES, eveningNudge, helpfulTask, move, weeklyDigest, wins } from '../lib/todayMore';
 import { usePersisted } from '../lib/usePersisted';
 import { Callout, Card } from './ui';
+import { localToday } from '../lib/localDate';
 
 export interface AlertPrefs { off: string[]; order: string[] }
 const toggle = (l: string[], k: string) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]);
@@ -35,7 +36,7 @@ export function AlertSettings({ prefs, setPrefs, urgent }: { prefs: AlertPrefs; 
   const [lastNote, setLastNote] = usePersisted<string>('today.notified', '');
   const order = [...prefs.order, ...ALERT_TYPES.map((x) => x.key).filter((k) => !prefs.order.includes(k))];
   const canNotify = typeof window !== 'undefined' && 'Notification' in window;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   useEffect(() => {
     if (!notify || !canNotify || Notification.permission !== 'granted' || urgent === 0 || lastNote === today) return;
     try { new Notification('Finlight', { body: `${urgent} thing${urgent === 1 ? ' needs' : 's need'} your attention today.` }); setLastNote(today); } catch { /* some browsers only allow this from a service worker */ }

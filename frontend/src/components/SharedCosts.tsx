@@ -5,6 +5,7 @@ import { PAPER_IDEAS, balances, expiring, missingNominee, settle, type Paper, ty
 import { fmtMoney } from '../lib/format';
 import { usePersisted } from '../lib/usePersisted';
 import { useSettings } from '../lib/settings';
+import { localToday } from '../lib/localDate';
 
 const id = () => Math.random().toString(36).slice(2, 9);
 export function SharedCosts() {
@@ -32,7 +33,7 @@ export function SharedCosts() {
 export function PapersKept() {
   const [papers, setPapers] = usePersisted<Paper[]>('household.papers', []);
   const [name, setName] = useState('');
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   const soon = expiring(papers, today), noNom = missingNominee(papers);
   const upd = (pid: string, patch: Partial<Paper>) => setPapers(papers.map((p) => p.id === pid ? { ...p, ...patch } : p));
   return (

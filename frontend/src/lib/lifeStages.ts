@@ -23,7 +23,10 @@ export function carCost(i: { price: number; downPct: number; ratePct: number; lo
   const interest = loan > 0 ? emi * loanMonths - loan : 0;
   const running = (i.insuranceYearly + i.serviceYearly) * i.ownYears + i.fuelMonthly * 12 * i.ownYears;
   const resale = i.price * i.resalePct / 100;
-  const total = down + (loan > 0 ? emi * Math.min(loanMonths, i.ownYears * 12) : 0) + running - resale;
+  // Selling before the loan ends means the rest of the loan is paid off then, so it is part of the cost.
+  const paidMonths = Math.min(loanMonths, Math.round(i.ownYears * 12)), left = loanMonths - paidMonths, r = i.ratePct / 1200;
+  const loanLeft = loan > 0 && left > 0 ? (r === 0 ? emi * left : emi * (1 - Math.pow(1 + r, -left)) / r) : 0;
+  const total = down + (loan > 0 ? emi * paidMonths + loanLeft : 0) + running - resale;
   return { down, emi, interest, running, resale, total, perMonth: i.ownYears > 0 ? total / (i.ownYears * 12) : 0, monthlyAllIn: emi + (i.insuranceYearly + i.serviceYearly) / 12 + i.fuelMonthly };
 }
 

@@ -8,8 +8,9 @@ import { REVIEW_QUESTIONS, WAIT_DAYS, hoursOfWork, loggingStreak, reviewDone, sa
 import type { Txn } from '../lib/ledger';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const id = () => Math.random().toString(36).slice(2, 9);
 type N = number | null;
 

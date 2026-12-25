@@ -10,7 +10,8 @@ const utc = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); ret
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(utc(s)) === s;
 export const diffDays = (a: string, b: string) => Math.round((utc(b) - utc(a)) / MS);
-export const addDays = (d: string, n: number) => iso(utc(d) + n * MS);
+/** Returns the date unchanged when the result would not be a real date (a mistyped number of days). */
+export const addDays = (d: string, n: number) => { const t = utc(d) + n * MS; return Math.abs(t) <= 8.64e15 ? iso(t) : d; };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export const paidTotal = (i: Invoice) => r2(i.payments.reduce((s, p) => s + p.amount, 0));

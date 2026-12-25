@@ -240,6 +240,12 @@ def build_excel(inp: ReportInput) -> bytes:
             me.cell(row=i, column=1, value=para).alignment = Alignment(wrap_text=True, vertical="top")
         me.column_dimensions["A"].width = 120
 
+    # Text from uploaded files (company, line names, memo) must stay text: a leading "=" would otherwise become a live formula.
+    for sheet in wb:
+        for row in sheet.iter_rows():
+            for cell in row:
+                if cell.data_type == "f" and (cell.row == 1 or sheet.title in ("Cover", "Statements", "Red flags", "Memo")):
+                    cell.data_type = "s"
     wb.calculation.fullCalcOnLoad = True  # Excel / LibreOffice recalculate every formula when the file opens
     buf = io.BytesIO()
     wb.save(buf)

@@ -152,7 +152,7 @@ def _line_ref(ref: str, where: dict[tuple[int, int], int]) -> str:
 
 
 # ----------------------------------------------------------------------------------------------- Markdown and HTML tables
-_MD_SEP = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$")
+_MD_SEP = re.compile(r"^\s*(?:\|\s*)?:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*(?:\|\s*)?$")
 
 
 def _md_cells(line: str) -> list[Any]:

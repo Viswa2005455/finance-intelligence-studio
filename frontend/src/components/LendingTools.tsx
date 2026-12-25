@@ -5,8 +5,9 @@ import { fmtMoney } from '../lib/format';
 import { FORECLOSURE_NOTES, debtToIncome, goldLoan, interestPaidSoFar, lowerRateScript, missedTotal, outstanding, overdue, payoffMilestones, reminderText, totalOutstanding, type Lent, type Missed } from '../lib/lending';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 /** Lent money, gold loan, missed payments, debt-to-income, interest so far, and a script to ask for a lower rate. */

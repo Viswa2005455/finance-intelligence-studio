@@ -99,7 +99,7 @@ def create_payment_link(*, key_id: str, key_secret: str, service: dict, tier: st
 def signature_valid(*, key_secret: str, link_id: str, reference_id: str, status: str, payment_id: str, signature: str) -> bool:
     message = f"{link_id}|{reference_id}|{status}|{payment_id}"
     expected = hmac.new(key_secret.encode(), message.encode(), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature)
+    return hmac.compare_digest(expected.encode(), signature.encode())  # bytes: a non-ASCII str would raise
 
 
 def fetch_payment_link(*, key_id: str, key_secret: str, link_id: str, client: httpx.Client | None = None) -> dict:

@@ -213,7 +213,7 @@ export function Statements() {
                   <span>Add labelled approximations: Screener's <b>Other assets</b> and <b>Other liabilities</b> as current assets and current liabilities{screener.approximations.cogs ? <>, and <b>manufacturing costs</b> as cost of goods sold</> : null}. These enable the liquidity ratios, Altman Z, and the Beneish gross-margin, asset-quality and leverage indices. Each line is marked "approx." so reviewers can see it.</span>
                 </label>
               )}
-              {screener.notes.map((n) => <div key={n} className="faint" style={{ fontSize: 12.5 }}>{n}</div>)}
+              {screener.notes.map((n, i) => <div key={i} className="faint" style={{ fontSize: 12.5 }}>{n}</div>)}
               <div className="row">
                 <button className="btn primary" onClick={() => applyScreener(true)}>Import and save as company</button>
                 <button className="btn" onClick={() => applyScreener(false)}>Import only</button>
@@ -315,7 +315,7 @@ export function Statements() {
             <Card title="Derived metrics" flush>
               <div className="table-wrap" tabIndex={0} style={{ border: 0, borderRadius: 0 }}>
                 <table className="data">
-                  <thead><tr><th>Metric</th>{r.periods.map((p) => <th key={p} className="r">{p}</th>)}</tr></thead>
+                  <thead><tr><th>Metric</th>{r.periods.map((p, i) => <th key={i} className="r">{p}</th>)}</tr></thead>
                   <tbody>{METRIC_LABELS.map(([k, label, kind]) => (
                     <tr key={k}><td>{label}</td>{r.metrics[k].map((v, i) => <td key={i} className="r">{fmtMetric(v, kind)}</td>)}</tr>
                   ))}</tbody>
@@ -378,19 +378,19 @@ function StatementTable({ r, mode }: { r: Report; mode: 'horizontal' | 'vertical
               <table className="data">
                 <thead>
                   <tr><th>Line item</th>{r.periods.map((p, i) => mode === 'horizontal'
-                    ? [<th key={p} className="r">{p}</th>, i > 0 ? <th key={`${p}-d`} className="r">Δ%</th> : null]
-                    : <th key={p} className="r">{p}</th>)}{mode === 'horizontal' && <th className="r">CAGR</th>}</tr>
+                    ? [<th key={i} className="r">{p}</th>, i > 0 ? <th key={`${i}-d`} className="r">Δ%</th> : null]
+                    : <th key={i} className="r">{p}</th>)}{mode === 'horizontal' && <th className="r">CAGR</th>}</tr>
                 </thead>
                 <tbody>
                   {lines.map((l, idx) => (
                     <tr key={idx} title={l.source ?? undefined}>
                       <td>{l.label}{l.key && <span className="faint" style={{ fontSize: 11 }}> · {l.key}</span>}</td>
-                      {r.periods.map((p, i) => {
-                        if (mode === 'vertical') return <td key={p} className="r">{fmtPctPoints(l.common_size[i], 1)}</td>;
+                      {r.periods.map((_, i) => {
+                        if (mode === 'vertical') return <td key={i} className="r">{fmtPctPoints(l.common_size[i], 1)}</td>;
                         const c = l.changes[i];
                         return [
-                          <td key={p} className="r">{fmtNum(l.values[i], 1)}</td>,
-                          i > 0 ? <td key={`${p}-d`} className={`r ${c && isNum(c.pct) ? 'muted' : 'faint'}`} title={c?.note ?? undefined}>{c ? (isNum(c.pct) ? fmtPctPoints(c.pct, 1) : 'n/a') : '—'}</td> : null,
+                          <td key={i} className="r">{fmtNum(l.values[i], 1)}</td>,
+                          i > 0 ? <td key={`${i}-d`} className={`r ${c && isNum(c.pct) ? 'muted' : 'faint'}`} title={c?.note ?? undefined}>{c ? (isNum(c.pct) ? fmtPctPoints(c.pct, 1) : 'n/a') : '—'}</td> : null,
                         ];
                       })}
                       {mode === 'horizontal' && <td className="r">{fmtPct(l.cagr, 1)}</td>}
@@ -427,7 +427,7 @@ function Editor({ data, setData, items }: { data: Data; setData: (d: Data) => vo
         <Card key={s.value} title={s.label} flush actions={<button className="btn sm" onClick={() => setData({ ...data, lines: [...data.lines, { label: 'New line', statement: s.value, key: null, values: Array(n).fill(null) }] })}><Plus size={14} />Line</button>}>
           <div className="table-wrap" tabIndex={0} style={{ border: 0, borderRadius: 0 }}>
             <table className="data">
-              <thead><tr><th>Line item</th><th>Standard item (enables checks)</th>{data.periods.map((p) => <th key={p} className="r">{p}</th>)}<th /></tr></thead>
+              <thead><tr><th>Line item</th><th>Standard item (enables checks)</th>{data.periods.map((p, i) => <th key={i} className="r">{p}</th>)}<th /></tr></thead>
               <tbody>
                 {data.lines.map((l, i) => l.statement !== s.value ? null : (
                   <tr key={i}>

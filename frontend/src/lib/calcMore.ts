@@ -20,8 +20,13 @@ export function rdMaturity(monthly: number, ratePct: number, months: number) {
   for (let i = 1; i <= months; i++) total += monthly * Math.pow(1 + q, ((months - i + 1) / 3));
   return r2(total);
 }
-/** Gratuity for jobs covered by the Payment of Gratuity Act: last basic+DA x 15/26 x completed years (6+ months counts as a year). Check your own terms. */
-export function gratuity(lastBasicPlusDa: number, yearsServed: number, monthsExtra = 0) { const y = yearsServed + (monthsExtra >= 6 ? 1 : 0); return r2(lastBasicPlusDa * 15 / 26 * y); }
+/** Gratuity for jobs covered by the Payment of Gratuity Act: last basic+DA x 15/26 x completed years, where a part-year of more than six months
+ * counts as a full year, up to the statutory ceiling of ₹20 lakh. Check your own terms. */
+export const GRATUITY_CEILING = 2_000_000;
+export function gratuity(lastBasicPlusDa: number, yearsServed: number, monthsExtra = 0) {
+  const months = Math.round(yearsServed * 12 + monthsExtra), y = Math.floor(months / 12) + (months % 12 > 6 ? 1 : 0);
+  return Math.min(GRATUITY_CEILING, r2(lastBasicPlusDa * 15 / 26 * y));
+}
 export const percentChange = (from: number, to: number) => from === 0 ? null : r2(((to - from) / Math.abs(from)) * 100);
 export const discountedPrice = (price: number, discountPct: number) => r2(price * (1 - discountPct / 100));
 export const markup = (cost: number, marginPct: number) => marginPct >= 100 ? null : r2(cost / (1 - marginPct / 100));

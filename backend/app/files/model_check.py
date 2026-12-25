@@ -29,7 +29,8 @@ from .formula_eval import Unsupported, _rc, _split_ref, tokenize
 MAX_ROWS = 5000
 MAX_COLS = 200
 MAX_ISSUES = 500
-MAX_RANGE_EDGES = 20_000  # cells expanded from one range when building the dependency graph
+MAX_RANGE_EDGES = 20_000
+MAX_TOTAL_EDGES = 3_000_000  # cells expanded from one range when building the dependency graph
 ERRORS = {"#DIV/0!", "#REF!", "#N/A", "#VALUE!", "#NAME?", "#NUM!", "#NULL!", "#SPILL!", "#CALC!"}
 ALLOWED_CONSTANTS = {0.0, 1.0, 2.0, 100.0}
 PERIOD_CONSTANTS = {4.0, 12.0, 52.0, 360.0, 365.0}
@@ -173,14 +174,22 @@ def _refs(formula: str, sheet: str) -> list[tuple[str, int, int]] | None:
     return out
 
 
+class _TooLarge(Exception):
+    """The formulas refer to too many cells to search for circular references."""
+
+
 def _cycles(sheets: list[_Sheet]) -> list[list[tuple[str, int, int]]]:
     """Strongly connected components with more than one cell (or a self-reference), via iterative Tarjan."""
     lookup = {s.title.lower(): s.title for s in sheets}
     graph: dict[tuple[str, int, int], list[tuple[str, int, int]]] = {}
     formula_cells = {(s.title, r, c) for s in sheets for (r, c) in s.formulas}
+    spent = 0
     for s in sheets:
         for (r, c), f in s.formulas.items():
             refs = _refs(f, s.title) or []
+            spent += len(refs)
+            if spent > MAX_TOTAL_EDGES:
+                raise _TooLarge
             graph[(s.title, r, c)] = [(lookup.get(sh.lower(), sh), rr, cc) for sh, rr, cc in refs
                                       if (lookup.get(sh.lower(), sh), rr, cc) in formula_cells]
     index: dict = {}
@@ -321,7 +330,12 @@ def check_workbook(data: bytes) -> dict:
                             f"Total assets ({va:,.2f}) does not equal total liabilities and equity ({vl:,.2f}); "
                             f"difference {va - vl:,.2f}.", "Find the missing or double-counted line.")
 
-    for comp in _cycles(sheets):
+    try:
+        loops = _cycles(sheets)
+    except _TooLarge:
+        loops = []
+        add("truncated", "low", sheets[0].title, None, "Circular references were not checked: the formulas refer to too many cells.")
+    for comp in loops:
         cells = ", ".join(f"{sh}!{_addr(r, c)}" for sh, r, c in comp[:6]) + (" …" if len(comp) > 6 else "")
         sh, r, c = comp[0]
         add("circular_reference", "high", sh, _addr(r, c), f"Circular reference across {len(comp)} cell(s): {cells}.",

@@ -2,12 +2,13 @@ import { NotebookPen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { loadRaw, save } from '../lib/storage';
 import { Callout } from './ui';
+import { localToday } from '../lib/localDate';
 
 interface Entry { id: string; title: string; reviewOn: string; reviewedOn?: string }
 
 /** On the Overview: money decisions from the journal in My Money whose review date has come. Silent when none are due. */
 export function ReviewDueBanner() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   const due = loadRaw<Entry[]>('fis.journal', []).filter((d) => !d.reviewedOn && d.reviewOn <= today);
   if (!due.length) return null;
   return (

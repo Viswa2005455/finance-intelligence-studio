@@ -4,6 +4,8 @@ import { ALL_PAGES, AUTH_FILE } from './global-setup';
 
 /** Automated accessibility check (WCAG 2.0/2.1 A and AA). It fails on serious and critical problems; minor ones are listed in the log. */
 async function audit(page: Page, name: string) {
+  // A page that is still fading in has washed-out colours, so wait for animations that end to finish first.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   for (const v of results.violations) {
@@ -25,6 +27,7 @@ test.describe('signed out', () => {
   test('sign in', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Sign in' }).first().click();
+    await expect(page.locator('#auth-email')).toBeVisible();
     await audit(page, 'sign in');
   });
 });

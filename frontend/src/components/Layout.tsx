@@ -1,3 +1,4 @@
+import { StorageWarning } from './StorageWarning';
 import { ChevronDown, ChevronRight, Eye, EyeOff, Menu, Moon, Sun, Activity, Home, Info, LayoutGrid, LogOut, Pin, PinOff, Printer, Search, UploadCloud } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -19,11 +20,11 @@ import { useProjects } from '../lib/project';
 import { useGuide } from '../lib/guide';
 import { markRecent, markVisited } from '../lib/progress';
 import { loadRaw, save } from '../lib/storage';
-import { GROUP_HELP, SECTION_HELP } from '../lib/sectionHelp';
 import { AboutBox, TabHelpContext } from './ui';
 import { BackToTop, RelatedPages } from './PageExtras';
 import { loadAndApply } from '../lib/display';
 import { navCounts, toggle as toggleIn, visiblePages } from '../lib/navMore';
+import { localToday } from '../lib/localDate';
 
 export function Layout() {
   const [open, setOpen] = useState(false);
@@ -44,11 +45,14 @@ export function Layout() {
   const hiddenPages = loadRaw<string[]>('fis.nav.hidden', []); // read each render so hiding a page on All pages shows at once
   const [folded, setFolded] = useState<string[]>(() => loadRaw<string[]>('fis.nav.folded', []));
   const foldGroup = (g: string) => setFolded((f) => { const n = toggleIn(f, g); save('fis.nav.folded', n); return n; });
+  // The help wording is long, so it arrives just after the page instead of holding it up.
+  const [helpText, setHelpText] = useState<typeof import('../lib/sectionHelp') | null>(null);
+  useEffect(() => { void import('../lib/sectionHelp').then(setHelpText); }, []);
   const [priv, setPriv] = useState<boolean>(() => loadRaw<boolean>('fis.private', false));
   useEffect(() => { loadAndApply(); }, []);
   useEffect(() => { const h = (e: MouseEvent) => { if (document.documentElement.dataset.haptics === 'on' && (e.target as HTMLElement)?.closest?.('button') && typeof navigator.vibrate === 'function') navigator.vibrate(8); }; document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, []);
   useEffect(() => { document.documentElement.dataset.private = priv ? 'on' : 'off'; save('fis.private', priv); }, [priv]);
-  const counts = navCounts(loadRaw('fis.bills.list', []), loadRaw('fis.invoices.list', []), new Date().toISOString().slice(0, 10));
+  const counts = navCounts(loadRaw('fis.bills.list', []), loadRaw('fis.invoices.list', []), localToday());
   // Touch screens cannot hover: an info button beside each menu item opens its explanation in place.
   const [infoOpen, setInfoOpen] = useState<string | null>(null);
   const toggleInfo = (key: string) => setInfoOpen((k) => (k === key ? null : key));
@@ -97,6 +101,13 @@ export function Layout() {
   }, []);
 
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [loc.pathname]);
+  // Moves screen-reader and keyboard users to the new page after a change, but not on first load.
+  const lastPath = useRef(loc.pathname);
+  useEffect(() => {
+    if (lastPath.current === loc.pathname) return;
+    lastPath.current = loc.pathname;
+    if (!document.activeElement?.closest('input, textarea, select')) document.getElementById('main')?.focus({ preventScroll: true });
+  }, [loc.pathname]);
   useEffect(() => { if (loc.pathname === '/upload') guide.dismiss('nav-upload'); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { markVisited(loc.pathname); markRecent(loc.pathname); }, [loc.pathname]);
   useEffect(() => {
@@ -144,10 +155,10 @@ export function Layout() {
                 <div className="nav-row">
                   <button type="button" className="nav-info" aria-label={`${folded.includes(n.group) ? 'Show' : 'Hide'} the ${n.group} group`} aria-expanded={!folded.includes(n.group)} onClick={() => foldGroup(n.group)}>{folded.includes(n.group) ? <ChevronRight size={14} /> : <ChevronDown size={14} />}</button>
                   <div className="nav-group" tabIndex={0} aria-describedby={tip ? 'nav-tip' : undefined}
-                    onMouseEnter={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{t(n.group)}</div>
+                    onMouseEnter={(e) => showTip(e.currentTarget, n.group, helpText?.GROUP_HELP[n.group] ?? '')} onMouseLeave={hideTip} onFocus={(e) => showTip(e.currentTarget, n.group, helpText?.GROUP_HELP[n.group] ?? '')} onBlur={hideTip}>{t(n.group)}</div>
                   <button type="button" className="nav-info" aria-label={`What is ${n.group}?`} aria-expanded={infoOpen === gKey} onClick={() => toggleInfo(gKey)}><Info size={14} /></button>
                 </div>
-                {infoOpen === gKey && <p className="nav-info-text">{GROUP_HELP[n.group]}</p>}
+                {infoOpen === gKey && <p className="nav-info-text">{helpText?.GROUP_HELP[n.group]}</p>}
               </div>
             ) : null;
             lastGroup = n.group;
@@ -157,8 +168,8 @@ export function Layout() {
               <div key={n.to}>
               <div className="nav-row">
               <NavLink to={n.to} end={n.to === '/'} aria-describedby={tip?.title === n.label ? 'nav-tip' : undefined}
-                onMouseEnter={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onMouseLeave={hideTip}
-                onFocus={(e) => showTip(e.currentTarget, n.label, SECTION_HELP[n.to]?.what ?? '', SECTION_HELP[n.to]?.why)} onBlur={hideTip} onClick={hideTip}>
+                onMouseEnter={(e) => showTip(e.currentTarget, n.label, helpText?.SECTION_HELP[n.to]?.what ?? '', helpText?.SECTION_HELP[n.to]?.why)} onMouseLeave={hideTip}
+                onFocus={(e) => showTip(e.currentTarget, n.label, helpText?.SECTION_HELP[n.to]?.what ?? '', helpText?.SECTION_HELP[n.to]?.why)} onBlur={hideTip} onClick={hideTip}>
                 <n.icon size={17} />
                 <span>{t(n.label)}</span>
                 {counts[n.to] ? <span className="nav-count" aria-label={`${counts[n.to]} need attention`}>{counts[n.to]}</span> : null}
@@ -167,7 +178,7 @@ export function Layout() {
               </NavLink>
               <button type="button" className="nav-info" aria-label={`What is ${n.label}?`} aria-expanded={infoOpen === n.to} onClick={() => toggleInfo(n.to)}><Info size={14} /></button>
               </div>
-              {infoOpen === n.to && SECTION_HELP[n.to] && <p className="nav-info-text">{SECTION_HELP[n.to].what} <span>Why: {SECTION_HELP[n.to].why}</span></p>}
+              {infoOpen === n.to && helpText?.SECTION_HELP[n.to] && <p className="nav-info-text">{helpText.SECTION_HELP[n.to].what} <span>Why: {helpText.SECTION_HELP[n.to].why}</span></p>}
               </div>,
             ];
           })}
@@ -238,6 +249,8 @@ export function Layout() {
           </div>
         </header>
         <main className="content" id="main" tabIndex={-1}>
+          <div className="sr-only" role="status">{current?.label ?? ''}</div>
+          <StorageWarning />
           {settings.firmName.trim() && <div className="print-brand" aria-hidden="true"><b>{settings.firmName.trim()}</b><span>{current?.label ?? ''} · printed {new Date().toLocaleDateString(undefined, { dateStyle: 'medium' })}</span></div>}
           {settings.periodFrom > settings.periodTo && (
             <div className="callout error" style={{ marginBottom: 16 }}>The reporting period start is after its end. Please correct the date range.</div>
@@ -249,7 +262,7 @@ export function Layout() {
           {current && (
             <div className="page-about">
               {tabHelp && <AboutBox title={`About: ${tabHelp.label}`} help={tabHelp.help} />}
-              <AboutBox title={`About ${current.label}`} help={SECTION_HELP[current.to]} />
+              <AboutBox title={`About ${current.label}`} help={helpText?.SECTION_HELP[current.to]} />
             </div>
           )}
         </main>

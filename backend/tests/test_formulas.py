@@ -33,7 +33,7 @@ def calc(formula: str, **cells):
 def test_arithmetic_and_precedence():
     assert calc("=1+2*3") == 7
     assert calc("=(1+2)*3") == 9
-    assert calc("=2^3^2") == 512  # Excel: right-associative here is fine for this case
+    assert calc("=2^3^2") == 64  # Excel works powers from left to right
     assert calc("=-2^2") == 4  # Excel applies negation before ^
     assert calc("=50%") == 0.5
     assert calc('="FY"&2025') == "FY2025"

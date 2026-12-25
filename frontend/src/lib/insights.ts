@@ -1,4 +1,5 @@
 import type { Txn } from './money';
+import { joinThousands } from './thousands';
 
 // ---------------------------------------------------------------- spending by day (calendar heatmap)
 export interface DaySpend { date: string; total: number; count: number }
@@ -125,7 +126,7 @@ export interface Change { name: string; before: number; after: number; change: n
 export function parseChangeLines(text: string): { name: string; before: number; after: number }[] {
   const out: { name: string; before: number; after: number }[] = [];
   for (const line of text.split(/\r?\n/)) {
-    const p = line.split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim().replace(/^"|"$/g, ''));
+    const p = joinThousands(line).split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim().replace(/^"|"$/g, ''));
     if (p.length < 3) continue;
     const num = (s: string) => Number(s.replace(/[₹$€£,\s]/g, ''));
     const before = num(p[p.length - 2]), after = num(p[p.length - 1]);

@@ -1,3 +1,4 @@
+import { MonthEnd } from '../components/MonthEnd';
 import { Copy, Printer, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -9,8 +10,9 @@ import type { Txn } from '../lib/ledger';
 import { SECTIONS, buildExtras, buildReport, extrasText, highlights, monthName, reportText, type SectionKey } from '../lib/monthlyReport';
 import { useSettings } from '../lib/settings';
 import { usePersisted } from '../lib/usePersisted';
+import { localToday } from '../lib/localDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 
 /** A one-page summary of a month from your Money log and budget limits. Print it, copy it, or share it as text. */
 export function MonthlyReport() {
@@ -95,6 +97,7 @@ export function MonthlyReport() {
           {r.over.length > 0 && <Callout tone="warn" title="Over budget">{r.over.map((o) => `${o.category} by ${fmt(-o.left)}`).join(', ')}.</Callout>}
           <Card title="Text version" subtitle="What Copy and Share send"><textarea className="input" readOnly rows={Math.min(14, text.split('\n').length + 1)} aria-label="Report text" value={text} style={{ width: '100%', fontFamily: 'inherit' }} /></Card>
         </div>)}
+      <MonthEnd ym={ym} todayISO={today()} />
       <ReportsFor ym={ym} />
       <p className="faint mt" style={{ fontSize: 12.5 }}>Built only from entries you logged. Nothing leaves your device unless you copy or share it.</p>
     </div>

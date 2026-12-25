@@ -39,7 +39,7 @@ const LIST: Country[] = [
       return out;
     },
     notes: ['Surcharge on income above ₹50 lakh is not included.', 'For the old regime, deductions such as 80C and HRA, and business income, use the full Income Tax page.'],
-    filing: { deadline: '31 July (15 September if your accounts are audited)', how: 'File ITR-1 or ITR-2 online after checking Form 26AS and the AIS.', portal: 'Income Tax e-filing portal', url: 'https://www.incometax.gov.in', who: 'Anyone whose income is above the basic exemption limit, and some others (for example with foreign assets).' },
+    filing: { deadline: '31 July (31 October if your accounts are audited)', how: 'File ITR-1 or ITR-2 online after checking Form 26AS and the AIS.', portal: 'Income Tax e-filing portal', url: 'https://www.incometax.gov.in', who: 'Anyone whose income is above the basic exemption limit, and some others (for example with foreign assets).' },
     source: { name: 'Income Tax Department', url: 'https://www.incometax.gov.in' },
   },
   {

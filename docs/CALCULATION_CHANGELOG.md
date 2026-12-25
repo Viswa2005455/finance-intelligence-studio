@@ -7,6 +7,9 @@ pull request as the change, say what moved and why, and name the tests that pin 
 
 | Area | Change | Effect on results | Pinned by |
 |---|---|---|---|
+| Excel reading | Powers are worked left to right, as Excel does: `=2^3^2` is 64, not 512. | Uploaded workbooks with chained powers now match Excel. | `tests/test_formulas.py` |
+| Dates | "Today" on every screen is the date on the person's own clock, not the UTC date. | In India, entries, due dates and ages between midnight and 5:30 am no longer use yesterday. | `src/lib/localDate.test.ts` |
+| What changed | Amounts typed with thousands commas (`Rent, 10,000, 12,000`) are read whole. | Such lines gave wrong before and after values. | `src/lib/localDate.test.ts` |
 | Ratios | New ratio **Equity multiplier** = average total assets / average equity (Leverage). | A new row; no existing value changes. | `tests/test_ratio_insights.py::test_equity_multiplier_levels` |
 | Ratios | **DuPont**: ROE shown as net margin x asset turnover x equity multiplier, with a consistency check against the calculated ROE (tolerance: the larger of 0.5 points or 2% of ROE). | New block in the ratios response (`dupont`). | `test_dupont_*`, `tests/test_properties.py::test_dupont_always_multiplies_back_to_roe` |
 | Ratios | Plain-English readings with thresholds, for example current ratio < 1 concern, 1-1.2 watch, 1.5+ strong, > 3 watch; interest cover >= 8 strong, 3-8 good, 1.5-3 watch, < 1.5 concern; net debt / EBITDA < 2 good, 2-3.5 watch, > 3.5 concern. Full list in `app/finance/ratio_insights.py`. | Wording and level only; no number changes. | `tests/test_ratio_insights.py` |

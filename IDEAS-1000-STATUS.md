@@ -35,3 +35,23 @@ Most of the 1000 were never built: about 100 are done below. The rest remain.
 
 ## Checks
 See the final message of the session for the test results. Nothing is committed.
+
+## Second list (IDEAS-1000-V2, numbers 1001–2000)
+Most of the second list has not been checked against the app one by one; several items already existed (backup reminder, health check, page titles, error screen, price-rise detection, warranty dates, planning budgets).
+
+Built or fixed in this run:
+- 1065–1067: warning when the browser refuses to save.
+- 1068: screens and browser tabs stay in step. Also fixes a bug where the Money log finder could be overwritten by the list above it.
+- 1076–1079: recently deleted Money log entries for 30 days, put back one, empty the list.
+- 1178–1185: health check also lists duplicates, future dates, stale bills, goals with no plan, invoices without number or overpaid, negative stock, settled debts. Nothing is changed automatically.
+- 1479–1480: focus moves to the new page and its name is announced.
+- 1702: CSV exports that were missing the spreadsheet-formula guard now have it.
+- 1720: warns when a note looks like a one-time code.
+- 1844: bank files separated by semicolons or tabs import.
+
+## Third list (IDEAS-1000-V3, numbers 2001–3000)
+Built so far: 2076–2092 a "Close the month" checklist on the Monthly report. Some steps check themselves (income logged, entries in Other, overdue bills, recent backup), the rest you tick, plus a one-line note per month. Everything else on the list is still open.
+Also built: 2776–2781, 2798 a "Next 90 days" plan on the Bills page. It lists every bill and loan EMI due, adds the salary you type, and warns on the first day your money would run short.
+Also built: 2310, 2326 (part) "Where things are" list on the Household page: what exists, where to find it, who knows, downloadable as text. It refuses passwords, PINs and card numbers.
+Also built: 2376–2377, 2383 (part), 2390, 2395 (part), 2394 "Trip budget" on the Household page: tag spending #goa in the Money log, set dates and a budget, see spent, left, today's limit and the pace-based total.
+Also built: 2566–2568 "Cash envelopes" on the Budget vs actual page: a monthly amount per envelope, spends and top-ups, and a low/empty/over warning. Full test run before this: 216 desktop and 168 phone tests passed.
